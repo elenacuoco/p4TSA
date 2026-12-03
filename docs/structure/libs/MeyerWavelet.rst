@@ -33,7 +33,9 @@ Conventions:
   transitions. An object keeps its own FFTW buffers, so it is not
   thread-safe: use one object per thread.
 
-Python::
+Python:
+
+.. code-block:: python
 
     from py4tsa import tsa
     m = tsa.MeyerWavelet(8192, 2048.0, 32.0, 1)   # N, fs, b0, bands per octave
