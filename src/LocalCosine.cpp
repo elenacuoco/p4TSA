@@ -112,6 +112,9 @@ namespace tsa {
                 for (int k = 0; k < 3; k++) {
                     beta = std::sin(0.5 * kPi * beta);
                 }
+            } else if (bell == meyer) {
+                const double u = 0.5 * (beta + 1.0);
+                beta = 2.0 * u * u * u * u * (35.0 - 84.0 * u + 70.0 * u * u - 20.0 * u * u * u) - 1.0;
             }
             r[j] = std::sin(0.25 * kPi * (1.0 + beta));
         }

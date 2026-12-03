@@ -58,6 +58,7 @@ Documentation
      libs/LocalCosine.rst
      libs/RowSigma.rst
      libs/PathLattice.rst
+     libs/MeyerWavelet.rst
      libs/WaveletBases.rst
      libs/WavReconstruction.rst
      libs/WDF2Classify.rst

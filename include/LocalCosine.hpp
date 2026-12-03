@@ -33,7 +33,9 @@
 ///   because beta is odd. The Coifman-Meyer bell (the default) uses the
 ///   iterated sine beta = s(s(s(t))), s(t) = sin(pi t / 2), three times; the
 ///   sine bell uses beta(t) = t (the MDCT/Princen-Bradley window when
-///   eps = M / 2).
+///   eps = M / 2); the Meyer bell uses beta(t) = 2 nu((t + 1)/2) - 1 with
+///   Meyer's polynomial nu(x) = x^4 (35 - 84x + 70x^2 - 20x^3), that is
+///   r(t) = sin(pi/2 nu((t + 1)/2)) (the bell of MeyerWavelet).
 /// - Folding at edge a, for t = 0 .. eps - 1, with x+ = x(a + t),
 ///   x- = x(a - 1 - t), r+ = r((t + 1/2)/eps), r- = r(-(t + 1/2)/eps):
 ///   y(a + t) = r+ x+ + r- x-, y(a - 1 - t) = r+ x- - r- x+. The DCT-IV is
@@ -122,7 +124,8 @@ namespace tsa {
         /// The shape of the rising cut-off r of every bell.
         enum Bell {
             coifmanMeyer, ///< r = sin(pi/4 (1 + s(s(s(t))))), s(t) = sin(pi t / 2)
-            sine          ///< r = sin(pi/4 (1 + t))
+            sine,         ///< r = sin(pi/4 (1 + t))
+            meyer         ///< r = sin(pi/2 nu((t + 1)/2)), nu(x) = x^4 (35 - 84x + 70x^2 - 20x^3)
         };
 
         ///
