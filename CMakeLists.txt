@@ -93,6 +93,16 @@ pybind11_add_module(py4tsa
   ${CORE_SOURCES}
 )
 
+# PathLattice and RowSigma give results equal bit for bit to their definition
+# (the order and the precision of every operation are part of it): no fused
+# multiply-add where the definition has a product and a sum.
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  set_source_files_properties(
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/PathLattice.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/RowSigma.cpp
+    PROPERTIES COMPILE_OPTIONS "-ffp-contract=off")
+endif()
+
 target_include_directories(py4tsa PRIVATE
   ${CMAKE_CURRENT_SOURCE_DIR}/include
   ${FRAMEL_INCLUDE_DIR}

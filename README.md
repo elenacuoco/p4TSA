@@ -26,6 +26,8 @@ includes:
 - Wavelet decomposition: pyramidal transforms, uniform wavelet-packet levels
   and orthonormal local cosine bases
 - Cosine packets with the Coifman-Wickerhauser best-basis search
+- Paths of tiles through the local cosine maps of several segment lengths
+  (`PathLattice`), with the running row sigma of the maps (`RowSigma`)
 - Wavelet Detection Filter
 
 ## The WDF basis competition
@@ -98,6 +100,8 @@ x = np.random.default_rng(1).normal(size=n)
 lc = tsa.LocalCosineTransform(n, 128)        # segment 128, bell half-width 64
 c = lc.Forward(x)                            # frequency-major coefficients
 x_back = lc.Inverse(c)
+cq = lc.Quadrature(x)                        # Forward of the Hilbert transform of x
+div, ok = tsa.RowSigma(c.reshape(128, -1), 64, cq.reshape(128, -1))   # running sigma of every row
 
 cp = tsa.CosinePackets(n, 64)                # segments n down to 64
 cp.BestBasis(x, tsa.CosinePackets.wdfBlock)  # or l1, entropy, wdfUniversal

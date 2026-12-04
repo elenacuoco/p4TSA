@@ -2498,6 +2498,8 @@ void bind_TF2Psd(std::function< pybind11::module &(std::string const &namespace_
 #include <WaveletThreshold.hpp>
 #include <WaveletTransform.hpp>
 #include <LocalCosine.hpp>
+#include <PathLattice.hpp>
+#include <RowSigma.hpp>
 #include <WaveletBases.hpp>
 #include <pybind11/numpy.h>
 #include <WelchWindow.hpp>
@@ -2766,6 +2768,7 @@ void bind_WaveletThreshold(std::function< pybind11::module &(std::string const &
 		cl.def("Inverse", [values, array](tsa::LocalCosineTransform &o, Array c) { auto v = values(c, o.GetLength(), "Inverse"); o.Inverse(v.data()); return array(v); }, "The window from frequency-major coefficients.", pybind11::arg("c"));
 		cl.def("ForwardSegments", [values, array](tsa::LocalCosineTransform &o, Array x) { auto v = values(x, o.GetLength(), "ForwardSegments"); o.ForwardSegments(v.data()); return array(v); }, "Coefficients of x, segment-major.", pybind11::arg("x"));
 		cl.def("InverseSegments", [values, array](tsa::LocalCosineTransform &o, Array c) { auto v = values(c, o.GetLength(), "InverseSegments"); o.InverseSegments(v.data()); return array(v); }, "The window from segment-major coefficients.", pybind11::arg("c"));
+		cl.def("Quadrature", [values, array](tsa::LocalCosineTransform &o, Array x) { auto v = values(x, o.GetLength(), "Quadrature"); o.Quadrature(v.data()); return array(v); }, "Coefficients of the Hilbert transform of x (FFT over the whole window, -i sgn f, the 0 and fs/2 bins set to 0: the imaginary part of scipy.signal.hilbert), frequency-major as Forward.", pybind11::arg("x"));
 		cl.def("GetLength", &tsa::LocalCosineTransform::GetLength, "The window length N.");
 		cl.def("GetSegment", &tsa::LocalCosineTransform::GetSegment, "The segment length M.");
 		cl.def("GetOverlap", &tsa::LocalCosineTransform::GetOverlap, "The bell half-width eps.");
@@ -2808,6 +2811,115 @@ void bind_WaveletThreshold(std::function< pybind11::module &(std::string const &
 		cp.def("GetLevels", &tsa::CosinePackets::GetLevels, "Number of levels of the segmentation tree, log2(maxSegment / minSegment) + 1.");
 		cp.def("GetSegmentLength", &tsa::CosinePackets::GetSegmentLength, "Segment length of a level, maxSegment / 2^level. Raises IndexError outside the tree.", pybind11::arg("level"));
 		cp.def("GetOverlap", &tsa::CosinePackets::GetOverlap, "The bell half-width eps shared by every edge.");
+	}
+	{ // tsa::RowSigma file:RowSigma.hpp
+		typedef pybind11::array_t<double, pybind11::array::c_style | pybind11::array::forcecast> Array;
+		typedef pybind11::array_t<bool, pybind11::array::c_style | pybind11::array::forcecast> Flags;
+		M("tsa").def("RowSigma", [](Array c, std::size_t per, pybind11::object cq, pybind11::object good) {
+				if (c.ndim() != 2) {
+					throw std::invalid_argument("RowSigma: c must be a 2-D array (rows, columns)");
+				}
+				const std::size_t rows = static_cast<std::size_t>(c.shape(0));
+				const std::size_t n = static_cast<std::size_t>(c.shape(1));
+				Array q;
+				if (!cq.is_none()) {
+					q = cq.cast<Array>();
+					if (q.ndim() != 2 || static_cast<std::size_t>(q.shape(0)) != rows || static_cast<std::size_t>(q.shape(1)) != n) {
+						throw std::invalid_argument("RowSigma: cq must have the shape of c");
+					}
+				}
+				Flags g;
+				if (!good.is_none()) {
+					g = good.cast<Flags>();
+					if (g.ndim() != 1 || static_cast<std::size_t>(g.shape(0)) != n) {
+						throw std::invalid_argument("RowSigma: good must have one flag per column");
+					}
+				}
+				Array div({rows, n});
+				pybind11::array_t<bool> ok(rows);
+				tsa::RowSigma(c.data(), cq.is_none() ? nullptr : q.data(), static_cast<unsigned int>(rows), n, per,
+				              good.is_none() ? nullptr : g.data(), div.mutable_data(), ok.mutable_data());
+				return pybind11::make_tuple(div, ok);
+			},
+			"(div, ok): the divisor of every coefficient of the map c (rows, columns) and the rows whose sigma is > 0 in every chunk. sigma = median |c| / 0.6745 per row over chunks of per columns (nc = max(1, n // per), edges linspace(0, n, nc + 1) cast to int), the median of an even count the mean of the two middle values; with cq (the second quadrature, same shape) the median takes |c| and |cq| together; with good (one flag per column) the median of a chunk takes its good columns, unless it has none or only good ones. A row not ok has sigma 1. With more than one chunk, div is interpolated linearly between the chunk centres at the column centres (weights clipped to [0, 1]); with one, it is the row's sigma.",
+			pybind11::arg("c"), pybind11::arg("per"), pybind11::arg("cq") = pybind11::none(), pybind11::arg("good") = pybind11::none());
+	}
+	{ // tsa::PathLattice file:PathLattice.hpp
+		typedef pybind11::array_t<float, pybind11::array::c_style> F32;
+		typedef pybind11::array_t<std::int8_t, pybind11::array::c_style> I8;
+		typedef pybind11::array_t<std::uint8_t, pybind11::array::c_style> U8;
+		typedef pybind11::array_t<std::int64_t, pybind11::array::c_style> I64;
+		typedef pybind11::array_t<bool, pybind11::array::c_style> Flags;
+		auto int64s = [](const std::vector<std::int64_t>& v) {
+			I64 out(v.size());
+			std::copy(v.begin(), v.end(), out.mutable_data());
+			return out;
+		};
+		auto check = [](pybind11::array a, std::size_t n, const char* name) {
+			if (a.ndim() != 1 || static_cast<std::size_t>(a.shape(0)) != n) {
+				throw std::invalid_argument(std::string("PathLattice: ") + name + " must be a 1-D array of " + std::to_string(n) + " values");
+			}
+		};
+
+		pybind11::class_<tsa::PathLattice, std::shared_ptr<tsa::PathLattice>> pl(M("tsa"), "PathLattice",
+			"The tiles of the local cosine maps of K segment lengths M (consecutive powers of two) on N samples, flat: level k (M decreasing) has nrow M rows and ncol N/M segments, tile (k, r, c) at off[k] + c nrow[k] + r; row masks list the rows of every level from voff[k]. Accumulate, Ends and Trace are the path search on it: arrays in and out are numpy arrays of the exact dtype (float32 V, G, Gm; int8 P; bool valid; uint8 visited; int64 indices), C-contiguous, written in place.");
+		pl.def(pybind11::init([](std::size_t N, pybind11::iterable ms) {
+				std::vector<unsigned int> m;
+				for (auto v : ms) {
+					m.push_back(v.cast<unsigned int>());
+				}
+				return new tsa::PathLattice(N, m);
+			}),
+			"N samples, a multiple of the largest M; ms the segment lengths, consecutive powers of two. Raises ValueError otherwise.",
+			pybind11::arg("N"), pybind11::arg("ms"));
+		pl.def("Layout", [int64s](tsa::PathLattice &o) { return pybind11::make_tuple(int64s(o.GetRows()), int64s(o.GetColumns()), int64s(o.GetOffsets()), int64s(o.GetRowOffsets())); },
+			"(nrow, ncol, off, voff), int64 arrays: M of every level (decreasing), N / M, the first tile of every level, the first row of every level in a row mask.");
+		pl.def("Accumulate", [check](tsa::PathLattice &o, F32 V, F32 G, F32 Gm, I8 P, Flags valid, int sgn, double penalty, double switchCost, double drop, int rmax) {
+				check(V, o.GetSize(), "V"); check(G, o.GetSize(), "G"); check(Gm, o.GetSize(), "Gm"); check(P, o.GetSize(), "P");
+				check(valid, o.GetRowCount(), "valid");
+				o.Accumulate(V.data(), G.mutable_data(), Gm.mutable_data(), reinterpret_cast<signed char*>(P.mutable_data()), valid.data(),
+				             sgn, penalty, switchCost, drop, rmax);
+			},
+			"In place: G, its running maximum Gm and the back-pointer P of the best path of direction sgn (1 up, -1 down) ending on every tile, in time order: G = V - penalty + max(0, G(previous) [- switch_cost when M changes]), a previous tile usable while Gm - G <= drop. The rows not valid are not touched. Codes of P: 0 none, 1 same row, 2 one row, 10 + d d rows (d <= rmax), 3 and 4 from M/2, 5, 6 and 7 from 2M.",
+			pybind11::arg("V").noconvert(), pybind11::arg("G").noconvert(), pybind11::arg("Gm").noconvert(), pybind11::arg("P").noconvert(),
+			pybind11::arg("valid").noconvert(), pybind11::arg("sgn"), pybind11::arg("penalty"), pybind11::arg("switch_cost"), pybind11::arg("drop"),
+			pybind11::arg("rmax") = 1);
+		pl.def("Ends", [check, int64s](tsa::PathLattice &o, F32 G, F32 Gm, double gFloor) {
+				check(G, o.GetSize(), "G"); check(Gm, o.GetSize(), "Gm");
+				return int64s(o.Ends(G.data(), Gm.data(), gFloor));
+			},
+			"The tiles where a path can end, G >= g_floor, G >= Gm and G > 0, increasing (int64).",
+			pybind11::arg("G").noconvert(), pybind11::arg("Gm").noconvert(), pybind11::arg("g_floor"));
+		pl.def("Trace", [check](tsa::PathLattice &o, I64 cand, I8 P, U8 visited, int sgn, I64 outIdx, I64 outStart) {
+				if (cand.ndim() != 1 || outIdx.ndim() != 1 || outStart.ndim() != 1) {
+					throw std::invalid_argument("PathLattice: cand, out_idx and out_start must be 1-D arrays");
+				}
+				check(P, o.GetSize(), "P"); check(visited, o.GetSize(), "visited");
+				return o.Trace(cand.data(), static_cast<std::size_t>(cand.shape(0)), reinterpret_cast<const signed char*>(P.data()),
+				               visited.mutable_data(), sgn, outIdx.mutable_data(), static_cast<std::size_t>(outIdx.shape(0)),
+				               outStart.mutable_data(), static_cast<std::size_t>(outStart.shape(0)));
+			},
+			"Trace back the paths from the ends cand (largest G first), in place on visited, out_idx and out_start; returns npath. An end already visited is skipped, a trace that meets a visited tile is dropped. Path i is out_idx[out_start[i]:out_start[i+1]], from its end back to its start. Stops when out_idx is full or out_start.size - 1 paths are kept.",
+			pybind11::arg("cand").noconvert(), pybind11::arg("P").noconvert(), pybind11::arg("visited").noconvert(), pybind11::arg("sgn"),
+			pybind11::arg("out_idx").noconvert(), pybind11::arg("out_start").noconvert());
+		pl.def("GetLength", &tsa::PathLattice::GetLength, "The number of samples N.");
+		pl.def("GetLevels", &tsa::PathLattice::GetLevels, "The number of levels K.");
+		pl.def("GetSize", &tsa::PathLattice::GetSize, "The number of tiles, K N.");
+		pl.def("GetRowCount", &tsa::PathLattice::GetRowCount, "The number of rows of all the levels, the length of a row mask.");
+
+		M("tsa").def("LogGammaQ", [](pybind11::array_t<std::int64_t, pybind11::array::c_style | pybind11::array::forcecast> L,
+		                             pybind11::array_t<double, pybind11::array::c_style | pybind11::array::forcecast> S) {
+				if (L.size() != S.size()) {
+					throw std::invalid_argument("LogGammaQ: L and S must have the same size");
+				}
+				pybind11::array_t<double> out(S.size());
+				for (pybind11::ssize_t i = 0; i < S.size(); i++) {
+					out.mutable_data()[i] = tsa::LogGammaQ(L.data()[i], S.data()[i]);
+				}
+				return out;
+			},
+			"ln Q(L, S) element by element (1-D float64 out), Q the regularized upper incomplete gamma function: the log of the probability that a sum of L exponentials of mean 1 exceeds S; 0 when S <= L - 1.",
+			pybind11::arg("L"), pybind11::arg("S"));
 	}
 	{ // tsa::WavReconstruction file:WavReconstruction.hpp line:78
 		pybind11::class_<tsa::WavReconstruction, std::shared_ptr<tsa::WavReconstruction>, tsa::AlgoBase> cl(M("tsa"), "WavReconstruction", "A more detailed description of WavReconstruction\n\n Reconstructed the wavelet transformed signal");

@@ -48,6 +48,10 @@
 ///   periodized DWT is; @c free does not fold at 0 and N, so the first and the
 ///   last segment start and end with a sharp cut-off (the classic local
 ///   cosine basis of an interval). Both are orthonormal.
+/// - Quadrature: the same analysis of the Hilbert transform of the window,
+///   taken over the whole window with the FFT (-i sgn f, the 0 and fs / 2
+///   bins set to 0: the imaginary part of scipy.signal.hilbert), laid out as
+///   Forward.
 ///
 #ifndef __LOCALCOSINE_HPP
 #define __LOCALCOSINE_HPP
@@ -140,6 +144,15 @@ namespace tsa {
         void ForwardSegments(double* data);
         /// In place, N values, segment-major input.
         void InverseSegments(double* data);
+        ///
+        /// In place, N values, frequency-major output: Forward of the Hilbert
+        /// transform of the window (FFT over the N values, -i sgn f, the 0 and
+        /// fs / 2 bins set to 0), that is Forward(imag(scipy.signal.hilbert(x))).
+        /// FFTW plans its transforms of N values at every call.
+        ///
+        /// @exception std::runtime_error when FFTW cannot plan the transforms
+        ///
+        void Quadrature(double* data);
 
         /// The window length N.
         unsigned int GetLength() const {

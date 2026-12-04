@@ -1,5 +1,34 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **`LocalCosineTransform::Quadrature`:** `Forward` of the Hilbert transform
+  of the window, taken over the whole window with the FFT (`-i sgn f`, the 0
+  and `fs / 2` bins set to 0), so that `lc.Quadrature(x)` equals
+  `lc.Forward(numpy.imag(scipy.signal.hilbert(x)))`. Bound in Python.
+- **`RowSigma`, the running sigma of every row of a map:** `median |c| /
+  0.6745` per row over chunks of `per` columns (edges
+  `numpy.linspace(0, n, nc + 1)` cast to int), optionally over both
+  quadratures together and over the good columns of a column mask, rows with a
+  zero sigma flagged and set to 1, the chunk values interpolated linearly
+  between the chunk centres. Python: `div, ok = tsa.RowSigma(c, per, cq=None,
+  good=None)`, equal value for value to its numpy definition.
+- **`PathLattice`, paths of tiles through the local cosine maps of several
+  segment lengths:** the flat multi-M lattice (`Layout()`), the dynamic
+  programming of the best path ending on every tile (`Accumulate`: steps in
+  the same map, from `M / 2` and from `2M`, `penalty`, `switch_cost`, `drop`,
+  `rmax`), the possible ends (`Ends`) and the trace-back of the paths
+  (`Trace`), in place on numpy arrays. The arithmetic (float32 storage, double
+  candidates, float32 differences) is fixed, so the arrays are reproducible
+  bit for bit; `PathLattice.cpp` and `RowSigma.cpp` are compiled with
+  `-ffp-contract=off` under GCC and Clang. `LogGammaQ(L, S)`: ln of the
+  probability that a sum of `L` exponentials of mean 1 exceeds `S`.
+- Tests: `python-wrapper/tests/test_13_quadrature.py`,
+  `test_14_row_sigma.py`, `test_15_path_lattice.py` (with numba installed,
+  the path search is also checked against the reference compiled by numba).
+
 ## 3.4.1
 
 ### Fixed

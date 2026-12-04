@@ -211,6 +211,52 @@ namespace tsa {
         InverseSegments(data);
     }
 
+    // Hilbert transform: X(f) -i sgn(f), with the 0 and fs/2 bins set to 0
+    // (the imaginary part of scipy.signal.hilbert), then Forward. The FFTs are
+    // planned here, on buffers of their own, so that the transform keeps no
+    // FFTW state of size N between calls.
+    void LocalCosineTransform::Quadrature(double* data) {
+        const int n = static_cast<int>(mN);
+        double* buf = static_cast<double*>(fftw_malloc(sizeof(double) * mN));
+        fftw_complex* spec = static_cast<fftw_complex*>(fftw_malloc(sizeof(fftw_complex) * (mN / 2 + 1)));
+        fftw_plan fwd = 0;
+        fftw_plan bwd = 0;
+        if (buf && spec) {
+            fwd = fftw_plan_dft_r2c_1d(n, buf, spec, FFTW_ESTIMATE);
+            bwd = fftw_plan_dft_c2r_1d(n, spec, buf, FFTW_ESTIMATE);
+        }
+        if (!fwd || !bwd) {
+            if (fwd) fftw_destroy_plan(fwd);
+            if (bwd) fftw_destroy_plan(bwd);
+            if (buf) fftw_free(buf);
+            if (spec) fftw_free(spec);
+            throw std::runtime_error("LocalCosineTransform: FFTW could not plan the Hilbert transform");
+        }
+        for (unsigned int i = 0; i < mN; i++) {
+            buf[i] = data[i];
+        }
+        fftw_execute(fwd);
+        spec[0][0] = spec[0][1] = 0.0;
+        for (unsigned int k = 1; k <= mN / 2; k++) {
+            if (2 * k == mN) {
+                spec[k][0] = spec[k][1] = 0.0;
+            } else {
+                const double re = spec[k][0];
+                spec[k][0] = spec[k][1];
+                spec[k][1] = -re;
+            }
+        }
+        fftw_execute(bwd);
+        for (unsigned int i = 0; i < mN; i++) {
+            data[i] = buf[i] / mN;
+        }
+        fftw_destroy_plan(fwd);
+        fftw_destroy_plan(bwd);
+        fftw_free(buf);
+        fftw_free(spec);
+        Forward(data);
+    }
+
     // ------------------------------------------------------------ cosine packets
 
     CosinePackets::CosinePackets(unsigned int N, unsigned int minSegment, unsigned int maxSegment,
