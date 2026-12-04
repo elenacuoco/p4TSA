@@ -20,6 +20,11 @@ Conventions shared by the three classes:
 - ``periodic`` window edges fold at ``0 = N`` too, wrapping round, as the
   periodized wavelet transform does; ``free`` edges do not fold there. Both
   give orthonormal bases.
+- ``LocalCosineTransform::Quadrature`` is ``Forward`` of the Hilbert
+  transform of the window, taken over the whole window with the FFT
+  (``-i sgn f``, the 0 and ``fs / 2`` bins set to 0): in Python,
+  ``lc.Quadrature(x)`` equals ``lc.Forward(numpy.imag(scipy.signal.hilbert(x)))``.
+  It plans its FFTs at every call.
 
 .. doxygenclass:: tsa::LocalCosineTransform
   :members:
