@@ -64,9 +64,6 @@ commits, is in `docs/structure/removed.rst`.
   bit for bit; `PathLattice.cpp` and `RowSigma.cpp` are compiled with
   `-ffp-contract=off` under GCC and Clang. `LogGammaQ(L, S)`: ln of the
   probability that a sum of `L` exponentials of mean 1 exceeds `S`.
-- Tests: `python-wrapper/tests/test_13_quadrature.py`,
-  `test_14_row_sigma.py`, `test_15_path_lattice.py` (with numba installed,
-  the path search is also checked against the reference compiled by numba).
 - **`MeyerWavelet`, the orthonormal Meyer wavelet basis of a window.** It
   takes the orthonormal DCT-II of the window, cuts it into bands at
   `b0 r^k` Hz (`r = 2^(1 / bandsPerOctave)`; one band per octave is the
@@ -76,9 +73,12 @@ commits, is in `docs/structure/removed.rst`.
   analysis of the Hilbert transform) are bound in Python as
   `tsa.MeyerWavelet(N, fs, b0, bandsPerOctave=1)`, with the band geometry
   (`GetBandStart`, `GetBandLength`, `GetBandLow/High`, `GetSupportLow/High`,
-  `GetOverlap`). Tests: `python-wrapper/tests/test_12_meyer.py`.
+  `GetOverlap`).
 - **The `meyer` bell of `LocalCosineTransform`:**
   `r(t) = sin(pi/2 nu((t + 1) / 2))`, `nu(x) = x^4 (35 - 84x + 70x^2 - 20x^3)`.
+- Tests: `python-wrapper/tests/test_12_meyer.py`, `test_13_quadrature.py`,
+  `test_14_row_sigma.py`, `test_15_path_lattice.py` (with numba installed,
+  the path search is also checked against the reference compiled by numba).
 
 ## 3.4.1
 
