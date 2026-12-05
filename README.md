@@ -308,7 +308,7 @@ To build a wheel instead of installing in place:
 
 ```bash
 pip install build
-python -m build --wheel        # -> dist/py4tsa-3.4.1-*.whl
+python -m build --wheel        # -> dist/py4tsa-3.5.0-*.whl
 ```
 
 ## Running the tests
