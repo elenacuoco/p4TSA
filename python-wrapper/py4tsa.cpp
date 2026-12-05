@@ -2500,6 +2500,7 @@ void bind_TF2Psd(std::function< pybind11::module &(std::string const &namespace_
 #include <LocalCosine.hpp>
 #include <PathLattice.hpp>
 #include <RowSigma.hpp>
+#include <MeyerWavelet.hpp>
 #include <WaveletBases.hpp>
 #include <pybind11/numpy.h>
 #include <WelchWindow.hpp>
@@ -2727,7 +2728,7 @@ void bind_WaveletThreshold(std::function< pybind11::module &(std::string const &
 		M("tsa").def("DefaultWaveletThresholding", []() { return tsa::DefaultWaveletThresholding(); }, "The default threshold rule of WDF2Classify and WDF2Reconstruct, WaveletThreshold.block.");
 		M("tsa").def("LegacyWaveletBases", []() { return std::string(tsa::LegacyWaveletBases()); }, "The default candidate list of releases 3.0.0 to 3.3.0; SetBases(LegacyWaveletBases()) restores that competition.");
 	}
-	{ // tsa::LocalCosineTransform and tsa::CosinePackets file:LocalCosine.hpp
+	{ // tsa::LocalCosineTransform and tsa::CosinePackets file:LocalCosine.hpp, tsa::MeyerWavelet file:MeyerWavelet.hpp
 		typedef pybind11::array_t<double, pybind11::array::c_style | pybind11::array::forcecast> Array;
 		// A 1-D array of n values, copied; the transforms work in place on the copy.
 		auto values = [](Array a, std::size_t n, const char* what) {
@@ -2755,9 +2756,10 @@ void bind_WaveletThreshold(std::function< pybind11::module &(std::string const &
 			.value("periodic", tsa::LocalCosineTransform::periodic)
 			.value("free", tsa::LocalCosineTransform::free)
 			.export_values();
-		pybind11::enum_<tsa::LocalCosineTransform::Bell>(cl, "Bell", pybind11::arithmetic(), "Cut-off r = sin(pi/4 (1 + beta(t))): coifmanMeyer, beta the three-fold iterated sin(pi t / 2); sine, beta(t) = t.")
+		pybind11::enum_<tsa::LocalCosineTransform::Bell>(cl, "Bell", pybind11::arithmetic(), "Cut-off r = sin(pi/4 (1 + beta(t))): coifmanMeyer, beta the three-fold iterated sin(pi t / 2); sine, beta(t) = t; meyer, beta(t) = 2 nu((t + 1)/2) - 1, nu(x) = x^4 (35 - 84x + 70x^2 - 20x^3), that is r = sin(pi/2 nu((t + 1)/2)).")
 			.value("coifmanMeyer", tsa::LocalCosineTransform::coifmanMeyer)
 			.value("sine", tsa::LocalCosineTransform::sine)
+			.value("meyer", tsa::LocalCosineTransform::meyer)
 			.export_values();
 		cl.def(pybind11::init<unsigned int, unsigned int, int, enum tsa::LocalCosineTransform::Edge, enum tsa::LocalCosineTransform::Bell>(),
 			"N a multiple of M, M a power of 2, overlap the bell half-width (at most M/2; negative for M/2).",
@@ -2811,6 +2813,30 @@ void bind_WaveletThreshold(std::function< pybind11::module &(std::string const &
 		cp.def("GetLevels", &tsa::CosinePackets::GetLevels, "Number of levels of the segmentation tree, log2(maxSegment / minSegment) + 1.");
 		cp.def("GetSegmentLength", &tsa::CosinePackets::GetSegmentLength, "Segment length of a level, maxSegment / 2^level. Raises IndexError outside the tree.", pybind11::arg("level"));
 		cp.def("GetOverlap", &tsa::CosinePackets::GetOverlap, "The bell half-width eps shared by every edge.");
+
+		pybind11::class_<tsa::MeyerWavelet, std::shared_ptr<tsa::MeyerWavelet>> mw(M("tsa"), "MeyerWavelet",
+			"The orthonormal Meyer wavelet basis of a window of N samples: the orthonormal DCT-II of the window, cut into bands at b0 r^k Hz (r = 2^(1/bandsPerOctave)), each band folded with the meyer bell (half-width b (r - 1)/(r + 1) in bins) and given its orthonormal DCT-IV. Atoms are exactly zero outside their frequency support. Coefficients band after band in frequency order, each band in time order; coefficient k of band j is localised at the sample (k + 1/2) N / L_j. Not thread-safe: one object per thread.");
+		mw.def(pybind11::init<unsigned int, double, double, unsigned int>(),
+			"Raises ValueError on an inadmissible combination (two edges on one bin, a band shorter than its two transitions).",
+			pybind11::arg("N"), pybind11::arg("fs"), pybind11::arg("b0"), pybind11::arg("bandsPerOctave") = 1);
+		mw.def("Analyse", [values, array](tsa::MeyerWavelet &o, Array x) { auto v = values(x, o.GetLength(), "Analyse"); std::vector<double> out(v.size()); o.Analyse(v.data(), out.data()); return array(out); },
+			"The N coefficients of x, band by band.", pybind11::arg("x"));
+		mw.def("Inverse", [values, array](tsa::MeyerWavelet &o, Array c) { auto v = values(c, o.GetLength(), "Inverse"); std::vector<double> out(v.size()); o.Inverse(v.data(), out.data()); return array(out); },
+			"The N samples from their N coefficients (exact inverse of Analyse).", pybind11::arg("c"));
+		mw.def("Quadrature", [values, array](tsa::MeyerWavelet &o, Array x) { auto v = values(x, o.GetLength(), "Quadrature"); std::vector<double> out(v.size()); o.Quadrature(v.data(), out.data()); return array(out); },
+			"The N coefficients of the Hilbert transform of x (FFT, -i sgn f, the 0 and fs/2 bins set to 0), band by band: (z^2 + zq^2)/2 does not depend on the phase of a sinusoid.", pybind11::arg("x"));
+		mw.def("GetLength", &tsa::MeyerWavelet::GetLength, "The window length N.");
+		mw.def("GetRate", &tsa::MeyerWavelet::GetRate, "The sampling rate fs.");
+		mw.def("GetFirstEdge", &tsa::MeyerWavelet::GetFirstEdge, "The first band edge b0 (Hz).");
+		mw.def("GetBandsPerOctave", &tsa::MeyerWavelet::GetBandsPerOctave, "The bands per octave.");
+		mw.def("GetBands", &tsa::MeyerWavelet::GetBands, "The number of bands, the band [0, b0) included.");
+		mw.def("GetBandStart", &tsa::MeyerWavelet::GetBandStart, "Index of the first coefficient of band j (its first DCT bin). Raises IndexError outside the bands.", pybind11::arg("j"));
+		mw.def("GetBandLength", &tsa::MeyerWavelet::GetBandLength, "Number of coefficients of band j. Raises IndexError outside the bands.", pybind11::arg("j"));
+		mw.def("GetOverlap", &tsa::MeyerWavelet::GetOverlap, "Bell half-width (bins) at the lower edge of band j (0 for band 0). Raises IndexError outside the bands.", pybind11::arg("j"));
+		mw.def("GetBandLow", &tsa::MeyerWavelet::GetBandLow, "Lower edge of band j (Hz). Raises IndexError outside the bands.", pybind11::arg("j"));
+		mw.def("GetBandHigh", &tsa::MeyerWavelet::GetBandHigh, "Upper edge of band j (Hz). Raises IndexError outside the bands.", pybind11::arg("j"));
+		mw.def("GetSupportLow", &tsa::MeyerWavelet::GetSupportLow, "Lowest frequency of the atoms of band j (Hz). Raises IndexError outside the bands.", pybind11::arg("j"));
+		mw.def("GetSupportHigh", &tsa::MeyerWavelet::GetSupportHigh, "Highest frequency of the atoms of band j (Hz). Raises IndexError outside the bands.", pybind11::arg("j"));
 	}
 	{ // tsa::RowSigma file:RowSigma.hpp
 		typedef pybind11::array_t<double, pybind11::array::c_style | pybind11::array::forcecast> Array;

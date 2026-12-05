@@ -13,7 +13,10 @@ Conventions shared by the three classes:
   segment, and ``eps = 0`` is the block DCT-IV.
 - The rising cut-off is ``r(t) = sin(pi/4 (1 + beta(t)))`` at the sample
   centres ``t = (j + 1/2) / eps``. The Coifman-Meyer bell takes ``beta`` as
-  ``sin(pi t / 2)`` iterated three times; the sine bell takes ``beta(t) = t``.
+  ``sin(pi t / 2)`` iterated three times; the sine bell takes ``beta(t) = t``;
+  the Meyer bell takes ``beta(t) = 2 nu((t + 1) / 2) - 1``,
+  ``nu(x) = x^4 (35 - 84x + 70x^2 - 20x^3)``, that is
+  ``r(t) = sin(pi/2 nu((t + 1) / 2))``, the bell of ``MeyerWavelet``.
 - Each segment of ``M`` samples gets the orthonormal DCT-IV
   ``c_k = sqrt(2/M) sum_n y_n cos(pi/M (n + 1/2)(k + 1/2))``, FFTW's REDFT11
   scaled by ``1/sqrt(2M)``; it is its own inverse.

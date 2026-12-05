@@ -108,6 +108,10 @@ cp.BestBasis(x, tsa.CosinePackets.wdfBlock)  # or l1, entropy, wdfUniversal
 seg = cp.GetSegmentation()                   # segment lengths in time order
 c = cp.GetCoefficients()
 x_back = cp.Inverse(c, seg)                  # Analyse(x, seg) gives c back
+
+mw = tsa.MeyerWavelet(n, fs, 32.0, 1)        # first edge b0 (Hz), bands per octave
+c = mw.Analyse(x)                            # band by band, each band in time order
+x_back = mw.Inverse(c)                       # Quadrature(x): the Hilbert transform's c
 ```
 
 ## The pipeline that uses it
