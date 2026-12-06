@@ -1126,56 +1126,6 @@ void bind_DoubleWhitening(std::function< pybind11::module &(std::string const &n
 }
 
 
-// File: LSLLearning.cpp
-#include <LatticeView.hpp>
-#include <SelectionOrderCriteria.hpp>
-#include <SeqView.hpp>
-#include <boost/numeric/ublas/functional.hpp>
-#include <boost/numeric/ublas/matrix.hpp>
-#include <boost/numeric/ublas/matrix_expression.hpp>
-#include <boost/numeric/ublas/matrix_proxy.hpp>
-#include <boost/numeric/ublas/storage.hpp>
-#include <boost/numeric/ublas/vector.hpp>
-#include <complex>
-#include <functional>
-#include <map>
-#include <memory>
-#include <sstream> // __str__
-#include <string>
-#include <utility>
-
-#include <functional>
-#include <pybind11/pybind11.h>
-#include <string>
-
-#ifndef BINDER_PYBIND11_TYPE_CASTER
-	#define BINDER_PYBIND11_TYPE_CASTER
-	PYBIND11_DECLARE_HOLDER_TYPE(T, std::shared_ptr<T>)
-	PYBIND11_DECLARE_HOLDER_TYPE(T, T*)
-	PYBIND11_MAKE_OPAQUE(std::shared_ptr<void>)
-#endif
-
-void bind_LSLLearning(std::function< pybind11::module &(std::string const &namespace_) > &M)
-{
-	{ // tsa::SelectionOrderCriteria file:SelectionOrderCriteria.hpp line:78
-		pybind11::class_<tsa::SelectionOrderCriteria, std::shared_ptr<tsa::SelectionOrderCriteria>> cl(M("tsa"), "SelectionOrderCriteria", "A more detailed description of SelectionOrderCriteria\n\n    Produce order selection criteria");
-		cl.def( pybind11::init<unsigned int, unsigned int>(), pybind11::arg("N"), pybind11::arg("Order") );
-
-		cl.def( pybind11::init( [](tsa::SelectionOrderCriteria const &o){ return new tsa::SelectionOrderCriteria(o); } ) );
-		cl.def("GetEps", (double (tsa::SelectionOrderCriteria::*)(unsigned int)) &tsa::SelectionOrderCriteria::GetEps, "C++: tsa::SelectionOrderCriteria::GetEps(unsigned int) --> double", pybind11::arg("j"));
-		cl.def("GetFpe", (double (tsa::SelectionOrderCriteria::*)(unsigned int)) &tsa::SelectionOrderCriteria::GetFpe, "values for selected selection criteria\n\nC++: tsa::SelectionOrderCriteria::GetFpe(unsigned int) --> double", pybind11::arg("j"));
-		cl.def("GetMdl", (double (tsa::SelectionOrderCriteria::*)(unsigned int)) &tsa::SelectionOrderCriteria::GetMdl, "values for selected selection criteria\n\nC++: tsa::SelectionOrderCriteria::GetMdl(unsigned int) --> double", pybind11::arg("j"));
-		cl.def("GetAic", (double (tsa::SelectionOrderCriteria::*)(unsigned int)) &tsa::SelectionOrderCriteria::GetAic, "values for selected selection criteria\n\nC++: tsa::SelectionOrderCriteria::GetAic(unsigned int) --> double", pybind11::arg("j"));
-		cl.def("GetAicC", (double (tsa::SelectionOrderCriteria::*)(unsigned int)) &tsa::SelectionOrderCriteria::GetAicC, "values for selected selection criteria\n\nC++: tsa::SelectionOrderCriteria::GetAicC(unsigned int) --> double", pybind11::arg("j"));
-		cl.def("GetCat", (double (tsa::SelectionOrderCriteria::*)(unsigned int)) &tsa::SelectionOrderCriteria::GetCat, "values for selected selection criteria\n\nC++: tsa::SelectionOrderCriteria::GetCat(unsigned int) --> double", pybind11::arg("j"));
-		cl.def("GetHQ", (double (tsa::SelectionOrderCriteria::*)(unsigned int)) &tsa::SelectionOrderCriteria::GetHQ, "values for selected selection criteria\n\nC++: tsa::SelectionOrderCriteria::GetHQ(unsigned int) --> double", pybind11::arg("j"));
-		cl.def("GetCic", (double (tsa::SelectionOrderCriteria::*)(unsigned int)) &tsa::SelectionOrderCriteria::GetCic, "values for selected selection criteria\n\nC++: tsa::SelectionOrderCriteria::GetCic(unsigned int) --> double", pybind11::arg("j"));
-		cl.def("GetFsic", (double (tsa::SelectionOrderCriteria::*)(unsigned int)) &tsa::SelectionOrderCriteria::GetFsic, "values for selected selection criteria\n\nC++: tsa::SelectionOrderCriteria::GetFsic(unsigned int) --> double", pybind11::arg("j"));
-		cl.def("assign", (class tsa::SelectionOrderCriteria & (tsa::SelectionOrderCriteria::*)(const class tsa::SelectionOrderCriteria &)) &tsa::SelectionOrderCriteria::operator=, "C++: tsa::SelectionOrderCriteria::operator=(const class tsa::SelectionOrderCriteria &) --> class tsa::SelectionOrderCriteria &", pybind11::return_value_policy::automatic, pybind11::arg(""));
-	}
-}
-
-
 // File: TF2Psd.cpp
 #include <SeqView.hpp>
 #include <TF2Psd.hpp>
@@ -1748,7 +1698,6 @@ void bind_AlgoExceptions(std::function< pybind11::module &(std::string const &na
 void bind_Parcor2AR(std::function< pybind11::module &(std::string const &namespace_) > &M);
 void bind_BLInterpolation(std::function< pybind11::module &(std::string const &namespace_) > &M);
 void bind_DoubleWhitening(std::function< pybind11::module &(std::string const &namespace_) > &M);
-void bind_LSLLearning(std::function< pybind11::module &(std::string const &namespace_) > &M);
 void bind_TF2Psd(std::function< pybind11::module &(std::string const &namespace_) > &M);
 void bind_WaveletThreshold(std::function< pybind11::module &(std::string const &namespace_) > &M);
 void bind_Util(std::function< pybind11::module &(std::string const &namespace_) > &M);
@@ -1796,7 +1745,6 @@ PYBIND11_MODULE(py4tsa, root_module) {
 	bind_Parcor2AR(M);
 	bind_BLInterpolation(M);
 	bind_DoubleWhitening(M);
-	bind_LSLLearning(M);
 	bind_TF2Psd(M);
 	bind_WaveletThreshold(M);
 	bind_Util(M);
@@ -1820,7 +1768,6 @@ PYBIND11_MODULE(py4tsa, root_module) {
 // Parcor2AR.cpp
 // BLInterpolation.cpp
 // DoubleWhitening.cpp
-// LSLLearning.cpp
 // TF2Psd.cpp
 // WaveletThreshold.cpp
 // Util.cpp

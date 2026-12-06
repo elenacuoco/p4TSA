@@ -18,7 +18,6 @@
 #include <EventFullFeatured.hpp>
 #include <LatticeFilter.hpp>
 #include <Parcor2AR.hpp>
-#include <SelectionOrderCriteria.hpp>
 #include <TF2Psd.hpp>
 #include <WaveletThreshold.hpp>
 #include <WaveletTransform.hpp>

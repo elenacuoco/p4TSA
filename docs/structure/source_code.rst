@@ -18,7 +18,6 @@ Documentation
      libs/EventFullFeatured.rst
      libs/LatticeFilter.rst
      libs/Parcor2AR.rst
-     libs/SelectionOrderCriteria.rst
      libs/TF2Psd.rst
      libs/WaveletThreshold.rst
      libs/WaveletTransform.rst
