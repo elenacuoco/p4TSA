@@ -14,7 +14,6 @@ Documentation
      libs/AlgoExceptions.rst
      libs/ArBurgEstimator.rst
      libs/ArDurbinEstimator.rst
-     libs/Arma2Psd.rst
      libs/Arma2TF.rst
      libs/AR2.rst
      libs/AR2Parcor.rst

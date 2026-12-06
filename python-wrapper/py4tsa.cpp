@@ -1021,7 +1021,6 @@ void bind_AlgoExceptions(std::function< pybind11::module &(std::string const &na
 #include <ARMAView.hpp>
 #include <ArBurgEstimator.hpp>
 #include <ArDurbinEstimator.hpp>
-#include <Arma2Psd.hpp>
 #include <Arma2TF.hpp>
 #include <LatticeView.hpp>
 #include <Parcor2AR.hpp>
@@ -1088,13 +1087,6 @@ void bind_Parcor2AR(std::function< pybind11::module &(std::string const &namespa
 		cl.def("GetArOrder", (unsigned int (tsa::ArDurbinEstimator::*)()) &tsa::ArDurbinEstimator::GetArOrder, "C++: tsa::ArDurbinEstimator::GetArOrder() --> unsigned int");
 		cl.def("SetArOrder", (void (tsa::ArDurbinEstimator::*)(unsigned int)) &tsa::ArDurbinEstimator::SetArOrder, "C++: tsa::ArDurbinEstimator::SetArOrder(unsigned int) --> void", pybind11::arg("P"));
 		cl.def("assign", (class tsa::ArDurbinEstimator & (tsa::ArDurbinEstimator::*)(const class tsa::ArDurbinEstimator &)) &tsa::ArDurbinEstimator::operator=, "C++: tsa::ArDurbinEstimator::operator=(const class tsa::ArDurbinEstimator &) --> class tsa::ArDurbinEstimator &", pybind11::return_value_policy::automatic, pybind11::arg(""));
-	}
-	{ // tsa::Arma2Psd file:Arma2Psd.hpp line:72
-		pybind11::class_<tsa::Arma2Psd, std::shared_ptr<tsa::Arma2Psd>, tsa::AlgoBase> cl(M("tsa"), "Arma2Psd", "Estimate the PSD for a ARMA model");
-		cl.def( pybind11::init( [](){ return new tsa::Arma2Psd(); } ) );
-		cl.def( pybind11::init( [](tsa::Arma2Psd const &o){ return new tsa::Arma2Psd(o); } ) );
-		cl.def("assign", (class tsa::Arma2Psd & (tsa::Arma2Psd::*)(const class tsa::Arma2Psd &)) &tsa::Arma2Psd::operator=, "Assignement operator\n\n \n The instance to be assigned from\n\n \n a reference to a new object\n\nC++: tsa::Arma2Psd::operator=(const class tsa::Arma2Psd &) --> class tsa::Arma2Psd &", pybind11::return_value_policy::automatic, pybind11::arg("from"));
-		cl.def("__call__", (void (tsa::Arma2Psd::*)(class tsa::ARMAView &, class tsa::SeqView<double> &)) &tsa::Arma2Psd::operator(), "The P or the Q order must be greater than 0\n\n \n the Arma View\n\n \n Psd the Power Spectral density\n\nC++: tsa::Arma2Psd::operator()(class tsa::ARMAView &, class tsa::SeqView<double> &) --> void", pybind11::arg("arma"), pybind11::arg("Psd"));
 	}
 	{ // tsa::Arma2TF file:Arma2TF.hpp line:75
 		pybind11::class_<tsa::Arma2TF, std::shared_ptr<tsa::Arma2TF>, tsa::AlgoBase> cl(M("tsa"), "Arma2TF", "Estimate the Transfer function using the ARMA parametrization\n\n     ");

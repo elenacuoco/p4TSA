@@ -14,7 +14,6 @@
 #include <AlgoExceptions.hpp>
 #include <ArBurgEstimator.hpp>
 #include <ArDurbinEstimator.hpp>
-#include <Arma2Psd.hpp>
 #include <Arma2TF.hpp>
 #include <AR2.hpp>
 #include <AR2Parcor.hpp>
