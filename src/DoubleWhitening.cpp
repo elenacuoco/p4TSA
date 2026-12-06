@@ -32,6 +32,9 @@ namespace tsa {
             mEf(2, mOrder),
             mEb(2, mOrder),
             mWhitened(1, mTotSize) {
+        if (OutputSize == 0) {
+            throw std::invalid_argument("DoubleWhitening: the output size must be at least one sample");
+        }
     }
 
     DoubleWhitening::DoubleWhitening(LatticeView &LV, unsigned int OutputSize, unsigned int ExtraSize)
@@ -49,7 +52,10 @@ namespace tsa {
             mEf(2, mOrder),
             mEb(2, mOrder),
             mWhitened(1, mTotSize) {
-            }
+        if (OutputSize == 0) {
+            throw std::invalid_argument("DoubleWhitening: the output size must be at least one sample");
+        }
+    }
 
     void DoubleWhitening::init(LatticeView &LV) {
         mOrder = LV.GetParcorF()->size();
@@ -59,6 +65,11 @@ namespace tsa {
         mErrB = *LV.GetErrorBackward();
         mStatus = 0;
         mFirstCall=true;
+        // The workspace follows the order of the view.
+        mEf.resize(2, mOrder, false);
+        mEb.resize(2, mOrder, false);
+        // A new stream: nothing of the previous one is left in the queue.
+        mBuffer.DelPoints(mBuffer.Size());
     }
 
     DoubleWhitening::~DoubleWhitening() {
@@ -70,6 +81,9 @@ namespace tsa {
     }
     void DoubleWhitening::SetOutputSize(unsigned int OutputSize,unsigned int ExtraSize)
         {
+            if (OutputSize == 0) {
+                throw std::invalid_argument("DoubleWhitening: the output size must be at least one sample");
+            }
             mOutputSize=OutputSize;
             mTotSize=OutputSize+ExtraSize;
             mWhitened.resize(1, mTotSize);

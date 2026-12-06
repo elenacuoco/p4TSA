@@ -41,21 +41,21 @@ ARorder=Config.getint("Whitening",'ARoder')
 ADE = py4tsa.tsa.ArBurgEstimator(ARorder)
 LV = py4tsa.tsa.LatticeView(ARorder)
 LF = py4tsa.tsa.LatticeFilter(LV)
-LVfile = "./LVparam-%s.txt" %fn
-ARfile = "./ARparam-%s.txt" %fn
+LVfile = "./LVparam-%s.bin" %fn
+ARfile = "./ARparam-%s.bin" %fn
 estimation=Config.getboolean('Whitening',"estimation")
 if estimation==True:
     print('Start whitening parameters estimation')
     ADE(learn)
     ADE.GetLatticeView(LV)
-    LV.Save(LVfile, "txt")
+    LV.Save(LVfile)
     LF.init(LV)
-    ADE.Save(ARfile, "txt")
+    ADE.Save(ARfile)
     print('Saved whitening parameters')
 else:
     print('Load whitening parameter')
-    ADE.Load(ARfile, "txt")
-    LV.Load(LVfile, "txt")
+    ADE.Load(ARfile)
+    LV.Load(LVfile)
     LF.init(LV)
 
 out='passed'

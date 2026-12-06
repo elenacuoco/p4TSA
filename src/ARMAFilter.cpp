@@ -11,6 +11,11 @@ namespace tsa {
         mInBuffer(mMA.size()),
         mOutBuffer(mAR.size())
         {
+        if (ARorder == 0 || MAorder == 0) {
+            throw std::invalid_argument("ARMAFilter: each part needs at least one coefficient");
+        }
+        mAR.clear();
+        mMA.clear();
         mInBuffer.clear();
         mOutBuffer.clear();
         };
@@ -23,11 +28,17 @@ namespace tsa {
     }
     void ARMAFilter::SetARFilter( unsigned int i, double AR)
     {
+         if (i >= mAR.size()) {
+             throw std::out_of_range("ARMAFilter::SetARFilter: no such coefficient");
+         }
          mAR(i) = AR ;
          
     }
     void ARMAFilter::SetMAFilter( unsigned int i, double MA)
     {
+          if (i >= mMA.size()) {
+              throw std::out_of_range("ARMAFilter::SetMAFilter: no such coefficient");
+          }
           mMA(i) = MA;
          
     }
@@ -36,7 +47,7 @@ namespace tsa {
         Dmatrix* data_out = out.GetData();
 
         if (data_in->size1() != 1) {
-
+            throw bad_matrix_size("ARMAFilter: the data must be one channel");
         }
         if ((data_in->size2() != data_out->size2()) || (data_in->size1() != data_out->size1())) {
             data_out->resize(data_in->size1(), data_in->size2());

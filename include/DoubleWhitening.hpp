@@ -74,7 +74,21 @@ namespace tsa {
     ///
     /**
      @brief Implement the double whitening filter in time domain
-   
+
+     The lattice filter of a LatticeView run forward and then backward over
+     the data, block by block. The data are queued (Input, operator<<, or the
+     input of operator()) and read back OutputSize samples at a time (Output,
+     operator>>, or the output of operator()).
+
+     ExtraSize is the look-ahead: the backward pass of a block starts
+     ExtraSize samples after its end, so a block is given only when
+     OutputSize + ExtraSize samples are queued, and the output is ExtraSize
+     samples behind the input. The backward filter starts from an arbitrary
+     state; its start-up, about as long as the memory of the filter, must
+     fall within the look-ahead. With ExtraSize 0 it falls on the last
+     samples of every block.
+
+     The data are one channel; bad_matrix_size is thrown otherwise.
      */
     ///
     ///
@@ -82,9 +96,14 @@ namespace tsa {
     class DoubleWhitening : public AlgoBase {
     public:
 
+        /// The version of the layout Save writes.
+        enum { kFormatVersion = 1 };
+
         ///
         /// Constructor
         ///@param LV is the view containg the parameters for the Lattice Filter
+        ///@param OutputSize the number of samples of an output block, at least one
+        ///@param ExtraSize the look-ahead, in samples (see the class description)
 
         DoubleWhitening(LatticeView &LV, unsigned int OutputSize, unsigned int ExtraSize);
 
@@ -92,6 +111,8 @@ namespace tsa {
                         unsigned int ExtraSize);
 
 
+        /// Takes the coefficients and the state of a view, of any order,
+        /// and starts a new stream: the queued data are dropped.
         void init(LatticeView &LV);
 
         ///
@@ -172,12 +193,20 @@ namespace tsa {
 
         return *this;
     }
+        /// Queues a block and gives the next output block. When the block
+        /// does not bring the queue to OutputSize + ExtraSize samples it
+        /// throws no_data_available and queues nothing: the same block can
+        /// be given again. Use Input to fill the look-ahead first.
+
            void operator()(SeqViewDouble& InputData, SeqViewDouble& OutData) {
             Dmatrix* in = InputData.GetData();
             Dmatrix* out = OutData.GetData();
             if (in->size1() != 1) {
             LogSevere("DoubleWhitening: multichannels not implemented resize");
             throw bad_matrix_size("Wrong Matrix size");
+            }
+            if (mBuffer.Size() + in->size2() < mTotSize) {
+            throw no_data_available("DoubleWhitening: not enough data for an output block");
             }
 
             SetData(*in, InputData.GetScale());
@@ -204,12 +233,20 @@ namespace tsa {
        
 
 
+        /// Reads the filter, with its state and the data it has queued,
+        /// from a file written by Save or by p4TSA 3.5.0. The file is binary
+        /// (see CerealPersistence.hpp); `fmt` is not used and is kept for
+        /// the callers that pass it. A file that is not a filter throws
+        /// std::runtime_error and leaves the filter as it was.
+
         void Load(const char *filename, const char *fmt = nullptr) {
-            tsa::LoadBinary(filename, *this);
+            tsa::LoadBinary(filename, *this, "DoubleWhitening", kFormatVersion);
         }
 
+        /// Writes the filter to a binary file. `fmt` is not used.
+
         void Save(const char *filename, const char *fmt = nullptr) {
-            tsa::SaveBinary(filename, *this);
+            tsa::SaveBinary(filename, *this, "DoubleWhitening", kFormatVersion);
         }
 
         template<class Archive>
@@ -228,6 +265,10 @@ namespace tsa {
         ///
         //@{
         void GetData(Dmatrix &DWOutput);
+
+        /// The samples queued minus OutputSize + ExtraSize: zero or more
+        /// when an output block can be read, minus the number of samples
+        /// still to queue otherwise.
         int GetDataNeeded();
 
         ///
@@ -244,6 +285,9 @@ namespace tsa {
         ///
         //@{
         void SetData(Dmatrix &Data, double scale);
+
+        /// Changes the size of the output blocks (at least one sample) and
+        /// the look-ahead. The state and the queued data are kept.
         void SetOutputSize(unsigned int OutputSize,unsigned int ExtraSize);
     
       
