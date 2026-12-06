@@ -125,7 +125,8 @@ commits, is in `docs/structure/removed.rst`.
 - **Removed from the binding**, the C++ unchanged, what no call could use: the
   `py4tsa.std` submodule (`std::exception` and its classes, `std::map`),
   `GetRe`, `GetIm`, `GetAbs`, `GetAbs2`, `GetPhase`, `Parcor2AR`, and the
-  FrameL structures `FrameH`, `FrAdcData`, `FrFile`, `FrProcData`, `FrSimData`.
+  FrameL structures `FrameH`, `FrAdcData`, `FrFile`, `FrProcData`, `FrSimData`
+  (one commit, named in `docs/structure/removed.rst`).
 
 ### Build, packaging and tests
 

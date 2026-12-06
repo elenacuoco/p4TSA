@@ -143,3 +143,20 @@ nothing else. To restore one, revert its commit::
      - Reconstruction of a signal from thresholded wavelet coefficients
        (superseded by ``WDF2Reconstruct``).
      - ``c9639e9``
+
+Removed bindings
+----------------
+
+The Python bindings below were removed because no call could use them. The C++
+they bound is still in the library. One commit removed them all; to restore
+them, revert it::
+
+    git revert 37c4dab
+
+- ``GetRe``, ``GetIm``, ``GetAbs``, ``GetAbs2``, ``GetPhase``: function
+  objects of ``tsaUtilityFunctions.hpp``, bound with a constructor only.
+- ``Parcor2AR``: bound with a constructor and ``assign``; its operator takes
+  uBLAS vectors.
+- ``FrameH``, ``FrAdcData``, ``FrFile``, ``FrProcData``, ``FrSimData``: FrameL
+  structures that no bound function takes or returns.
+- ``py4tsa.std``: the submodule, with ``std::map<std::string, std::string>``.
