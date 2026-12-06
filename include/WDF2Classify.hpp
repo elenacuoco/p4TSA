@@ -59,7 +59,6 @@
 #include <WaveletThreshold.hpp>
 #include <WaveletBases.hpp>
 //#include <DCT.hpp>
-#include <Cs2HammingWindow.hpp>
 #include <BaseView.hpp>
 #include <math.h>
 //@}
@@ -390,7 +389,6 @@ namespace tsa {
         WaveletThreshold mWavThres;
        // DCT mDct;
         //Dmatrix mBuffDct;
-        Cs2HammingWindow mWindowing;
         std::vector<WaveletBasis> mSpecs;
 
         void Build();

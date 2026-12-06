@@ -43,7 +43,6 @@ namespace tsa {
             mBuff(1, mWindow),
             mT(WTh),
             mWavThres(mWindow, mWindow, sigma),
-            mWindowing(mWindow),
             mEvFF(mNCoeff) {
         mSpecs = Parse(DefaultWaveletBases(), mWindow, 0);
         Build();
@@ -64,7 +63,6 @@ namespace tsa {
             mEvFF(from.mEvFF),
             mT(from.mT),
             mWavThres(from.mWavThres),
-            mWindowing(from.mWindowing),
             mSpecs(from.mSpecs) {
         Build();
     }
@@ -86,7 +84,6 @@ namespace tsa {
         mEvFF = from.mEvFF;
         mT = from.mT;
         mWavThres = from.mWavThres;
-        mWindowing = from.mWindowing;
         mSpecs = from.mSpecs;
         Build();
         return *this;

@@ -58,7 +58,6 @@
 #include <WaveletTransform.hpp>
 #include <WaveletThreshold.hpp>
 #include <WaveletBases.hpp>
-#include <Cs2HammingWindow.hpp>
 #include <BaseView.hpp>
 #include <math.h>
 //@}
@@ -283,7 +282,6 @@ namespace tsa {
         std::vector<std::string> mBaseNames;
         enum WaveletThreshold::WaveletThresholding mT;
         WaveletThreshold mWavThres;
-        Cs2HammingWindow mWindowing;
         std::vector<WaveletBasis> mSpecs; ///< the candidates, in competition order
 
         /// Builds one transform per candidate of mSpecs.
