@@ -12,7 +12,6 @@ Documentation
      libs/AlgoBase.rst
      libs/AlgoExceptions.rst
      libs/ArBurgEstimator.rst
-     libs/ArDurbinEstimator.rst
      libs/ARMAFilter.rst
      libs/BaseFFT.rst
      libs/BLInterpolation.rst

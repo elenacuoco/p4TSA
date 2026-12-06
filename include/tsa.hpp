@@ -12,7 +12,6 @@
 #include <AlgoBase.hpp>
 #include <AlgoExceptions.hpp>
 #include <ArBurgEstimator.hpp>
-#include <ArDurbinEstimator.hpp>
 #include <ARMAFilter.hpp>
 #include <BaseFFT.hpp>
 #include <BLInterpolation.hpp>
