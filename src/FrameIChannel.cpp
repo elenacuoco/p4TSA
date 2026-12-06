@@ -1,5 +1,5 @@
 #include <FrameIChannel.hpp>
-#include <values.h>
+#include <cstdlib>
 #include <sstream>
 ///
 /// tsa namespace
@@ -8,10 +8,12 @@ namespace tsa {
 
     bool FrameIChannel::ReopenIfModified() {
         struct stat tmp;
-        int ecode = stat((const_cast<char *> (mFileName.c_str())), &tmp);
+        // A name stat cannot resolve has no modification time to follow: the file
+        // is opened once (FrFileINew says whether the name is valid) and never reopened.
+        const bool known = (stat(mFileName.c_str(), &tmp) == 0);
 
         if (miFile == NULL) {
-            mLastModification = tmp.st_mtime;
+            mLastModification = known ? tmp.st_mtime : 0;
             miFile = FrFileINew((const_cast<char *> (mFileName.c_str())));
             if (miFile == NULL) {
                 std::stringstream s;
@@ -23,7 +25,7 @@ namespace tsa {
             LogDebug(3, "File %s opened", const_cast<char *> (mFileName.c_str()));
             return true;
         }
-        if (mLastModification < tmp.st_mtime) {
+        if (known && mLastModification < tmp.st_mtime) {
             mLastModification = tmp.st_mtime;
             FrFileIEnd(miFile);
             miFile = FrFileINew((const_cast<char *> (mFileName.c_str())));
@@ -63,7 +65,9 @@ namespace tsa {
             FrVectFree(mFrameVect);
             mFrameVect = NULL;
         }
-        FrFileIEnd(miFile);
+        if (miFile != NULL) {
+            FrFileIEnd(miFile);
+        }
     }
 
     bool FrameIChannel::GetData(SeqViewDouble& rSeqView, double tStart, double dLength) {
@@ -86,7 +90,10 @@ namespace tsa {
             s << std::fixed << "Can't get data for tstart=" << mStartTime << " tlength=" << mDataLength << " in channel " << mChannelName;
             std::string emsg = s.str();
             LogSevere("%s", emsg.c_str());
-            mStartTime += mDataLength;
+            // As after a read: the start moves on only with auto-increment.
+            if (mAutoIncrement) {
+                NextSlice();
+            }
             throw std::runtime_error(emsg);
         }
         Dmatrix* data = rSeqView.GetData();
@@ -98,13 +105,17 @@ namespace tsa {
             }
             PushFrVect(mFrameVect, *data, 0, 0.0, 1.0);
         } else {
-            // Missed data
+            // Missed data: row 0 holds the data (zero where missing), row 1 the
+            // availability mask FrameL attaches (1 where the data is there, 0 otherwise).
             status = false;
             if ((data->size1() != 2) || (data->size2() != mFrameVect->nx[0])) {
                 data->resize(2, mFrameVect->nData);
             }
+            for (unsigned int i = 0; i < data->size2(); i++) {
+                (*data)(1, i) = 0.0;
+            }
             PushFrVect(mFrameVect, *data, 0, 0.0, 1.0);
-            PushFrVect(mFrameVect->next, *data, 0, 0.0, 1.0);
+            PushFrVect(mFrameVect->next, *data, 1, 0.0, 1.0);
         }
         rSeqView.SetStart(mStartTime);
         rSeqView.SetSampling(mFrameVect->dx[0]);
@@ -127,8 +138,17 @@ namespace tsa {
 
     std::string FrameIChannel::GetChannelList(const std::string& fileName, int gtime) {
         FrFile *iFile = FrFileINew((const_cast<char *> (fileName.c_str())));
-        std::string tmp(FrFileIGetChannelList(iFile, gtime));
+        if (iFile == NULL) {
+            throw std::runtime_error("File " + fileName + " open error");
+        }
+        // The list is allocated by FrameL and belongs to the caller.
+        char *list = FrFileIGetChannelList(iFile, gtime);
         FrFileIEnd(iFile);
+        if (list == NULL) {
+            throw std::runtime_error("No channel list in file " + fileName);
+        }
+        std::string tmp(list);
+        free(list);
         return tmp;
     }
 
@@ -141,54 +161,56 @@ namespace tsa {
     }
 
     void FrameIChannel::PushFrVect(FrVect *frv, Dmatrix& data, unsigned int row, double offset, double slope) {
+        // Never past the end of the row.
+        const unsigned int n = (frv->nData < data.size2()) ? frv->nData : data.size2();
         switch (frv->type) {
             case FR_VECT_C:
-                for (unsigned int i = 0; i < frv->nData; i++) {
+                for (unsigned int i = 0; i < n; i++) {
                     data(row, i) = (double) (frv->data[ i ]) * slope + offset;
                 }
                 break;
             case FR_VECT_2S:
-                for (unsigned int i = 0; i < frv->nData; i++) {
+                for (unsigned int i = 0; i < n; i++) {
                     data(row, i) = (double) (frv->dataS[ i ]) * slope + offset;
                 }
                 break;
             case FR_VECT_4S:
-                for (unsigned int i = 0; i < frv->nData; i++) {
+                for (unsigned int i = 0; i < n; i++) {
                     data(row, i) = (double) (frv->dataI[ i ]) * slope + offset;
                 }
                 break;
             case FR_VECT_8S:
-                for (unsigned int i = 0; i < frv->nData; i++) {
+                for (unsigned int i = 0; i < n; i++) {
                     data(row, i) = (double) (frv->dataL[ i ]) * slope + offset;
                 }
                 break;
             case FR_VECT_1U:
-                for (unsigned int i = 0; i < frv->nData; i++) {
+                for (unsigned int i = 0; i < n; i++) {
                     data(row, i) = (double) (frv->dataU[ i ]) * slope + offset;
                 }
                 break;
             case FR_VECT_2U:
-                for (unsigned int i = 0; i < frv->nData; i++) {
+                for (unsigned int i = 0; i < n; i++) {
                     data(row, i) = (double) (frv->dataUS[ i ]) * slope + offset;
                 }
                 break;
             case FR_VECT_4U:
-                for (unsigned int i = 0; i < frv->nData; i++) {
+                for (unsigned int i = 0; i < n; i++) {
                     data(row, i) = (double) (frv->dataUI[ i ]) * slope + offset;
                 }
                 break;
             case FR_VECT_8U:
-                for (unsigned int i = 0; i < frv->nData; i++) {
+                for (unsigned int i = 0; i < n; i++) {
                     data(row, i) = (double) (frv->dataUL[ i ]) * slope + offset;
                 }
                 break;
             case FR_VECT_4R:
-                for (unsigned int i = 0; i < frv->nData; i++) {
+                for (unsigned int i = 0; i < n; i++) {
                     data(row, i) = (double) (frv->dataF[ i ]) * slope + offset;
                 }
                 break;
             case FR_VECT_8R:
-                for (unsigned int i = 0; i < frv->nData; i++) {
+                for (unsigned int i = 0; i < n; i++) {
                     data(row, i) = (double) (frv->dataD[ i ]) * slope + offset;
                 }
                 break;

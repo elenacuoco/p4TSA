@@ -974,7 +974,7 @@ void bind_Parcor2AR(std::function< pybind11::module &(std::string const &namespa
 void bind_BLInterpolation(std::function< pybind11::module &(std::string const &namespace_) > &M)
 {
 	{ // tsa::FifoBuffer file:FifoBuffer.hpp line:76
-		pybind11::class_<tsa::FifoBuffer, std::shared_ptr<tsa::FifoBuffer>> cl(M("tsa"), "FifoBuffer", "Band limited interpolation.\n\n ");
+		pybind11::class_<tsa::FifoBuffer, std::shared_ptr<tsa::FifoBuffer>> cl(M("tsa"), "FifoBuffer", "First-in first-out buffer of multichannel samples.");
 		cl.def( pybind11::init<unsigned int>(), pybind11::arg("channels") );
 
 		cl.def( pybind11::init( [](tsa::FifoBuffer const &o){ return new tsa::FifoBuffer(o); } ) );
@@ -1534,7 +1534,6 @@ void bind_FrameIChannel(std::function< pybind11::module &(std::string const &nam
 		cl.def( pybind11::init( [](const std::string & a0, const std::string & a1, double const & a2){ return new tsa::FrameIChannel(a0, a1, a2); } ), "doc" , pybind11::arg("fileName"), pybind11::arg("channelName"), pybind11::arg("dLength"));
 		cl.def( pybind11::init<const std::string &, const std::string &, double, double>(), pybind11::arg("fileName"), pybind11::arg("channelName"), pybind11::arg("dLength"), pybind11::arg("tStart") );
 
-		cl.def( pybind11::init( [](tsa::FrameIChannel const &o){ return new tsa::FrameIChannel(o); } ) );
 		cl.def("NextSlice", (void (tsa::FrameIChannel::*)()) &tsa::FrameIChannel::NextSlice, "C++: tsa::FrameIChannel::NextSlice() --> void");
 		cl.def("GetData", (bool (tsa::FrameIChannel::*)(class tsa::SeqView<double> &, double, double)) &tsa::FrameIChannel::GetData, "Get a specified slice of data. After this call, start time will be\n set to tStart+dLength and data length to dLength\n\n \n the view to fill with data\n \n\n start time of the data returned \n \n\n length of data returned by \n\nC++: tsa::FrameIChannel::GetData(class tsa::SeqView<double> &, double, double) --> bool", pybind11::arg("rSeqView"), pybind11::arg("tStart"), pybind11::arg("dLength"));
 		cl.def("GetData", (bool (tsa::FrameIChannel::*)(class tsa::SeqView<double> &)) &tsa::FrameIChannel::GetData, "Get a slice of data the current data length, starting \n from the current start time.\n\n \n the view to fill with data\n\nC++: tsa::FrameIChannel::GetData(class tsa::SeqView<double> &) --> bool", pybind11::arg("rSeqView"));
@@ -1543,7 +1542,6 @@ void bind_FrameIChannel(std::function< pybind11::module &(std::string const &nam
 		cl.def("SetStartTime", (void (tsa::FrameIChannel::*)(double)) &tsa::FrameIChannel::SetStartTime, "C++: tsa::FrameIChannel::SetStartTime(double) --> void", pybind11::arg("tStart"));
 		cl.def("SetDataLength", (void (tsa::FrameIChannel::*)(double)) &tsa::FrameIChannel::SetDataLength, "C++: tsa::FrameIChannel::SetDataLength(double) --> void", pybind11::arg("dLength"));
 		cl.def("SetAutoIncrement", (void (tsa::FrameIChannel::*)(bool)) &tsa::FrameIChannel::SetAutoIncrement, "C++: tsa::FrameIChannel::SetAutoIncrement(bool) --> void", pybind11::arg("status"));
-		cl.def("assign", (class tsa::FrameIChannel & (tsa::FrameIChannel::*)(const class tsa::FrameIChannel &)) &tsa::FrameIChannel::operator=, "C++: tsa::FrameIChannel::operator=(const class tsa::FrameIChannel &) --> class tsa::FrameIChannel &", pybind11::return_value_policy::automatic, pybind11::arg(""));
 	}
 }
 

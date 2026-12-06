@@ -17,11 +17,11 @@
 ///   Free Software Foundation, Inc.,
 ///   59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 ///
-/// @file   EventDescription.hpp
+/// @file   EventFullFeatured.hpp
 /// @author Elena Cuoco <elena.cuoco@unibo.it>
 /// @date   2005
 ///
-/// @brief  EventDescription is a class container for a transient event
+/// @brief  EventFullFeatured is a class container for a transient event with its wavelet coefficients
 ///
 #ifndef __EVENTFULLFEATURED_hpp
 #define __EVENTFULLFEATURED_hpp
@@ -32,6 +32,7 @@
 ///
 //@{
 
+#include <stdexcept>
 #include <string>
 
 //@}
@@ -107,13 +108,19 @@ namespace tsa {
 
         }
 
+        /// Coefficient i; std::out_of_range when i is not an index of mCoeff.
         void SetCoeff(int i, double v) {
+            if (static_cast<std::size_t>(i) >= mCoeff.size()) {
+                throw std::out_of_range("EventFullFeatured::SetCoeff: index out of range");
+            }
             mCoeff(i) = v;
         }
 
         double GetCoeff(unsigned int i) {
+            if (i >= mCoeff.size()) {
+                throw std::out_of_range("EventFullFeatured::GetCoeff: index out of range");
+            }
             return mCoeff(i);
-
         }
 
 
