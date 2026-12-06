@@ -1058,82 +1058,7 @@ void bind_Parcor2AR(std::function< pybind11::module &(std::string const &namespa
 }
 
 
-// File: BaseFFT.cpp
-#include <BaseFFT.hpp>
-#include <SeqView.hpp>
-#include <boost/numeric/ublas/functional.hpp>
-#include <boost/numeric/ublas/matrix.hpp>
-#include <boost/numeric/ublas/storage.hpp>
-#include <complex>
-#include <iterator>
-#include <memory>
-#include <sstream> // __str__
-#include <string>
-
-#include <functional>
-#include <pybind11/pybind11.h>
-#include <string>
-
-#ifndef BINDER_PYBIND11_TYPE_CASTER
-	#define BINDER_PYBIND11_TYPE_CASTER
-	PYBIND11_DECLARE_HOLDER_TYPE(T, std::shared_ptr<T>)
-	PYBIND11_DECLARE_HOLDER_TYPE(T, T*)
-	PYBIND11_MAKE_OPAQUE(std::shared_ptr<void>)
-#endif
-
-// tsa::BaseFFT file:BaseFFT.hpp line:88
-struct PyCallBack_tsa_BaseFFT : public tsa::BaseFFT {
-	using tsa::BaseFFT::BaseFFT;
-
-	void MakePlan() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::BaseFFT *>(this), "MakePlan");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		pybind11::pybind11_fail("Tried to call pure virtual function \"BaseFFT::MakePlan\"");
-	}
-};
-
-void bind_BaseFFT(std::function< pybind11::module &(std::string const &namespace_) > &M)
-{
-	// tsa::FFTPlanningMode file:BaseFFT.hpp line:71
-	pybind11::enum_<tsa::FFTPlanningMode>(M("tsa"), "FFTPlanningMode", pybind11::arithmetic(), "Planning modes. They describe the way in which the planning\n is done. See the fftw documentation.")
-		.value("ESTIMATE", tsa::ESTIMATE)
-		.value("MEASURE", tsa::MEASURE)
-		.value("PATIENT", tsa::PATIENT)
-		.value("EXHAUSTIVE", tsa::EXHAUSTIVE)
-		.export_values();
-
-;
-
-	// tsa::FFTsize(int) file:BaseFFT.hpp line:78
-	M("tsa").def("FFTsize", (int (*)(int)) &tsa::FFTsize, "C++: tsa::FFTsize(int) --> int", pybind11::arg("n"));
-
-	{ // tsa::BaseFFT file:BaseFFT.hpp line:88
-		pybind11::class_<tsa::BaseFFT, std::shared_ptr<tsa::BaseFFT>, PyCallBack_tsa_BaseFFT, tsa::AlgoBase> cl(M("tsa"), "BaseFFT", "Base class for various FFT\n\n ");
-		cl.def( pybind11::init<int, enum tsa::FFTPlanningMode, bool>(), pybind11::arg("size"), pybind11::arg("mode"), pybind11::arg("PreserveInput") );
-
-		cl.def(pybind11::init<PyCallBack_tsa_BaseFFT const &>());
-		cl.def_static("SaveWisdomOnFile", (void (*)(std::string)) &tsa::BaseFFT::SaveWisdomOnFile, "Save the actual wisdom for plan generation on a file\n\n \n the name of the file\n\nC++: tsa::BaseFFT::SaveWisdomOnFile(std::string) --> void", pybind11::arg("filename"));
-		cl.def_static("LoadWisdomFromFile", (void (*)(std::string)) &tsa::BaseFFT::LoadWisdomFromFile, "Load the actual wisdom for plan generation from a file\n\n \n the name of the file\n\nC++: tsa::BaseFFT::LoadWisdomFromFile(std::string) --> void", pybind11::arg("filename"));
-		cl.def_static("ForgetWisdom", (void (*)()) &tsa::BaseFFT::ForgetWisdom, "Forget wisdom\n\nC++: tsa::BaseFFT::ForgetWisdom() --> void");
-		cl.def("MakePlan", (void (tsa::BaseFFT::*)()) &tsa::BaseFFT::MakePlan, "Make a new plan, with the current parameters.\n\nC++: tsa::BaseFFT::MakePlan() --> void");
-		cl.def("SetPlanningMode", (void (tsa::BaseFFT::*)(enum tsa::FFTPlanningMode)) &tsa::BaseFFT::SetPlanningMode, "Set the way in which the plan is constructed. No new plan is generated.\n\n \n the requested planning mode.\n\nC++: tsa::BaseFFT::SetPlanningMode(enum tsa::FFTPlanningMode) --> void", pybind11::arg("mode"));
-		cl.def("SetPreserveInput", [](tsa::BaseFFT &o) -> void { return o.SetPreserveInput(); }, "");
-		cl.def("SetPreserveInput", (void (tsa::BaseFFT::*)(bool)) &tsa::BaseFFT::SetPreserveInput, "Request that the input buffer is preserved during the transformation.\n No new plan is generated.\n\n \n true (default) if input buffer must be preserved, false otherwise\n\nC++: tsa::BaseFFT::SetPreserveInput(bool) --> void", pybind11::arg("flag"));
-		cl.def("assign", (class tsa::BaseFFT & (tsa::BaseFFT::*)(const class tsa::BaseFFT &)) &tsa::BaseFFT::operator=, "C++: tsa::BaseFFT::operator=(const class tsa::BaseFFT &) --> class tsa::BaseFFT &", pybind11::return_value_policy::automatic, pybind11::arg(""));
-	}
-}
-
-
 // File: BLInterpolation.cpp
-#include <BaseFFT.hpp>
 #include <FifoBuffer.hpp>
 #include <SeqView.hpp>
 #include <boost/numeric/ublas/functional.hpp>
@@ -1181,7 +1106,6 @@ void bind_BLInterpolation(std::function< pybind11::module &(std::string const &n
 
 
 // File: DoubleWhitening.cpp
-#include <BaseFFT.hpp>
 #include <DoubleWhitening.hpp>
 #include <EventFullFeatured.hpp>
 #include <LatticeFilter.hpp>
@@ -1268,7 +1192,6 @@ void bind_DoubleWhitening(std::function< pybind11::module &(std::string const &n
 
 
 // File: LSLLearning.cpp
-#include <BaseFFT.hpp>
 #include <LSLLearning.hpp>
 #include <LSLfilter.hpp>
 #include <LatticeView.hpp>
@@ -2623,7 +2546,6 @@ void bind_FrameL(std::function< pybind11::module &(std::string const &namespace_
 void bind_SeqView(std::function< pybind11::module &(std::string const &namespace_) > &M);
 void bind_AlgoExceptions(std::function< pybind11::module &(std::string const &namespace_) > &M);
 void bind_Parcor2AR(std::function< pybind11::module &(std::string const &namespace_) > &M);
-void bind_BaseFFT(std::function< pybind11::module &(std::string const &namespace_) > &M);
 void bind_BLInterpolation(std::function< pybind11::module &(std::string const &namespace_) > &M);
 void bind_DoubleWhitening(std::function< pybind11::module &(std::string const &namespace_) > &M);
 void bind_LSLLearning(std::function< pybind11::module &(std::string const &namespace_) > &M);
@@ -2674,7 +2596,6 @@ PYBIND11_MODULE(py4tsa, root_module) {
 	bind_SeqView(M);
 	bind_AlgoExceptions(M);
 	bind_Parcor2AR(M);
-	bind_BaseFFT(M);
 	bind_BLInterpolation(M);
 	bind_DoubleWhitening(M);
 	bind_LSLLearning(M);
@@ -2701,7 +2622,6 @@ PYBIND11_MODULE(py4tsa, root_module) {
 // SeqView.cpp
 // AlgoExceptions.cpp
 // Parcor2AR.cpp
-// BaseFFT.cpp
 // BLInterpolation.cpp
 // DoubleWhitening.cpp
 // LSLLearning.cpp

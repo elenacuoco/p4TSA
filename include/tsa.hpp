@@ -13,7 +13,6 @@
 #include <AlgoExceptions.hpp>
 #include <ArBurgEstimator.hpp>
 #include <ARMAFilter.hpp>
-#include <BaseFFT.hpp>
 #include <CreateDvector.hpp>
 #include <DoubleWhitening.hpp>
 #include <EventFullFeatured.hpp>

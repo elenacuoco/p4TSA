@@ -13,7 +13,6 @@ Documentation
      libs/AlgoExceptions.rst
      libs/ArBurgEstimator.rst
      libs/ARMAFilter.rst
-     libs/BaseFFT.rst
      libs/CreateDvector.rst
      libs/DoubleWhitening.rst
      libs/EventFullFeatured.rst
