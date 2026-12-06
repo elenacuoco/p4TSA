@@ -4,7 +4,6 @@ Documentation
      :maxdepth: 5
 
 
-     libs/ARMAView.rst
      libs/BaseView.rst
      libs/LatticeView.rst
      libs/SeqView.rst

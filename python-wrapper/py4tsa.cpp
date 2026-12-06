@@ -315,7 +315,6 @@ void bind_tsaTraits(std::function< pybind11::module &(std::string const &namespa
 
 
 // File: tsaUtilityFunctions.cpp
-#include <ARMAView.hpp>
 #include <BaseView.hpp>
 #include <complex>
 #include <functional>
@@ -438,35 +437,6 @@ void bind_tsaUtilityFunctions(std::function< pybind11::module &(std::string cons
 		cl.def("assign", (class tsa::BaseView & (tsa::BaseView::*)(const class tsa::BaseView &)) &tsa::BaseView::operator=, "Assignement operator\n\n \n The instance to be assigned from\n\n \n a reference to a new object\n\nC++: tsa::BaseView::operator=(const class tsa::BaseView &) --> class tsa::BaseView &", pybind11::return_value_policy::automatic, pybind11::arg("from"));
 		cl.def("GetName", (std::string (tsa::BaseView::*)()) &tsa::BaseView::GetName, "C++: tsa::BaseView::GetName() --> std::string");
 		cl.def("SetName", (void (tsa::BaseView::*)(const std::string &)) &tsa::BaseView::SetName, "C++: tsa::BaseView::SetName(const std::string &) --> void", pybind11::arg("aName"));
-	}
-	{ // tsa::ARMAView file:ARMAView.hpp line:83
-		pybind11::class_<tsa::ARMAView, std::shared_ptr<tsa::ARMAView>, tsa::BaseView> cl(M("tsa"), "ARMAView", "ARMA view: container for (vectorial) ARMA processes\n\n A view for ARMA parametrization. It defines a general (V)ARMA process, which\n can be written as\n \n\n\n\n where A,B are square matrix of dimension d equal to the dimension of the input\n and output vectors x,y.\n If the order of the part MA q is equal to zero the process is an AR process.\n If the order of the AR part p is equal to zero the process is an MA process.\n Note that the matrix \n\n is assumed to be the identity.");
-		cl.def( pybind11::init( [](unsigned int const & a0, unsigned int const & a1){ return new tsa::ARMAView(a0, a1); } ), "doc" , pybind11::arg("maxP"), pybind11::arg("maxQ"));
-		cl.def( pybind11::init<unsigned int, unsigned int, int>(), pybind11::arg("maxP"), pybind11::arg("maxQ"), pybind11::arg("channels") );
-
-		cl.def( pybind11::init( [](tsa::ARMAView const &o){ return new tsa::ARMAView(o); } ) );
-		cl.def("Load", [](tsa::ARMAView &o, const char * a0) -> void { return o.Load(a0); }, "", pybind11::arg("filename"));
-		cl.def("Load", (void (tsa::ARMAView::*)(const char *, const char *)) &tsa::ARMAView::Load, "C++: tsa::ARMAView::Load(const char *, const char *) --> void", pybind11::arg("filename"), pybind11::arg("fmt"));
-		cl.def("Save", [](tsa::ARMAView &o, const char * a0) -> void { return o.Save(a0); }, "", pybind11::arg("filename"));
-		cl.def("Save", (void (tsa::ARMAView::*)(const char *, const char *)) &tsa::ARMAView::Save, "C++: tsa::ARMAView::Save(const char *, const char *) --> void", pybind11::arg("filename"), pybind11::arg("fmt"));
-		cl.def("GetAR", [](tsa::ARMAView const &o, int const & a0) -> const double & { return o.GetAR(a0); }, "", pybind11::return_value_policy::automatic, pybind11::arg("i"));
-		cl.def("GetAR", (const double & (tsa::ARMAView::*)(int, unsigned int) const) &tsa::ARMAView::GetAR, "This method gives the value of the AR[i] coefficient for one of the channels.\n It is assumed that the VARMA process is diagonal, which means that there is\n and independent ARMA process for each channel.\n\n \n the index of the AR coefficient\n \n\n the channel\n\n \n the value of the AR[i] coefficient\n\nC++: tsa::ARMAView::GetAR(int, unsigned int) const --> const double &", pybind11::return_value_policy::automatic, pybind11::arg("i"), pybind11::arg("channel"));
-		cl.def("GetMA", [](tsa::ARMAView const &o, int const & a0) -> const double & { return o.GetMA(a0); }, "", pybind11::return_value_policy::automatic, pybind11::arg("i"));
-		cl.def("GetMA", (const double & (tsa::ARMAView::*)(int, unsigned int) const) &tsa::ARMAView::GetMA, "This method gives the value of the MA[i] coefficient for one of the channels.\n It is assumed that the VARMA process is diagonal, which means that there is\n and independent ARMA process for each channel.\n\n \n the index of the MA coefficient\n \n\n the channel\n\n \n the value of the MA[i] coefficient\n\nC++: tsa::ARMAView::GetMA(int, unsigned int) const --> const double &", pybind11::return_value_policy::automatic, pybind11::arg("i"), pybind11::arg("channel"));
-		cl.def("GetVAR", (const double & (tsa::ARMAView::*)(int, unsigned int, unsigned int) const) &tsa::ARMAView::GetVAR, "This method gives the value of the \n coefficient for the VARMA process\n\n \n the index of the VAR coefficient\n \n\n the first channel (index j)\n \n\n the se channel (index k)\n\n \n the value of the coefficient \n\nC++: tsa::ARMAView::GetVAR(int, unsigned int, unsigned int) const --> const double &", pybind11::return_value_policy::automatic, pybind11::arg("i"), pybind11::arg("channel1"), pybind11::arg("channel2"));
-		cl.def("GetVMA", (const double & (tsa::ARMAView::*)(int, unsigned int, unsigned int) const) &tsa::ARMAView::GetVMA, "This method gives the value of the \n coefficient for the VARMA process\n\n \n the index of the VMA coefficient\n \n\n the first channel (index j)\n \n\n the se channel (index k)\n\n \n the value of the coefficient \n\nC++: tsa::ARMAView::GetVMA(int, unsigned int, unsigned int) const --> const double &", pybind11::return_value_policy::automatic, pybind11::arg("i"), pybind11::arg("channel1"), pybind11::arg("channel2"));
-		cl.def("GetArOrder", (unsigned int (tsa::ARMAView::*)() const) &tsa::ARMAView::GetArOrder, "Get the order of the AR part of the process.\n\n \n the order of the AR part of the process\n\nC++: tsa::ARMAView::GetArOrder() const --> unsigned int");
-		cl.def("GetMaOrder", (unsigned int (tsa::ARMAView::*)() const) &tsa::ARMAView::GetMaOrder, "Get the order of the MA part of the process.\n\n \n the order of the MA part of the process\n\nC++: tsa::ARMAView::GetMaOrder() const --> unsigned int");
-		cl.def("GetChannels", (unsigned int (tsa::ARMAView::*)() const) &tsa::ARMAView::GetChannels, "Get the dimension of the VARMA process.\n\n \n the dimension of the VARMA process\n\nC++: tsa::ARMAView::GetChannels() const --> unsigned int");
-		cl.def("SetAR", [](tsa::ARMAView &o, int const & a0, double const & a1) -> void { return o.SetAR(a0, a1); }, "", pybind11::arg("i"), pybind11::arg("v"));
-		cl.def("SetAR", (void (tsa::ARMAView::*)(int, double, unsigned int)) &tsa::ARMAView::SetAR, "This method sets the value of the AR[i] coefficient for one of the channels.\n It is assumed that the VARMA process is diagonal, which means that there is\n and independent ARMA process for each channel.\n\n \n the index of the AR part\n \n\n the new value of AR[i]\n \n\n the channel\n\nC++: tsa::ARMAView::SetAR(int, double, unsigned int) --> void", pybind11::arg("i"), pybind11::arg("v"), pybind11::arg("channel"));
-		cl.def("SetMA", [](tsa::ARMAView &o, int const & a0, double const & a1) -> void { return o.SetMA(a0, a1); }, "", pybind11::arg("i"), pybind11::arg("v"));
-		cl.def("SetMA", (void (tsa::ARMAView::*)(int, double, unsigned int)) &tsa::ARMAView::SetMA, "This method sets the value of the MA[i] coefficient for one of the channels.\n It is assumed that the VARMA process is diagonal, which means that there is\n and independent ARMA process for each channel.\n\n \n the index of the MA part\n \n\n the new value of MA[i]\n \n\n the channel\n\nC++: tsa::ARMAView::SetMA(int, double, unsigned int) --> void", pybind11::arg("i"), pybind11::arg("v"), pybind11::arg("channel"));
-		cl.def("SetVAR", (void (tsa::ARMAView::*)(int, double, unsigned int, unsigned int)) &tsa::ARMAView::SetVAR, "This method sets the value of the \n coefficient for the VARMA process\n\n \n the index of the VAR coefficient\n \n\n the new value of \n\n \n the first channel (index j)\n \n\n the se channel (index k)\n\nC++: tsa::ARMAView::SetVAR(int, double, unsigned int, unsigned int) --> void", pybind11::arg("i"), pybind11::arg("v"), pybind11::arg("channel1"), pybind11::arg("channel2"));
-		cl.def("SetVMA", (void (tsa::ARMAView::*)(int, double, unsigned int, unsigned int)) &tsa::ARMAView::SetVMA, "This method sets the value of the \n coefficient for the VARMA process\n\n \n the index of the VAR coefficient\n \n\n the new value of \n\n \n the first channel (index j)\n \n\n the se channel (index k)\n\nC++: tsa::ARMAView::SetVMA(int, double, unsigned int, unsigned int) --> void", pybind11::arg("i"), pybind11::arg("v"), pybind11::arg("channel1"), pybind11::arg("channel2"));
-		cl.def("SetOrder", (void (tsa::ARMAView::*)(unsigned int, unsigned int)) &tsa::ARMAView::SetOrder, "This methods sets the order (p,q) of the (V)ARMA process\n\n \n the order of the AR part of the process\n \n\n the order of the MA part of the process\n\nC++: tsa::ARMAView::SetOrder(unsigned int, unsigned int) --> void", pybind11::arg("maxP"), pybind11::arg("maxQ"));
-		cl.def("SetChannels", (void (tsa::ARMAView::*)(unsigned int)) &tsa::ARMAView::SetChannels, "This method sets the dimension of the VARMA process\n\n \n the dimension of the VARMA process\n\nC++: tsa::ARMAView::SetChannels(unsigned int) --> void", pybind11::arg("channels"));
-		cl.def("assign", (class tsa::ARMAView & (tsa::ARMAView::*)(const class tsa::ARMAView &)) &tsa::ARMAView::operator=, "C++: tsa::ARMAView::operator=(const class tsa::ARMAView &) --> class tsa::ARMAView &", pybind11::return_value_policy::automatic, pybind11::arg(""));
 	}
 }
 
@@ -1018,7 +988,6 @@ void bind_AlgoExceptions(std::function< pybind11::module &(std::string const &na
 #include <AR2.hpp>
 #include <AR2Parcor.hpp>
 #include <ARMAFilter.hpp>
-#include <ARMAView.hpp>
 #include <ArBurgEstimator.hpp>
 #include <ArDurbinEstimator.hpp>
 #include <LatticeView.hpp>

@@ -1,5 +1,4 @@
 // Views
-#include <ARMAView.hpp>
 #include <BaseView.hpp>
 #include <LatticeView.hpp>
 #include <tsaLog.hpp>
