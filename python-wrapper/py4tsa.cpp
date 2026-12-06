@@ -1019,7 +1019,6 @@ void bind_AlgoExceptions(std::function< pybind11::module &(std::string const &na
 #include <AR2Parcor.hpp>
 #include <ARMAFilter.hpp>
 #include <ARMAView.hpp>
-#include <ARMAfit.hpp>
 #include <ArBurgEstimator.hpp>
 #include <ArDurbinEstimator.hpp>
 #include <Arma2Psd.hpp>
@@ -1133,13 +1132,6 @@ void bind_Parcor2AR(std::function< pybind11::module &(std::string const &namespa
 
 		cl.def( pybind11::init( [](tsa::MYWE const &o){ return new tsa::MYWE(o); } ) );
 		cl.def("assign", (class tsa::MYWE & (tsa::MYWE::*)(const class tsa::MYWE &)) &tsa::MYWE::operator=, "Assignement operator\n\n \n The instance to be assigned from\n\n \n a reference to a new object\n\nC++: tsa::MYWE::operator=(const class tsa::MYWE &) --> class tsa::MYWE &", pybind11::return_value_policy::automatic, pybind11::arg("from"));
-	}
-	{ // tsa::ARMAfit file:ARMAfit.hpp line:75
-		pybind11::class_<tsa::ARMAfit, std::shared_ptr<tsa::ARMAfit>> cl(M("tsa"), "ARMAfit", "implement the ARMA fit to a PSD");
-		cl.def( pybind11::init<unsigned int, unsigned int>(), pybind11::arg("P"), pybind11::arg("Q") );
-
-		cl.def( pybind11::init( [](tsa::ARMAfit const &o){ return new tsa::ARMAfit(o); } ) );
-		cl.def("assign", (class tsa::ARMAfit & (tsa::ARMAfit::*)(const class tsa::ARMAfit &)) &tsa::ARMAfit::operator=, "Assignement operator\n\n \n The instance to be assigned from\n\n \n a reference to a new object\n\nC++: tsa::ARMAfit::operator=(const class tsa::ARMAfit &) --> class tsa::ARMAfit &", pybind11::return_value_policy::automatic, pybind11::arg("from"));
 	}
 }
 

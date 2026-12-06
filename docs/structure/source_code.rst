@@ -19,7 +19,6 @@ Documentation
      libs/AR2.rst
      libs/AR2Parcor.rst
      libs/ARMAFilter.rst
-     libs/ARMAfit.rst
      libs/BaseFFT.rst
      libs/BLInterpolation.rst
      libs/ComplexFFT.rst

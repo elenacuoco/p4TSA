@@ -19,7 +19,6 @@
 #include <AR2.hpp>
 #include <AR2Parcor.hpp>
 #include <ARMAFilter.hpp>
-#include <ARMAfit.hpp>
 #include <BaseFFT.hpp>
 #include <BLInterpolation.hpp>
 //#include <ComplexFFT.hpp>
