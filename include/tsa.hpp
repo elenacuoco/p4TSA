@@ -35,7 +35,6 @@
 #include <LeastSquaresLattice.hpp>
 #include <LSLfilter.hpp>
 #include <LSLLearning.hpp>
-#include <MYWE.hpp>
 #include <NotchWidrow.hpp>
 #include <Parcor2AR.hpp>
 #include <RealFFT.hpp>

@@ -35,7 +35,6 @@ Documentation
      libs/LeastSquaresLattice.rst
      libs/LSLfilter.rst
      libs/LSLLearning.rst
-     libs/MYWE.rst
      libs/NotchWidrow.rst
      libs/Parcor2AR.rst
      libs/RealFFT.rst

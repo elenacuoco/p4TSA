@@ -1024,7 +1024,6 @@ void bind_AlgoExceptions(std::function< pybind11::module &(std::string const &na
 #include <Arma2Psd.hpp>
 #include <Arma2TF.hpp>
 #include <LatticeView.hpp>
-#include <MYWE.hpp>
 #include <Parcor2AR.hpp>
 #include <SeqView.hpp>
 #include <boost/numeric/ublas/functional.hpp>
@@ -1125,13 +1124,6 @@ void bind_Parcor2AR(std::function< pybind11::module &(std::string const &namespa
 		cl.def("SetMAFilter", (void (tsa::ARMAFilter::*)(unsigned int, double)) &tsa::ARMAFilter::SetMAFilter, "C++: tsa::ARMAFilter::SetMAFilter(unsigned int, double) --> void", pybind11::arg("i"), pybind11::arg("MA"));
 		cl.def("__call__", (void (tsa::ARMAFilter::*)(class tsa::SeqView<double> &, class tsa::SeqView<double> &)) &tsa::ARMAFilter::operator(), "C++: tsa::ARMAFilter::operator()(class tsa::SeqView<double> &, class tsa::SeqView<double> &) --> void", pybind11::arg("in"), pybind11::arg("out"));
 		cl.def("assign", (class tsa::ARMAFilter & (tsa::ARMAFilter::*)(const class tsa::ARMAFilter &)) &tsa::ARMAFilter::operator=, "C++: tsa::ARMAFilter::operator=(const class tsa::ARMAFilter &) --> class tsa::ARMAFilter &", pybind11::return_value_policy::automatic, pybind11::arg(""));
-	}
-	{ // tsa::MYWE file:MYWE.hpp line:74
-		pybind11::class_<tsa::MYWE, std::shared_ptr<tsa::MYWE>> cl(M("tsa"), "MYWE", "A more detailed description of MYWE");
-		cl.def( pybind11::init<unsigned int, unsigned int>(), pybind11::arg("mIP"), pybind11::arg("mIQ") );
-
-		cl.def( pybind11::init( [](tsa::MYWE const &o){ return new tsa::MYWE(o); } ) );
-		cl.def("assign", (class tsa::MYWE & (tsa::MYWE::*)(const class tsa::MYWE &)) &tsa::MYWE::operator=, "Assignement operator\n\n \n The instance to be assigned from\n\n \n a reference to a new object\n\nC++: tsa::MYWE::operator=(const class tsa::MYWE &) --> class tsa::MYWE &", pybind11::return_value_policy::automatic, pybind11::arg("from"));
 	}
 }
 
