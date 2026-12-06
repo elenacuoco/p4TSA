@@ -22,7 +22,6 @@
 #include <DoubleWhitening.hpp>
 #include <EventDescription.hpp>
 #include <EventFullFeatured.hpp>
-#include <ClusterizedEventFullFeatured.hpp>
 #include <InverseRealFFT.hpp>
 #include <LatticeFilter.hpp>
 #include <LeastSquaresLattice.hpp>

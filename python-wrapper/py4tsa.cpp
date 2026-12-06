@@ -1281,7 +1281,6 @@ void bind_BLInterpolation(std::function< pybind11::module &(std::string const &n
 
 // File: DoubleWhitening.cpp
 #include <BaseFFT.hpp>
-#include <ClusterizedEventFullFeatured.hpp>
 #include <DoubleWhitening.hpp>
 #include <EventDescription.hpp>
 #include <EventFullFeatured.hpp>
@@ -1414,25 +1413,6 @@ void bind_DoubleWhitening(std::function< pybind11::module &(std::string const &n
 		cl.def("outprint", (void (tsa::EventFullFeatured::*)()) &tsa::EventFullFeatured::outprint, "C++: tsa::EventFullFeatured::outprint() --> void");
 		cl.def("SetCoeff", (void (tsa::EventFullFeatured::*)(int, double)) &tsa::EventFullFeatured::SetCoeff, "C++: tsa::EventFullFeatured::SetCoeff(int, double) --> void", pybind11::arg("i"), pybind11::arg("v"));
 		cl.def("GetCoeff", (double (tsa::EventFullFeatured::*)(unsigned int)) &tsa::EventFullFeatured::GetCoeff, "C++: tsa::EventFullFeatured::GetCoeff(unsigned int) --> double", pybind11::arg("i"));
-	}
-	{ // tsa::ClusterizedEventFullFeatured file:ClusterizedEventFullFeatured.hpp line:71
-		pybind11::class_<tsa::ClusterizedEventFullFeatured, std::shared_ptr<tsa::ClusterizedEventFullFeatured>> cl(M("tsa"), "ClusterizedEventFullFeatured", "");
-		cl.def( pybind11::init<unsigned int>(), pybind11::arg("NumCoeff") );
-
-		cl.def( pybind11::init( [](tsa::ClusterizedEventFullFeatured const &o){ return new tsa::ClusterizedEventFullFeatured(o); } ) );
-		cl.def_readwrite("mTime", &tsa::ClusterizedEventFullFeatured::mTime);
-		cl.def_readwrite("mTimeMax", &tsa::ClusterizedEventFullFeatured::mTimeMax);
-		cl.def_readwrite("mLenght", &tsa::ClusterizedEventFullFeatured::mLenght);
-		cl.def_readwrite("mSNR", &tsa::ClusterizedEventFullFeatured::mSNR);
-		cl.def_readwrite("mCoeff", &tsa::ClusterizedEventFullFeatured::mCoeff);
-		cl.def_readwrite("mlevel", &tsa::ClusterizedEventFullFeatured::mlevel);
-		cl.def_readwrite("mWave", &tsa::ClusterizedEventFullFeatured::mWave);
-		cl.def_readwrite("mNumCoeff", &tsa::ClusterizedEventFullFeatured::mNumCoeff);
-		cl.def("assign", (void (tsa::ClusterizedEventFullFeatured::*)(const class tsa::ClusterizedEventFullFeatured &)) &tsa::ClusterizedEventFullFeatured::operator=, "C++: tsa::ClusterizedEventFullFeatured::operator=(const class tsa::ClusterizedEventFullFeatured &) --> void", pybind11::arg("from"));
-		cl.def("CEVcopy", (void (tsa::ClusterizedEventFullFeatured::*)(const class tsa::ClusterizedEventFullFeatured &)) &tsa::ClusterizedEventFullFeatured::CEVcopy, "C++: tsa::ClusterizedEventFullFeatured::CEVcopy(const class tsa::ClusterizedEventFullFeatured &) --> void", pybind11::arg("from"));
-		cl.def("outprint", (void (tsa::ClusterizedEventFullFeatured::*)()) &tsa::ClusterizedEventFullFeatured::outprint, "C++: tsa::ClusterizedEventFullFeatured::outprint() --> void");
-		cl.def("SetCoeff", (void (tsa::ClusterizedEventFullFeatured::*)(int, double)) &tsa::ClusterizedEventFullFeatured::SetCoeff, "C++: tsa::ClusterizedEventFullFeatured::SetCoeff(int, double) --> void", pybind11::arg("i"), pybind11::arg("v"));
-		cl.def("GetCoeff", (double (tsa::ClusterizedEventFullFeatured::*)(unsigned int)) &tsa::ClusterizedEventFullFeatured::GetCoeff, "C++: tsa::ClusterizedEventFullFeatured::GetCoeff(unsigned int) --> double", pybind11::arg("i"));
 	}
 	{ // tsa::InverseRealFFT file:InverseRealFFT.hpp line:66
 		pybind11::class_<tsa::InverseRealFFT, std::shared_ptr<tsa::InverseRealFFT>, PyCallBack_tsa_InverseRealFFT, tsa::BaseFFT> cl(M("tsa"), "InverseRealFFT", "Multichannel inverse real to complex FFT.\n\n This is the implementation of the FFT of a real multichannel buffer");

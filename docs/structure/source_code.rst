@@ -22,7 +22,6 @@ Documentation
      libs/DoubleWhitening.rst
      libs/EventDescription.rst
      libs/EventFullFeatured.rst
-     libs/ClusterizedEventFullFeatured.rst
      libs/InverseRealFFT.rst
      libs/LatticeFilter.rst
      libs/LeastSquaresLattice.rst
