@@ -54,12 +54,17 @@
 ///   taken over the whole window with the FFT (-i sgn f, the 0 and fs / 2
 ///   bins set to 0: the imaginary part of scipy.signal.hilbert), laid out as
 ///   Forward.
+/// - Threads: an object keeps work buffers, so one object serves one thread
+///   at a time. Every FFTW plan is made and destroyed under the library's
+///   planner lock (FftwPlannerLock.hpp), so objects may be built, copied and
+///   destroyed in several threads.
 ///
 #ifndef __LOCALCOSINE_HPP
 #define __LOCALCOSINE_HPP
 
 #include <fftw3.h>
 #include <cstddef>
+#include <stdexcept>
 #include <utility>
 #include <vector>
 
@@ -99,6 +104,40 @@ namespace tsa {
         double mScale;    ///< 1 / sqrt(2M), the orthonormal scale of REDFT11
         double* mBuf;     ///< FFTW buffer the plan works on
         fftw_plan mPlan;  ///< in-place REDFT11 plan on mBuf
+    };
+
+    ///
+    /// The Hilbert transform of a window of N values by the FFT: -i sgn f, the
+    /// 0 and fs / 2 bins set to 0 (the imaginary part of
+    /// scipy.signal.hilbert). The two FFTW plans, of N values, are made at the
+    /// first use and kept; a copy makes its own at its own first use.
+    ///
+    class HilbertFFT {
+    public:
+        /// @param N window length; nothing is allocated before the first use
+        explicit HilbertFFT(unsigned int N);
+        /// A copy has the length and plans its own transforms when first used.
+        HilbertFFT(const HilbertFFT& from);
+        /// Assignment: the target takes the length and drops its plans.
+        HilbertFFT& operator=(const HilbertFFT& from);
+        ~HilbertFFT();
+
+        ///
+        /// The Hilbert transform of N values, in place.
+        ///
+        /// @exception std::runtime_error when FFTW cannot plan the transforms
+        ///
+        void operator()(double* data);
+
+    private:
+        void Plan();    ///< allocates the buffers and plans the two FFTs
+        void Release(); ///< destroys the plans and frees the buffers
+
+        unsigned int mN;     ///< window length
+        double* mBuf;        ///< FFTW buffer, N values
+        fftw_complex* mSpec; ///< FFTW buffer, N / 2 + 1 values
+        fftw_plan mFwd;      ///< r2c from mBuf to mSpec, 0 before the first use
+        fftw_plan mBwd;      ///< c2r from mSpec to mBuf
     };
 
     ///
@@ -151,7 +190,8 @@ namespace tsa {
         /// In place, N values, frequency-major output: Forward of the Hilbert
         /// transform of the window (FFT over the N values, -i sgn f, the 0 and
         /// fs / 2 bins set to 0), that is Forward(imag(scipy.signal.hilbert(x))).
-        /// FFTW plans its transforms of N values at every call.
+        /// FFTW plans its transforms of N values at the first call and the
+        /// object keeps them.
         ///
         /// @exception std::runtime_error when FFTW cannot plan the transforms
         ///
@@ -205,6 +245,7 @@ namespace tsa {
         std::vector<double> mRamp; ///< the cut-off at the 2 eps sample centres
         DCT4 mDct;                 ///< DCT-IV of length M
         std::vector<double> mWork; ///< reordering buffer, N values
+        HilbertFFT mHilbert;       ///< the FFTs of Quadrature, planned at its first call
     };
 
     ///
@@ -333,7 +374,12 @@ namespace tsa {
         /// coefficients, 0 (the default) for round(ln N), and the energy
         /// threshold lambda in units of L sigma^2, 4.505 by default.
         ///
+        /// @exception std::invalid_argument if lambda is not positive
+        ///
         void SetBlock(unsigned int length, double lambda) {
+            if (!(lambda > 0.0)) {
+                throw std::invalid_argument("CosinePackets: the block lambda must be positive");
+            }
             mBlockLength = length;
             mBlockLambda = lambda;
         }
