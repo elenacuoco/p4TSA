@@ -18,7 +18,7 @@ Config.read("WDFConfig.ini")
 print (Config.sections())
 
 filename = Config.get("FileData",'filename')
-fn=filename.strip('../datawav')
+fn=os.path.splitext(os.path.basename(filename))[0]
 print(fn)
 #data fraction for AR estimations in seconds
 DataFraction=Config.getfloat("Whitening",'DataFraction')
@@ -72,7 +72,7 @@ evP = py4tsa.tsa.EventFullFeatured(Ncoeff)
 evN = py4tsa.tsa.EventFullFeatured(Ncoeff)
 ev = py4tsa.tsa.EventFullFeatured(Ncoeff)
 outdir=Config.get('FileData','outdir')
-outfile = outdir + 'WDFTrigger-%s-Win%s-Over%s.csv' % (fn,window,overlap)
+outfile = os.path.join(outdir, 'WDFTrigger-%s-Win%s-Over%s.csv' % (fn,window,overlap))
 
 f = open(outfile, 'a+')
 

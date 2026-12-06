@@ -20,7 +20,7 @@ Config.read("Whitening.ini")
 print (Config.sections())
 
 filename = Config.get("FileData",'filename')
-fn=filename.strip('../datawav')
+fn=os.path.splitext(os.path.basename(filename))[0]
 print(fn)
 #data fraction for AR estimations in seconds
 DataFraction=Config.getfloat("Whitening",'DataFraction')
