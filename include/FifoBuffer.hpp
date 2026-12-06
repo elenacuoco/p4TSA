@@ -24,7 +24,7 @@
  * @author Giancarlo Cella <giancarlo.cella@pi.infn.it>
  * @date   Sat Nov 13 17:21:06 2004
  * 
- * @brief  Band limited interpolation
+ * @brief  First-in first-out buffer of multichannel samples
  */
 #ifndef __FIFOBUFFER_HPP
 #define __FIFOBUFFER_HPP
@@ -68,7 +68,7 @@
 namespace tsa {
 
     /**  
-     * @brief Band limited interpolation.
+     * @brief First-in first-out buffer of multichannel samples: points are added at the back and deleted from the front.
      *
      * 
      */
@@ -220,7 +220,8 @@ namespace tsa {
         void load(Archive& ar) {
             unsigned int sz = 0;
             ar(sz, mChannels);
-            DelPoints(sz);
+            // The points held before the load are dropped, all of them.
+            DelPoints(Size());
             for (unsigned int i = 0; i < sz; i++) {
                 AddPoint();
                 DvectorProxy(*(mBuffer.back())).load(ar);
@@ -258,7 +259,7 @@ namespace tsa {
 
 
 
-        unsigned int mChannels; /**< Number of channels to resample */
+        unsigned int mChannels; /**< Number of channels of each point */
         std::queue<Dvector*> mRepository; /**< Repository for unused data points */
         std::deque<Dvector*> mBuffer; /**< Buffer for incoming data points */
 

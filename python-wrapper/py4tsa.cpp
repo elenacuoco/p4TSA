@@ -1826,7 +1826,7 @@ void bind_BLInterpolation(std::function< pybind11::module &(std::string const &n
 		cl.def("assign", (class tsa::DST & (tsa::DST::*)(const class tsa::DST &)) &tsa::DST::operator=, "C++: tsa::DST::operator=(const class tsa::DST &) --> class tsa::DST &", pybind11::return_value_policy::automatic, pybind11::arg(""));
 	}
 	{ // tsa::FifoBuffer file:FifoBuffer.hpp line:76
-		pybind11::class_<tsa::FifoBuffer, std::shared_ptr<tsa::FifoBuffer>> cl(M("tsa"), "FifoBuffer", "Band limited interpolation.\n\n ");
+		pybind11::class_<tsa::FifoBuffer, std::shared_ptr<tsa::FifoBuffer>> cl(M("tsa"), "FifoBuffer", "First-in first-out buffer of multichannel samples.");
 		cl.def( pybind11::init<unsigned int>(), pybind11::arg("channels") );
 
 		cl.def( pybind11::init( [](tsa::FifoBuffer const &o){ return new tsa::FifoBuffer(o); } ) );
