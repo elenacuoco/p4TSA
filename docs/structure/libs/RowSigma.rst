@@ -22,8 +22,7 @@ reshaped to ``(M, n)``.
   ``j + 1/2``, from the two centres around it (the first two before the first
   centre, the last two after the last), the weight clipped to ``[0, 1]``.
 
-The result equals, value for value, the same computation written with numpy
-(``python-wrapper/tests/test_14_row_sigma.py`` holds it).
+The result equals, value for value, the same computation written with numpy.
 
 Python:
 

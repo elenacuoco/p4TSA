@@ -1,5 +1,5 @@
-Documentation
-==============
+API reference
+=============
   .. toctree::
      :maxdepth: 5
 

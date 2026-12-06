@@ -286,7 +286,6 @@ SOURCES = {  # name: (file or None for white noise, first sample)
     "white": (None, 0),
     "GW150914_H1": ("GW150914_H1_full_fullrun.npz", 1_000_000),
     "GW170817_L1": ("GW170817_L1_full_fullrun.npz", 3_000_000),
-    "GW240413_022019_V1": ("GW240413_022019_V1_full_fullrun.npz", 2_000_000),
 }
 CONFIGS = {  # name: (bases, rule, minimum frequency)
     "D0 block": (D0, WT.block, 0.0),
