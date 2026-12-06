@@ -348,16 +348,6 @@ void bind_tsaUtilityFunctions(std::function< pybind11::module &(std::string cons
 	// tsa::CRATIO(class std::complex<double>, class std::complex<double>) file:tsaUtilityFunctions.hpp line:70
 	M("tsa").def("CRATIO", (class std::complex<double> (*)(class std::complex<double>, class std::complex<double>)) &tsa::CRATIO, "C++: tsa::CRATIO(class std::complex<double>, class std::complex<double>) --> class std::complex<double>", pybind11::arg("v1"), pybind11::arg("v2"));
 
-	{ // tsa::ParseParameterString file:tsaUtilityFunctions.hpp line:74
-		pybind11::class_<tsa::ParseParameterString, std::shared_ptr<tsa::ParseParameterString>> cl(M("tsa"), "ParseParameterString", "");
-		cl.def( pybind11::init<const std::string &>(), pybind11::arg("parlist") );
-
-		cl.def( pybind11::init( [](tsa::ParseParameterString const &o){ return new tsa::ParseParameterString(o); } ) );
-		cl.def("GetFloat", (double (tsa::ParseParameterString::*)(int)) &tsa::ParseParameterString::GetFloat, "C++: tsa::ParseParameterString::GetFloat(int) --> double", pybind11::arg("n"));
-		cl.def("GetInt", (int (tsa::ParseParameterString::*)(int)) &tsa::ParseParameterString::GetInt, "C++: tsa::ParseParameterString::GetInt(int) --> int", pybind11::arg("n"));
-		cl.def("GetString", (std::string (tsa::ParseParameterString::*)(int)) &tsa::ParseParameterString::GetString, "C++: tsa::ParseParameterString::GetString(int) --> std::string", pybind11::arg("n"));
-		cl.def("assign", (class tsa::ParseParameterString & (tsa::ParseParameterString::*)(const class tsa::ParseParameterString &)) &tsa::ParseParameterString::operator=, "C++: tsa::ParseParameterString::operator=(const class tsa::ParseParameterString &) --> class tsa::ParseParameterString &", pybind11::return_value_policy::automatic, pybind11::arg(""));
-	}
 	{ // tsa::MathUtils file:tsaUtilityFunctions.hpp line:140
 		pybind11::class_<tsa::MathUtils, std::shared_ptr<tsa::MathUtils>> cl(M("tsa"), "MathUtils", "");
 		cl.def( pybind11::init( [](){ return new tsa::MathUtils(); } ) );

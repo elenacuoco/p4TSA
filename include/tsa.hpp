@@ -50,9 +50,6 @@
 #include <WDF2Reconstruct.hpp>
 // Interfaces
 #include <Util.hpp>
-#include <fparser.hpp>
-#include <fpconfig.hpp>
-#include <fptypes.hpp>
 #include <FrameIStream.hpp>
 #include <FrameIChannel.hpp>
 

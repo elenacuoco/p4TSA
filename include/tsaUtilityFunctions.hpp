@@ -31,7 +31,6 @@
 ///
 //@{
 #include <string.h>
-#include <fparser.hpp>
 #include <complex>
 
 //@}
@@ -70,72 +69,6 @@ namespace tsa {
     extern std::complex<double>CRATIO(std::complex<double> v1, std::complex<double> v2);
 
     extern void DmatrixPrint(const Dmatrix& m, const char *filename, bool transpose = false);
-
-    class ParseParameterString {
-    public:
-
-        ParseParameterString(const std::string& parlist) {
-            mParList = new char[parlist.size() + 1];
-            mTmp = new char[parlist.size() + 1];
-            strcpy(mParList, parlist.c_str());
-        }
-
-        ~ParseParameterString() {
-            delete mParList;
-        }
-
-        double GetFloat(int n) {
-            int k = 0;
-            strcpy(mTmp, mParList);
-            char *p = strtok(mTmp, " ");
-            while (p != NULL) {
-                if (k == n) {
-                    fparser.Parse(p, "");
-                    return fparser.Eval(0);
-                }
-                p = strtok(NULL, " ");
-                k++;
-            }
-            return 0;
-        }
-
-        int GetInt(int n) {
-            int k = 0;
-            strcpy(mTmp, mParList);
-            char *p = strtok(mTmp, " ");
-            while (p != NULL) {
-                if (k == n) {
-                    fparser.Parse(p, "");
-                    return (int) fparser.Eval(0);
-                }
-                p = strtok(NULL, " ");
-                k++;
-            }
-            return 0;
-        }
-
-        std::string GetString(int n) {
-            int k = 0;
-            strcpy(mTmp, mParList);
-            char *p = strtok(mTmp, " ");
-            while (p != NULL) {
-                if (k == n) {
-                    return std::string(p);
-                }
-                p = strtok(NULL, " ");
-                k++;
-            }
-            return 0;
-        }
-
-
-
-
-    private:
-        FunctionParser fparser;
-        char *mParList;
-        char *mTmp;
-    };
 
     class MathUtils {
     public:

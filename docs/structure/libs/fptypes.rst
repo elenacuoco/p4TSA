@@ -1,5 +1,0 @@
-fptypes
-=======
-
-.. doxygenfile:: fptypes.hpp
-

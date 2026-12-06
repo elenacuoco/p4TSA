@@ -1,5 +1,0 @@
-fpconfig
-========
-
-.. doxygenfile:: fpconfig.hpp
-
