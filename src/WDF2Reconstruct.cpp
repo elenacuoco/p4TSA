@@ -1,9 +1,9 @@
 
 //
-// C++ Implementation: WavTransientDetection.cpp
+// C++ Implementation: WDF2Reconstruct.cpp
 //
-// Description: Module responsible for the reconstruction of waveforms
-// Current version (feb. 2020) contains only one wavelet - BSpline309
+// Description: the basis competition of WDF2Classify and the inversion of a
+// trigger to the time domain, see include/WDF2Reconstruct.hpp.
 //
 // Author: Filip Morawski <fmorawski@camk.edu.pl>, (C) 2020
 //
@@ -13,6 +13,8 @@
 //
 
 #include <WDF2Reconstruct.hpp>
+#include <cmath>
+#include <string>
 #include <algorithm>
 #include <stdexcept>
 
@@ -31,19 +33,38 @@ namespace tsa {
         }
     }
 
+    namespace {
+        // The arguments the members are built from, checked before any of
+        // them: returns the window.
+        unsigned int CheckedWindow(unsigned int window, unsigned int overlap, unsigned int ncoeff) {
+            if (window < 2 || (window & (window - 1)) != 0) {
+                throw std::invalid_argument("WDF2Reconstruct: the window must be a power of 2");
+            }
+            if (overlap >= window) {
+                throw std::invalid_argument("WDF2Reconstruct: the overlap must be below the window");
+            }
+            if (ncoeff > window) {
+                throw std::invalid_argument("WDF2Reconstruct: ncoeff exceeds the window");
+            }
+            return window;
+        }
+    }
+
     WDF2Reconstruct::WDF2Reconstruct(unsigned int window, unsigned int overlap, double thresh, double sigma, unsigned int ncoeff, enum WaveletThreshold::WaveletThresholding WTh)
             :
-            mWindow(window),
-            mNCoeff(ncoeff),
+            mWindow(CheckedWindow(window, overlap, ncoeff)),
             mOverlap(overlap),
             mStep(mWindow - mOverlap),
+            mNCoeff(ncoeff),
             mThresh(thresh),
-            mSigma(sigma),
             mBuffer(1),
+            mStartTime(0.0),
+            mSampling(0.0),
+            mFirstCall(true),
             mBuff(1, mWindow),
+            mEvFF(mNCoeff),
             mT(WTh),
-            mWavThres(mWindow, mWindow, sigma),
-            mEvFF(mNCoeff) {
+            mWavThres(mWindow, mNCoeff, sigma) {
         mSpecs = Parse(DefaultWaveletBases(), mWindow, 0);
         Build();
     }
@@ -55,10 +76,10 @@ namespace tsa {
             mStep(from.mStep),
             mNCoeff(from.mNCoeff),
             mThresh(from.mThresh),
-            mSigma(from.mSigma),
             mBuffer(from.mBuffer),
             mStartTime(from.mStartTime),
             mSampling(from.mSampling),
+            mFirstCall(from.mFirstCall),
             mBuff(from.mBuff),
             mEvFF(from.mEvFF),
             mT(from.mT),
@@ -76,17 +97,45 @@ namespace tsa {
         mStep = from.mStep;
         mNCoeff = from.mNCoeff;
         mThresh = from.mThresh;
-        mSigma = from.mSigma;
         mBuffer = from.mBuffer;
         mStartTime = from.mStartTime;
         mSampling = from.mSampling;
+        mFirstCall = from.mFirstCall;
         mBuff = from.mBuff;
         mEvFF = from.mEvFF;
         mT = from.mT;
         mWavThres = from.mWavThres;
         mSpecs = from.mSpecs;
+        mInverse.reset();
+        mInverseName.clear();
         Build();
         return *this;
+    }
+
+    // The clock: mStartTime is the time of the first sample in the buffer. The
+    // first chunk sets it. A later chunk that starts where the buffered data
+    // end, within half a sample, leaves it running; one that does not is a new
+    // stretch of data: it sets the clock when the buffer is empty, and is
+    // refused, before anything changes, when samples of the old stretch are
+    // still buffered (a window would hold both).
+    void WDF2Reconstruct::Feed(SeqViewDouble& Data) {
+        Dmatrix* in = Data.GetData();
+        if (in->size1() != 1) {
+            LogSevere("TransientDetection: multichannels not implemented resize");
+            throw bad_matrix_size("Wrong Matrix size");
+        }
+        const double expected = mStartTime + mSampling * static_cast<double> (mBuffer.Size());
+        if (mFirstCall || !(std::fabs(Data.GetStart() - expected) <= 0.5 * mSampling)) {
+            if (!mFirstCall && mBuffer.Size() > 0) {
+                throw std::invalid_argument("WDF2Reconstruct: the data start at " + std::to_string(Data.GetStart())
+                                            + ", the buffered data end at " + std::to_string(expected)
+                                            + ": a new stretch of data needs an empty buffer or a new object");
+            }
+            mStartTime = Data.GetStart();
+        }
+        SetData(*in, Data.GetScale());
+        mFirstCall = false;
+        mSampling = Data.GetSampling();
     }
 
     // Each candidate owns its transform, built from its specification, so a
@@ -114,13 +163,28 @@ namespace tsa {
     }
 
     void WDF2Reconstruct::Reconstruct(const EventFullFeatured& Ev, Dvector& out) const {
-        WaveletBasis basis;
-        try {
-            basis = ParseWaveletBasis(Ev.mWave, mWindow);
-        } catch (const std::invalid_argument& e) {
-            throw std::invalid_argument(std::string("WDF2Reconstruct: ") + e.what());
+        // The transform the trigger names: a candidate's, already built, or
+        // the one kept from the last call, rebuilt only when the name changes.
+        WaveletTransform* transform = 0;
+        for (std::size_t b = 0; b < mBaseNames.size(); ++b) {
+            if (mBaseNames[b] == Ev.mWave) {
+                transform = mBases[b].get();
+                break;
+            }
         }
-        std::unique_ptr<WaveletTransform> transform = MakeWaveletTransform(basis, mWindow);
+        if (!transform) {
+            if (!mInverse || mInverseName != Ev.mWave) {
+                WaveletBasis basis;
+                try {
+                    basis = ParseWaveletBasis(Ev.mWave, mWindow);
+                } catch (const std::invalid_argument& e) {
+                    throw std::invalid_argument(std::string("WDF2Reconstruct: ") + e.what());
+                }
+                mInverse = MakeWaveletTransform(basis, mWindow);
+                mInverseName = Ev.mWave;
+            }
+            transform = mInverse.get();
+        }
         Dmatrix c(1, mWindow);
         const std::size_t n = std::min<std::size_t>(Ev.mCoeff.size(), mWindow);
         for (unsigned int i = 0; i < mWindow; i++) {

@@ -21,9 +21,11 @@
 ///         Coefficients are the standard, published Coiflet/Symlet scaling
 ///         (low-pass analysis) filters, cross-checked (2026-08-03) against
 ///         PyWavelets (`pywt.Wavelet(name).filter_bank`, itself the
-///         well-established reference implementation) for exact
-///         orthonormality: sum(h^2) == 1 and sum(h) == sqrt(2) confirmed to
-///         within float64 rounding for every array below. PyWavelets stores
+///         well-established reference implementation): every array below is
+///         PyWavelets' own, bit for bit, and orthonormal as far as those taps
+///         are (max |sum h[k]h[k+2m] - delta_m|): to float64 rounding for
+///         coif1 and coif2, to 4.9e-13 for sym4 and 1.7e-13 for sym8.
+///         PyWavelets stores
 ///         filters in the OPPOSITE tap order from GSL's own daubechies.c
 ///         convention -- confirmed by reversing PyWavelets' db2 and matching
 ///         GSL's literal h_4/g_4 arrays element-for-element -- so every array

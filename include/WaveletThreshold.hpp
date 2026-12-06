@@ -67,6 +67,7 @@
 ///
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -92,8 +93,9 @@ namespace tsa {
         /// median of the window's own coefficients; @c cuoco applies the same
         /// threshold with the sigma given from outside (WDF2Reconstruct's
         /// default up to release 3.3.0, and the fixed rule of
-        /// WavReconstruction); @c highest keeps the largest coefficients by
-        /// count.
+        /// WavReconstruction); @c highest keeps the ncoeff largest
+        /// coefficients of the window (the constructor's ncoeff; all of them
+        /// when ncoeff is N or more) and zeroes the others, without a sigma.
         ///
         /// @c block judges contiguous coefficients of one level together
         /// (Cai 1999): a block of L coefficients is kept whole when its
@@ -102,6 +104,18 @@ namespace tsa {
         /// universal threshold, survives as a block where no single
         /// coefficient would; a lone noise excursion does not carry its
         /// block over the line. sigma is read as for @c dohonojohnston.
+        ///
+        /// The sigma of @c dohonojohnston and @c block is median |c| / 0.6745
+        /// over the window's coefficients, which assumes noise in every one of
+        /// them. A window with a stretch of exactly zero samples (gated or
+        /// padded data) has as many coefficients at or near zero: the median
+        /// falls with them and sigma is underestimated, by about 2, 6 and 15
+        /// for unit white noise with 30, 45 and 49 % of the window zeroed. The
+        /// thresholds fall with sigma and a statistic divided by sigma rises
+        /// (WDF2Classify's SNR: 34, 132 and 334 for those windows of 1024).
+        /// With more than half of the coefficients exactly zero sigma is 0,
+        /// the thresholds are 0 and every non-zero coefficient is kept. The
+        /// rules do not detect such windows: leaving them out is the caller's.
         ///
         enum WaveletThresholding {
             highest,
@@ -159,6 +173,13 @@ namespace tsa {
         ///
         /// Constructor
         ///
+        /// @param N the number of coefficients of a window, at least 1
+        /// @param ncoeff how many coefficients the @c highest rule keeps, the
+        ///        largest ones; the other rules ignore it
+        /// @param sigma the noise scale of the @c cuoco rule (SetSigma);
+        ///        @c dohonojohnston and @c block read their own
+        /// @exception std::invalid_argument when N is 0
+        ///
         WaveletThreshold(unsigned int N, unsigned int ncoeff = 0, double sigma = 1.0);
         ///
         /// Destructor
@@ -178,19 +199,15 @@ namespace tsa {
         ///@{
 
         ///
-        /// @brief Brief documentation for the execute method.
+        /// Threshold in place the N coefficients of one window, the first
+        /// channel of WT.
         ///
-        /// Start of the long documentation for execute method.
+        /// @param WT the coefficients, N of them
+        /// @param t the rule that selects the coefficients
+        /// @param m what happens to a coefficient above the threshold
+        /// @exception std::invalid_argument when WT does not hold exactly the
+        ///            N coefficients of the constructor
         ///
-        /// @pre A precondition
-        /// @post A postcondition
-        /// @exception An exception
-        ///
-        /// @param a parameter
-        ///
-        /// @return a returned value
-        ///
-        /// Declaration of execute operation
         void operator()(SeqViewDouble& WT, enum WaveletThresholding t, enum ThresholdingMode m = hard);
         void operator()(Dmatrix& WT, enum WaveletThresholding t, enum ThresholdingMode m = hard);
         //@}
@@ -229,7 +246,12 @@ namespace tsa {
         /// threshold in units of L sigma^2, whose calibrated value for that
         /// length is 4.505.
         ///
+        /// @exception std::invalid_argument if lambda is not positive
+        ///
         void SetBlock(unsigned int length, double lambda) {
+            if (!(lambda > 0.0)) {
+                throw std::invalid_argument("WaveletThreshold: the block lambda must be positive");
+            }
             mBlockLength = length;
             mBlockLambda = lambda;
         }
@@ -372,6 +394,86 @@ namespace tsa {
     protected:
 
     private:
+        /// Throws std::invalid_argument unless the coefficients are one
+        /// channel or more of exactly mN values.
+        void CheckLength(std::size_t channels, std::size_t size) const {
+            if (channels == 0 || size != mN) {
+                throw std::invalid_argument("WaveletThreshold: expected the " + std::to_string(mN)
+                                            + " coefficients of the constructor, got " + std::to_string(size));
+            }
+        }
+
+        ///
+        /// Every rule over one coefficient vector, whichever container holds
+        /// it: the largest coefficient (GetLevel, GetCm), then the rule.
+        ///
+        template <class Coefficients>
+        void Apply(Coefficients& WT, enum WaveletThresholding t, enum ThresholdingMode m) {
+            if (mMinFrequency > 0.0) {
+                // the low-frequency cut (SetMinFrequency)
+                CutThreshold(WT, t, m);
+                return;
+            }
+            for (unsigned int i = 0; i < mN; i++) {
+                mAbsCoeff[i] = fabs(WT(0, i));
+            }
+            gsl_sort_index(mP.data(), mAbsCoeff.data(), 1, mN);
+            gsl_sort_largest_index(mPAC.data(), 1, mAbsCoeff.data(), 1, mN);
+            mlevel = mPAC[0];
+            mC = fabs(WT(0, mlevel));
+            switch (t) {
+                case dohonojohnston:
+                    for (unsigned int i = 0; i < mN; i++)
+                        mOrd[i] = fabs(WT(0, mP[i]));
+                    mMedian = gsl_stats_median_from_sorted_data(mOrd.data(), 1, mN);
+                    mSigma = mMedian / 0.6745;
+                    mThresh = sqrt(2 * log(mN)) * mSigma;
+                    Universal(WT, m);
+                    break;
+                case cuoco:
+                    mThresh = sqrt(2 * log(mN)) * mSigma;
+                    Universal(WT, m);
+                    break;
+                case block:
+                    BlockThreshold(WT);
+                    break;
+                default: {
+                    // highest: the mNcoeff largest stay, the others are zeroed
+                    const unsigned int drop = mNcoeff < mN ? mN - mNcoeff : 0;
+                    for (unsigned int i = 0; i < drop; i++) {
+                        WT(0, mP[i]) = 0.0;
+                    }
+                    break;
+                }
+            }
+        }
+
+        ///
+        /// The universal threshold mThresh on every coefficient: hard zeroes
+        /// those at or below it, soft zeroes those below it and shrinks the
+        /// others by it.
+        ///
+        template <class Coefficients>
+        void Universal(Coefficients& WT, enum ThresholdingMode m) {
+            if (m == hard) {
+                for (unsigned int i = 0; i < mN; i++) {
+                    if (fabs(WT(0, i)) <= mThresh)
+                        WT(0, i) = 0.0;
+                }
+            } else {
+                for (unsigned int i = 0; i < mN; i++) {
+                    if (fabs(WT(0, i)) < mThresh)
+                        WT(0, i) = 0.0;
+                    else {
+                        if (WT(0, i) >= mThresh)
+                            WT(0, i) = WT(0, i) - mThresh;
+                        if (WT(0, i) <= -mThresh)
+                            WT(0, i) = WT(0, i) + mThresh;
+                    }
+                }
+            }
+        }
+
         static unsigned int BlockLengthOf(unsigned int N) {
             unsigned int L = static_cast<unsigned int>(std::floor(std::log(static_cast<double>(N)) + 0.5));
             return L > 0 ? L : 1;
@@ -412,7 +514,7 @@ namespace tsa {
             while (levelStart < mN) {
                 unsigned int levelEnd = std::min(levelStart + levelSize, mN);
                 for (unsigned int b = levelStart; b < levelEnd;) {
-                    unsigned int e = std::min(b + L, levelEnd);
+                    unsigned int e = (L < levelEnd - b) ? b + L : levelEnd;   // min(b + L, levelEnd), without overflow
                     if (mRemainder == merge && e < levelEnd && levelEnd - e < L) {
                         e = levelEnd;   // the remainder joins this block
                     }
@@ -523,12 +625,13 @@ namespace tsa {
                     BlockRuns(WT);
                     break;
                 default: {
-                    // highest: zero the mNcoeff smallest kept coefficients
+                    // highest: the mNcoeff largest kept coefficients stay
                     for (unsigned int i = 0; i < mN; i++)
                         mAbsCoeff[i] = IsKept(i) ? fabs(WT(0, i)) : -1.0;
                     gsl_sort_index(mP.data(), mAbsCoeff.data(), 1, mN);
                     const unsigned int skip = mN - nk;
-                    for (unsigned int i = 0; i < mNcoeff && skip + i < mN; i++)
+                    const unsigned int drop = mNcoeff < nk ? nk - mNcoeff : 0;
+                    for (unsigned int i = 0; i < drop; i++)
                         WT(0, mP[skip + i]) = 0.0;
                     break;
                 }

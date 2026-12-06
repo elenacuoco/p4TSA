@@ -1169,7 +1169,7 @@ void bind_WaveletThreshold(std::function< pybind11::module &(std::string const &
 		cl.def("GetLength", &tsa::WaveletTransform::GetLength, "The window length the transform works on.");
 		cl.def("IsLocalCosine", &tsa::WaveletTransform::IsLocalCosine, "True for the local cosine basis, WaveletTransform(N, LocalCos, log2 M).");
 		cl.def("GetCosineSegment", &tsa::WaveletTransform::GetCosineSegment, "The local cosine segment length M, 0 for a wavelet transform.");
-		cl.def("WaveletWaveform", [](tsa::WaveletTransform &o) { tsa::Dvector v(o.GetLength()); o.WaveletWaveform(v); pybind11::list out; for (std::size_t i = 0; i < v.size(); i++) out.append(v(i)); return out; }, "The waveform of coefficient 22: the inverse transform, pyramidal or packet, of a unit coefficient at index 22.");
+		cl.def("WaveletWaveform", [](tsa::WaveletTransform &o, unsigned int index) { tsa::Dvector v(o.GetLength()); o.WaveletWaveform(v, index); pybind11::list out; for (std::size_t i = 0; i < v.size(); i++) out.append(v(i)); return out; }, "The waveform of one coefficient: the inverse transform, pyramidal, packet or local cosine, of a unit coefficient at index (22 by default). Raises ValueError when index is not below the window length.", pybind11::arg("index") = 22u);
 
 		cl.def( pybind11::init( [](tsa::WaveletTransform const &o){ return new tsa::WaveletTransform(o); } ) );
 
@@ -1431,35 +1431,47 @@ void bind_WaveletThreshold(std::function< pybind11::module &(std::string const &
 			},
 			"The tiles where a path can end, G >= g_floor, G >= Gm and G > 0, increasing (int64).",
 			pybind11::arg("G").noconvert(), pybind11::arg("Gm").noconvert(), pybind11::arg("g_floor"));
-		pl.def("Trace", [check](tsa::PathLattice &o, I64 cand, I8 P, U8 visited, int sgn, I64 outIdx, I64 outStart) {
+		pl.def("Trace", [check](tsa::PathLattice &o, I64 cand, I8 P, U8 visited, int sgn, I64 outIdx, I64 outStart, bool returnTruncated) -> pybind11::object {
 				if (cand.ndim() != 1 || outIdx.ndim() != 1 || outStart.ndim() != 1) {
 					throw std::invalid_argument("PathLattice: cand, out_idx and out_start must be 1-D arrays");
 				}
 				check(P, o.GetSize(), "P"); check(visited, o.GetSize(), "visited");
-				return o.Trace(cand.data(), static_cast<std::size_t>(cand.shape(0)), reinterpret_cast<const signed char*>(P.data()),
+				bool truncated = false;
+				const std::size_t npath = o.Trace(cand.data(), static_cast<std::size_t>(cand.shape(0)), reinterpret_cast<const signed char*>(P.data()),
 				               visited.mutable_data(), sgn, outIdx.mutable_data(), static_cast<std::size_t>(outIdx.shape(0)),
-				               outStart.mutable_data(), static_cast<std::size_t>(outStart.shape(0)));
+				               outStart.mutable_data(), static_cast<std::size_t>(outStart.shape(0)), &truncated);
+				if (returnTruncated) {
+					return pybind11::make_tuple(npath, truncated);
+				}
+				return pybind11::int_(npath);
 			},
-			"Trace back the paths from the ends cand (largest G first), in place on visited, out_idx and out_start; returns npath. An end already visited is skipped, a trace that meets a visited tile is dropped. Path i is out_idx[out_start[i]:out_start[i+1]], from its end back to its start. Stops when out_idx is full or out_start.size - 1 paths are kept.",
+			"Trace back the paths from the ends cand (largest G first), in place on visited, out_idx and out_start; returns npath, or (npath, truncated) with return_truncated=True. An end already visited is skipped, a trace that meets a visited tile is dropped. Path i is out_idx[out_start[i]:out_start[i+1]], from its end back to its start. Stops when out_idx is full (the path being traced is given up and its tiles are not left visited) or out_start.size - 1 paths are kept; truncated is True when it stopped for want of room, False when every end was examined.",
 			pybind11::arg("cand").noconvert(), pybind11::arg("P").noconvert(), pybind11::arg("visited").noconvert(), pybind11::arg("sgn"),
-			pybind11::arg("out_idx").noconvert(), pybind11::arg("out_start").noconvert());
+			pybind11::arg("out_idx").noconvert(), pybind11::arg("out_start").noconvert(), pybind11::arg("return_truncated") = false);
 		pl.def("GetLength", &tsa::PathLattice::GetLength, "The number of samples N.");
 		pl.def("GetLevels", &tsa::PathLattice::GetLevels, "The number of levels K.");
 		pl.def("GetSize", &tsa::PathLattice::GetSize, "The number of tiles, K N.");
 		pl.def("GetRowCount", &tsa::PathLattice::GetRowCount, "The number of rows of all the levels, the length of a row mask.");
 
-		M("tsa").def("LogGammaQ", [](pybind11::array_t<std::int64_t, pybind11::array::c_style | pybind11::array::forcecast> L,
+		M("tsa").def("LogGammaQ", [](pybind11::array_t<double, pybind11::array::c_style | pybind11::array::forcecast> L,
 		                             pybind11::array_t<double, pybind11::array::c_style | pybind11::array::forcecast> S) {
 				if (L.size() != S.size()) {
 					throw std::invalid_argument("LogGammaQ: L and S must have the same size");
 				}
+				// L is read as float64 so that a value that is not a whole number is refused, not truncated.
+				for (pybind11::ssize_t i = 0; i < L.size(); i++) {
+					const double l = L.data()[i];
+					if (!(std::fabs(l) < 9007199254740992.0) || std::floor(l) != l) {
+						throw std::invalid_argument("LogGammaQ: L must hold integers");
+					}
+				}
 				pybind11::array_t<double> out(S.size());
 				for (pybind11::ssize_t i = 0; i < S.size(); i++) {
-					out.mutable_data()[i] = tsa::LogGammaQ(L.data()[i], S.data()[i]);
+					out.mutable_data()[i] = tsa::LogGammaQ(static_cast<std::int64_t>(L.data()[i]), S.data()[i]);
 				}
 				return out;
 			},
-			"ln Q(L, S) element by element (1-D float64 out), Q the regularized upper incomplete gamma function: the log of the probability that a sum of L exponentials of mean 1 exceeds S; 0 when S <= L - 1.",
+			"ln Q(L, S) element by element (1-D float64 out), Q the regularized upper incomplete gamma function: the log of the probability that a sum of L exponentials of mean 1 exceeds S; 0 when S <= L - 1, -inf for S = inf. Raises ValueError when an L is not a positive integer.",
 			pybind11::arg("L"), pybind11::arg("S"));
 	}
 	{ // tsa::WDF2Classify file:WDF2Classify.hpp line:85
@@ -1482,7 +1494,8 @@ void bind_WaveletThreshold(std::function< pybind11::module &(std::string const &
 		cl.def("SetBlock", &tsa::WDF2Classify::SetBlock, "The block rule's parameters in every candidate: the block length L in coefficients (0, the default, for round(ln window)) and lambda, the energy threshold in units of L sigma^2 (default 4.505). Raises ValueError when lambda <= 0 or, under the block rule, when a current candidate's bands (rows) are shorter than the new L.", pybind11::arg("length"), pybind11::arg("lambda"));
 		cl.def("GetBlockLength", &tsa::WDF2Classify::GetBlockLength, "The block length L in force, in coefficients.");
 		cl.def("GetBlockLambda", &tsa::WDF2Classify::GetBlockLambda, "The block rule's lambda in force.");
-		cl.def("GetDataNeeded", (int (tsa::WDF2Classify::*)()) &tsa::WDF2Classify::GetDataNeeded, "Get the number of data needed in order to be able to \n call GetData successfully. If the returned value is less or \n equal than zero no data are needed.\n\n \n the needed data\n\nC++: tsa::WDF2Classify::GetDataNeeded() --> int");
+		cl.def("GetDataNeeded", (int (tsa::WDF2Classify::*)()) &tsa::WDF2Classify::GetDataNeeded, "The samples buffered beyond one window, buffer size - window: >= 0 when a full window is buffered (the next call with an event analyses it), negative while samples are missing. With exactly one window buffered it is 0, so loop on GetDataNeeded() >= 0 or on WindowReady().");
+		cl.def("WindowReady", &tsa::WDF2Classify::WindowReady, "Whether a full window is buffered, that is whether the next call with an event analyses a window.");
 		cl.def("assign", (class tsa::WDF2Classify & (tsa::WDF2Classify::*)(const class tsa::WDF2Classify &)) &tsa::WDF2Classify::operator=, "C++: tsa::WDF2Classify::operator=(const class tsa::WDF2Classify &) --> class tsa::WDF2Classify &", pybind11::return_value_policy::automatic, pybind11::arg(""));
 	}
 	{ // tsa::WDF2Reconstruct file:WDF2Reconstruct.hpp line:84
@@ -1497,8 +1510,17 @@ void bind_WaveletThreshold(std::function< pybind11::module &(std::string const &
 		cl.def("GetEvent", (void (tsa::WDF2Reconstruct::*)(class tsa::EventFullFeatured &)) &tsa::WDF2Reconstruct::GetEvent, "C++: tsa::WDF2Reconstruct::GetEvent(class tsa::EventFullFeatured &) --> void", pybind11::arg("Ev"));
 		cl.def("SetBases", &tsa::WDF2Reconstruct::SetBases, "Replace the candidate bases of the competition, with the names, order and checks of WDF2Classify.SetBases (pyramids, <mother>P<depth> packet levels, LocalCos<M>). The default is DefaultWaveletBases(); SetBases(LegacyWaveletBases()) restores the candidates of releases 3.0.0 to 3.3.0. Raises ValueError on an unknown or repeated name, a depth above log2 of the window, an empty list, or, under the block rule, a band shorter than one block.", pybind11::arg("names"));
 		cl.def("GetBases", &tsa::WDF2Reconstruct::GetBases, "The candidate bases, comma-separated, in the order they compete.");
+		cl.def("SetMinFrequency", &tsa::WDF2Reconstruct::SetMinFrequency, "As WDF2Classify.SetMinFrequency: leave the coefficients whose tile's upper frequency edge is <= fHz out of sigma, the block rule and the statistic, on each candidate's layout. fHz <= 0 (the default) keeps every coefficient. Raises ValueError when fs <= 0 with fHz > 0, or fHz >= fs / 2.", pybind11::arg("fHz"), pybind11::arg("fs"));
+		cl.def("GetMinFrequency", &tsa::WDF2Reconstruct::GetMinFrequency, "The minimum frequency in Hz, 0 when every coefficient is kept.");
+		cl.def("SetBlockRemainder", (void (tsa::WDF2Reconstruct::*)(const std::string&)) &tsa::WDF2Reconstruct::SetBlockRemainder, "As WDF2Classify.SetBlockRemainder: how the block rule judges a block shorter than L in every candidate, 'legacy' (default), 'merge' or 'scaled'. Takes the name or a BlockRemainder value; raises ValueError on an unknown name.", pybind11::arg("mode"));
+		cl.def("SetBlockRemainder", (void (tsa::WDF2Reconstruct::*)(enum tsa::WaveletThreshold::BlockRemainder)) &tsa::WDF2Reconstruct::SetBlockRemainder, "As WDF2Classify.SetBlockRemainder: how the block rule judges a block shorter than L in every candidate, 'legacy' (default), 'merge' or 'scaled'. Takes the name or a BlockRemainder value; raises ValueError on an unknown name.", pybind11::arg("mode"));
+		cl.def("GetBlockRemainder", &tsa::WDF2Reconstruct::GetBlockRemainder, "The block remainder mode (WaveletThreshold.BlockRemainder).");
+		cl.def("SetBlock", &tsa::WDF2Reconstruct::SetBlock, "As WDF2Classify.SetBlock: the block length L in coefficients (0, the default, for round(ln window)) and lambda, the energy threshold in units of L sigma^2 (default 4.505). Raises ValueError when lambda <= 0 or, under the block rule, when a current candidate's bands (rows) are shorter than the new L.", pybind11::arg("length"), pybind11::arg("lambda"));
+		cl.def("GetBlockLength", &tsa::WDF2Reconstruct::GetBlockLength, "The block length L in force, in coefficients.");
+		cl.def("GetBlockLambda", &tsa::WDF2Reconstruct::GetBlockLambda, "The block rule's lambda in force.");
 		cl.def("Reconstruct", [](tsa::WDF2Reconstruct &o, tsa::EventFullFeatured const &ev) { tsa::Dvector v; o.Reconstruct(ev, v); pybind11::array_t<double> out(v.size()); std::copy(v.begin(), v.end(), out.mutable_data()); return out; }, "The time-domain window of a trigger: its coefficients (zero past ncoeff) inverted with the transform named by its mWave. Raises ValueError when mWave is not a valid candidate name for this window.", pybind11::arg("Ev"));
-		cl.def("GetDataNeeded", (int (tsa::WDF2Reconstruct::*)()) &tsa::WDF2Reconstruct::GetDataNeeded, "Get the number of data needed in order to be able to \n call GetData successfully. If the returned value is less or \n equal than zero no data are needed.\n\n \n the needed data\n\nC++: tsa::WDF2Reconstruct::GetDataNeeded() --> int");
+		cl.def("GetDataNeeded", (int (tsa::WDF2Reconstruct::*)()) &tsa::WDF2Reconstruct::GetDataNeeded, "The samples buffered beyond one window, buffer size - window: >= 0 when a full window is buffered (the next call with an event analyses it), negative while samples are missing. With exactly one window buffered it is 0, so loop on GetDataNeeded() >= 0 or on WindowReady().");
+		cl.def("WindowReady", &tsa::WDF2Reconstruct::WindowReady, "Whether a full window is buffered, that is whether the next call with an event analyses a window.");
 		cl.def("assign", (class tsa::WDF2Reconstruct & (tsa::WDF2Reconstruct::*)(const class tsa::WDF2Reconstruct &)) &tsa::WDF2Reconstruct::operator=, "C++: tsa::WDF2Reconstruct::operator=(const class tsa::WDF2Reconstruct &) --> class tsa::WDF2Reconstruct &", pybind11::return_value_policy::automatic, pybind11::arg(""));
 	}
 }

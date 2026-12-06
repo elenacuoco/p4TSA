@@ -156,8 +156,11 @@ namespace tsa {
         ///
         /// Constructor: the pyramidal (Mallat) transform, GSL's packed layout.
         ///
-        /// @exception std::invalid_argument for LocalCos, which needs a
-        ///            segment length (the packet constructor)
+        /// @param N window length, a power of 2, at least 2
+        /// @param wt mother wavelet
+        /// @exception std::invalid_argument when N is not a power of 2, and
+        ///            for LocalCos, which needs a segment length (the packet
+        ///            constructor)
         ///
         WaveletTransform(unsigned int N, enum WaveletType wt);
 
@@ -172,15 +175,31 @@ namespace tsa {
         /// fs / 2^(D+1), each carrying N / 2^D coefficients that tile the
         /// window in steps of 2^D samples. The bands are written in frequency
         /// order, band f occupying indices [f N / 2^D, (f+1) N / 2^D), so the
-        /// index of a coefficient places it in the plane without knowledge of
+        /// index of a coefficient places it in frequency without knowledge of
         /// the tree: the highpass branch of a split reverses the spectrum of
         /// what it decimates, the natural order of the tree is therefore the
         /// Gray code of the frequency order, and the permutation undoes it.
         ///
-        /// Every step is an orthonormal periodized two-channel filter bank and
-        /// a permutation is orthonormal, so the level is an orthonormal basis:
+        /// In time, coefficient j of a band belongs to the samples around
+        /// j 2^D only up to the delay of the filters, which adds up along
+        /// the D steps and differs from band to band. For the nearly
+        /// symmetric Symlets and Coiflets it stays within a couple of
+        /// coefficients; for the Daubechies it grows with the filter length:
+        /// at N 1024 and D 4 (64 coefficients per band) the largest
+        /// coefficient of an impulse is 15 coefficients late in band 0, 10
+        /// early in band 5 and 13 late in band 15 for DaubC40, within 3 for
+        /// DaubC8, within 2 for Sym8 and on the spot for Haar. The filters
+        /// are periodized, so a displaced coefficient may wrap round the
+        /// window.
+        ///
+        /// For an orthonormal mother (Haar, Daub*, DaubC*, Sym*, Coif*) every
+        /// step is an orthonormal periodized two-channel filter bank and a
+        /// permutation is orthonormal, so the level is an orthonormal basis:
         /// Inverse(Forward(x)) is x and the coefficient energy is the energy of
-        /// x. The cost is D N nc multiply-adds, linear in N, with a data
+        /// x. The Bspline mothers are biorthogonal: Inverse(Forward(x)) is
+        /// still x, but the transform is not orthonormal and does not keep the
+        /// energy, nor the noise scale a threshold reads off the coefficients.
+        /// The cost is D N nc multiply-adds, linear in N, with a data
         /// independent sequence of operations and a fixed latency.
         ///
         /// With `wt` equal to LocalCos the transform is not a wavelet one but
@@ -229,19 +248,20 @@ namespace tsa {
         ///@{
 
         ///
-        /// @brief Brief documentation for the execute method.
+        /// Forward and Inverse transform the first channel of In in place:
+        /// the pyramid (GSL's packed layout), the packet level (bands in
+        /// frequency order) or the local cosine basis (frequency-major rows),
+        /// as the transform was built.
         ///
-        /// Start of the long documentation for execute method.
+        /// A window of another length than the constructor's is followed:
+        /// the transform is rebuilt for it (for LocalCos this plans a DCT-IV)
+        /// and keeps the new length.
         ///
-        /// @pre A precondition
-        /// @post A postcondition
-        /// @exception An exception
+        /// @exception std::invalid_argument when In has no channel, or a
+        ///            length that is not a power of 2 or that the packet
+        ///            level (the local cosine segment) does not fit in; the
+        ///            transform is then unchanged
         ///
-        /// @param a parameter
-        ///
-        /// @return a returned value
-        ///
-        /// Declaration of execute operation
         void Forward(SeqViewDouble& In);
         void Inverse(SeqViewDouble& In);
         void Forward(Dmatrix& In);
@@ -256,12 +276,16 @@ namespace tsa {
         void WaveletPrint();
 
         ///
-        /// The waveform of coefficient 22: the inverse transform, pyramidal
-        /// or packet as the transform is, of a unit coefficient at index 22.
+        /// The waveform of one coefficient: the inverse transform, pyramidal,
+        /// packet or local cosine as the transform is, of a unit coefficient
+        /// at index.
         ///
-        /// @param V filled with the mN samples of the waveform
+        /// @param V filled with the mN samples of the waveform (resized to mN)
+        /// @param index the coefficient, below the window length; 22 by default
+        /// @exception std::invalid_argument when index is not below the
+        ///            window length
         ///
-        void WaveletWaveform(Dvector& V);
+        void WaveletWaveform(Dvector& V, unsigned int index = 22);
 
         ///
         /// The window length the transform works on.

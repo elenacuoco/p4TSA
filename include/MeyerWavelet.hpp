@@ -25,12 +25,16 @@
 /// - Spectrum: the orthonormal DCT-II of the N samples,
 ///   X_n = s_n sum_t x_t cos(pi n (2t + 1) / (2N)), s_0 = sqrt(1/N),
 ///   s_n = sqrt(2/N); bin n is the frequency n fs / (2N).
-/// - Band edges b0 r^k (Hz), k = 0, 1, ... while below fs / 2,
-///   r = 2^(1 / bandsPerOctave), at the DCT bins a_k = round(b0 r^k 2N / fs);
+/// - Band edges b_k = b0 2^(k / bandsPerOctave) (Hz), k = 0, 1, ..., each
+///   computed from k, at the DCT bins a_k = round(b_k 2N / fs), while
+///   a_k < N (an edge whose bin is N, that is fs / 2, ends the list);
 ///   the bands are [0, a_0), [a_0, a_1), ..., [a_last, N).
 /// - The bell at edge b has half-width eps = floor(b (r - 1) / (r + 1) 2N / fs)
-///   bins (b / 3 for octaves, Meyer's choice: the two transitions of a band
-///   fill it). Its cut-off is LocalCosineTransform::Ramp(eps, meyer),
+///   bins, r = 2^(1 / bandsPerOctave) (b / 3 for octaves, Meyer's choice: the
+///   two transitions of a band fill it). The top band [a_last, N) ends at
+///   fs / 2 and need not be a full band: the bell at a_last is cut to what
+///   fits in it, eps_last = min(eps, N - a_last). The cut-off of every bell is
+///   LocalCosineTransform::Ramp(eps, meyer),
 ///   r(t) = sin(pi/2 nu((t + 1) / 2)), nu(x) = x^4 (35 - 84x + 70x^2 - 20x^3),
 ///   and it folds the spectrum as LocalCosineTransform::Fold does. No bell at
 ///   bins 0 and N (sharp edges at 0 Hz and fs / 2).
@@ -67,7 +71,8 @@ namespace tsa {
         /// @param b0 first band edge (Hz), 0 < b0 < fs / 2
         /// @param bandsPerOctave bands per octave above b0, at least 1
         /// @exception std::invalid_argument on an inadmissible combination
-        /// (a band too short for its two transitions)
+        /// (two edges on one bin, the first edge on the bin of 0 or of
+        /// fs / 2, a band below the top one too short for its two transitions)
         /// @exception std::runtime_error when FFTW cannot plan a transform
         ///
         MeyerWavelet(unsigned int N, double fs, double b0, unsigned int bandsPerOctave = 1);

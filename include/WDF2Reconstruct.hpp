@@ -17,7 +17,7 @@
 ///   Free Software Foundation, Inc.,
 ///   59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 ///
-/// @file   WavTransientDetection.hpp
+/// @file   WDF2Reconstruct.hpp
 /// @author Elena Cuoco <elena.cuoco@unibo.it>
 /// @date   2005
 ///
@@ -81,10 +81,11 @@ namespace tsa {
     ///
     /// The basis competition of WDF2Classify, with its statistic halved
     /// (sqrt(E) / (2 sigma)), and the inversion of a trigger to the time
-    /// domain. The candidates and the threshold rule are those of
-    /// WDF2Classify: the same default list (DefaultWaveletBases()), the same
-    /// default rule (DefaultWaveletThresholding()) and the same names through
-    /// SetBases, pyramids,
+    /// domain. The candidates, the threshold rule and its settings are those
+    /// of WDF2Classify: the same default list (DefaultWaveletBases()), the
+    /// same default rule (DefaultWaveletThresholding()), the same
+    /// SetMinFrequency, SetBlock and SetBlockRemainder, the same clock, and
+    /// the same names through SetBases, pyramids,
     /// packet levels (a mother, "P" and a depth, as "Sym8P6") and local
     /// cosine bases ("LocalCos" and a segment length, as "LocalCos128").
     /// Every candidate is orthonormal, so Reconstruct inverts any trigger
@@ -97,10 +98,23 @@ namespace tsa {
     public:
 
         ///
-        /// Constructor. The threshold rule WTh defaults to
-        /// DefaultWaveletThresholding(), WaveletThreshold::block, as for
-        /// WDF2Classify; WaveletThreshold::cuoco, the default up to release
-        /// 3.3.0, is selected explicitly.
+        /// Constructor.
+        ///
+        /// @param window samples of a window, a power of 2
+        /// @param overlap samples two consecutive windows share, below window:
+        ///        the step from a window to the next is window - overlap
+        /// @param thresh a window gives a trigger when its statistic is at
+        ///        or above it
+        /// @param sigma noise scale of the WaveletThreshold::cuoco rule; the
+        ///        other rules read their own in every window
+        /// @param ncoeff coefficients a trigger carries, the first ncoeff of
+        ///        the winner's layout, at most window; under
+        ///        WaveletThreshold::highest also the number of coefficients
+        ///        kept, the largest ones
+        /// @param WTh the threshold rule, DefaultWaveletThresholding()
+        ///        (WaveletThreshold::block) by default
+        /// @exception std::invalid_argument when window is not a power of 2,
+        ///            overlap is not below window, or ncoeff exceeds window
         ///
         WDF2Reconstruct(unsigned int window, unsigned int overlap, double thresh, double sigma,
                      unsigned int ncoeff, enum WaveletThreshold::WaveletThresholding WTh = DefaultWaveletThresholding());
@@ -130,49 +144,56 @@ namespace tsa {
         ///
         ///@{
 
+        ///
+        /// Add a chunk of data to the buffer.
+        ///
+        /// The clock of the triggers is the start of the first chunk plus the
+        /// samples consumed since. A later chunk that starts (within half a
+        /// sample) where the buffered data end continues the stream and the
+        /// clock runs on. A chunk that starts elsewhere is a new stretch of
+        /// data: with an empty buffer it sets the clock to its own start;
+        /// with samples of the old stretch still buffered it is refused,
+        /// since a window would hold both. A new stretch therefore needs an
+        /// empty buffer (overlap 0 and every window analysed) or a new object.
+        ///
+        /// @exception bad_matrix_size when Data has more than one channel
+        /// @exception std::invalid_argument when Data does not start where
+        ///            the buffered data end and the buffer is not empty; the
+        ///            object is then unchanged
+        ///
         void operator<<(SeqViewDouble& Data) {
-            Dmatrix* in = Data.GetData();
-
-            if (in->size1() != 1) {
-                LogSevere("TransientDetection: multichannels not implemented resize");
-                throw bad_matrix_size("Wrong Matrix size");
-            }
-
-            SetData(*in, Data.GetScale());
-            mStartTime = Data.GetStart();
-            mSampling = Data.GetSampling();
-            //mStartTime -= mSampling * static_cast<double> (WDF2Reconstruct::GetDataNeeded());
+            Feed(Data);
         }
 
+        /// The same, and sigma becomes the noise scale of the
+        /// WaveletThreshold::cuoco rule.
         void operator()(SeqViewDouble& Data, double sigma) {
-            Dmatrix* in = Data.GetData();
-
-            if (in->size1() != 1) {
-                LogSevere("TransientDetection: multichannels not implemented resize");
-                throw bad_matrix_size("Wrong Matrix size");
-            }
-
-            SetData(*in, Data.GetScale());
-            mStartTime = Data.GetStart();
-            mSampling = Data.GetSampling();
+            Feed(Data);
             mWavThres.SetSigma(sigma);
-
         }
 
-
-
-
-
+        ///
+        /// Analyse the first window of the buffer and move on by one step.
+        ///
+        /// With a full window buffered (WindowReady()) the window is
+        /// analysed, window - overlap samples leave the buffer and the clock
+        /// advances by as much; Ev is filled when the window gives a trigger,
+        /// its mTime the time of the first sample of the window. Without a
+        /// full window nothing happens: no data are consumed and the clock
+        /// stays where it is.
+        ///
+        /// @return 1 when Ev holds a trigger, 0 otherwise
+        ///
         int operator()(EventFullFeatured& Ev) {
             double abov;
             double sigmaWin;
             Dvector Cmax;
             int level;
             std::string Wave;
+            const bool ready = WindowReady();
             unsigned int res = GetDataVector(abov, sigmaWin, Cmax, level, Wave);
 
             if (res == 1) {
-
                 mEvFF.mlevel = static_cast<double> (level);
 
                 for (unsigned int i = 0; i < mNCoeff; i++) {
@@ -181,11 +202,16 @@ namespace tsa {
                 mEvFF.mTime = mStartTime;
                 mEvFF.mSNR = abov;
                 mEvFF.mWave = Wave;
+                // Noise scale of the winning basis's own per-window MAD
+                // estimate (see WaveletThreshold::operator()), i.e. the same
+                // sigma that produced mSNR above.
                 mEvFF.mSigma = sigmaWin;
                 Ev = mEvFF;
             }
-
-            mStartTime += mSampling * static_cast<double> (mStep);
+            if (ready) {
+                // the window analysed has left the buffer: the clock follows
+                mStartTime += mSampling * static_cast<double> (mStep);
+            }
             return res;
         }
 
@@ -198,23 +224,30 @@ namespace tsa {
 
         unsigned int GetDataVector(double& abov, double& sigmaWin, Dvector& Cmax, int& levelR, std::string& Wave);
 
+        /// The last trigger, whole: time, statistic, basis, coefficients,
+        /// sigma and the index of the largest coefficient.
         void GetEvent(EventFullFeatured &Ev) {
-
-            Ev.mTime = mEvFF.mTime;
-            Ev.mSNR = mEvFF.mSNR;
-            Ev.mWave = mEvFF.mWave;
-            Ev.mCoeff = mEvFF.mCoeff;
-            Ev.mSigma = mEvFF.mSigma;
+            Ev = mEvFF;
         }
 
         /**
-         * Get the number of data needed in order to be able to 
-         * call GetData successfully. If the returned value is less or 
-         * equal than zero no data are needed.
+         * The samples buffered beyond one window: buffer size - window.
+         * A value >= 0 means a full window is buffered and the next
+         * operator()(EventFullFeatured&) analyses it; a negative value is
+         * minus the samples still missing. With exactly one window
+         * buffered it is 0: a loop that stops at 0 leaves that window
+         * unanalysed, so loop on GetDataNeeded() >= 0 or on WindowReady().
          *
-         * @return the needed data
+         * @return buffer size - window
          */
         int GetDataNeeded();
+
+        /// Whether a full window is buffered, that is whether the next
+        /// operator()(EventFullFeatured&) analyses a window.
+        bool WindowReady() {
+            return mBuffer.Size() >= mWindow;
+        }
+
 
         //@}
 
@@ -242,12 +275,90 @@ namespace tsa {
         /// The candidate bases, comma-separated, in the order they compete.
         std::string GetBases() const;
 
+        /// Leave the coefficients at or below fHz out of the competition, as
+        /// WDF2Classify::SetMinFrequency does: every candidate drops the
+        /// coefficients whose tile's upper frequency edge is <= fHz, read on
+        /// its own layout (see WaveletThreshold::SetMinFrequency). fHz <= 0,
+        /// the default, keeps every coefficient.
+        ///
+        /// @param fHz minimum frequency in Hz, <= 0 for none
+        /// @param fs  sampling rate of the searched stream in Hz
+        /// @exception std::invalid_argument when fs <= 0 with fHz > 0, or
+        ///            fHz >= fs / 2
+        void SetMinFrequency(double fHz, double fs) {
+            mWavThres.SetMinFrequency(fHz, fs);
+        }
+
+        /// The minimum frequency in Hz, 0 when every coefficient is kept.
+        double GetMinFrequency() const {
+            return mWavThres.GetMinFrequency();
+        }
+
+        /// How the block rule judges a block shorter than L in every
+        /// candidate, as WDF2Classify::SetBlockRemainder: "legacy" (the
+        /// default), "merge" or "scaled" (see WaveletThreshold::BlockRemainder).
+        ///
+        /// @exception std::invalid_argument on an unknown name
+        void SetBlockRemainder(const std::string& mode) {
+            mWavThres.SetBlockRemainder(mode);
+        }
+
+        /// The same, by enum value.
+        void SetBlockRemainder(enum WaveletThreshold::BlockRemainder mode) {
+            mWavThres.SetBlockRemainder(mode);
+        }
+
+        /// The block remainder mode in force.
+        enum WaveletThreshold::BlockRemainder GetBlockRemainder() const {
+            return mWavThres.GetBlockRemainder();
+        }
+
+        /// The block rule's parameters in every candidate, as
+        /// WDF2Classify::SetBlock: the block length L in coefficients, 0 for
+        /// round(ln window), and the energy threshold lambda in units of
+        /// L sigma^2, 4.505 by default. Under the block rule every band (row)
+        /// of the current candidates must still hold one full block of the
+        /// new length.
+        ///
+        /// @exception std::invalid_argument if lambda is not positive, or a
+        /// candidate's bands are shorter than the new block length
+        void SetBlock(unsigned int length, double lambda) {
+            if (!(lambda > 0.0)) {
+                throw std::invalid_argument("WDF2Reconstruct: the block lambda must be positive");
+            }
+            if (mT == WaveletThreshold::block) {
+                WaveletThreshold probe(mWindow);
+                probe.SetBlock(length, lambda);
+                try {
+                    CheckWaveletBlocks(mSpecs, mWindow, probe.GetBlockLength());
+                } catch (const std::invalid_argument& e) {
+                    throw std::invalid_argument(std::string("WDF2Reconstruct: ") + e.what());
+                }
+            }
+            mWavThres.SetBlock(length, lambda);
+        }
+
+        /// The block length L in force, in coefficients.
+        unsigned int GetBlockLength() {
+            return mWavThres.GetBlockLength();
+        }
+
+        /// The block rule's lambda in force.
+        double GetBlockLambda() {
+            return mWavThres.GetBlockLambda();
+        }
+
         ///
         /// The time-domain waveform of a trigger: its coefficients (mCoeff,
         /// the first ncoeff of the winner's layout, zero beyond) inverted with
         /// the transform named by mWave, which may be any valid candidate
         /// name for this window. With ncoeff equal to the window this is the
         /// thresholded window itself.
+        ///
+        /// The transform is a candidate's when mWave names one; otherwise it
+        /// is built at the first call for that name and kept for the next.
+        /// The transforms keep work buffers: one object serves one thread at
+        /// a time.
         ///
         /// @param Ev the trigger
         /// @param out filled with the window's samples
@@ -267,11 +378,11 @@ namespace tsa {
         unsigned int mStep;
         unsigned int mNCoeff;
         double mThresh;
-        double mSigma;
         FifoBuffer mBuffer;
 
-        double mStartTime;
-        double mSampling;
+        double mStartTime; ///< time of the first sample in the buffer
+        double mSampling;  ///< sampling interval of the last chunk
+        bool mFirstCall;   ///< true until the first chunk sets the clock
         Dmatrix mBuff;
         EventFullFeatured mEvFF;
 
@@ -284,8 +395,15 @@ namespace tsa {
         WaveletThreshold mWavThres;
         std::vector<WaveletBasis> mSpecs; ///< the candidates, in competition order
 
+        /// The transform of the last Reconstruct whose mWave named no
+        /// candidate, kept for the next call.
+        mutable std::unique_ptr<WaveletTransform> mInverse;
+        mutable std::string mInverseName; ///< the name mInverse was built for
+
         /// Builds one transform per candidate of mSpecs.
         void Build();
+        /// Adds a chunk to the buffer and keeps the clock (operator<<).
+        void Feed(SeqViewDouble& Data);
 
     };
 
@@ -307,4 +425,4 @@ namespace tsa {
 }
 //end namespace
 
-#endif //  __WAVTRANSIENTDETECTION_HPP
+#endif //  __WDF2RECONSTRUCT_HPP

@@ -1,6 +1,6 @@
 
 //
-// C++ Implementation: WavTransientDetection.cpp
+// C++ Implementation: WDF2Classify.cpp
 //
 // Description:
 //
@@ -13,6 +13,8 @@
 //
 
 #include <WDF2Classify.hpp>
+#include <cmath>
+#include <string>
 #include <stdexcept>
 
 
@@ -30,20 +32,38 @@ namespace tsa {
         }
     }
 
+    namespace {
+        // The arguments the members are built from, checked before any of
+        // them: returns the window.
+        unsigned int CheckedWindow(unsigned int window, unsigned int overlap, unsigned int ncoeff) {
+            if (window < 2 || (window & (window - 1)) != 0) {
+                throw std::invalid_argument("WDF2Classify: the window must be a power of 2");
+            }
+            if (overlap >= window) {
+                throw std::invalid_argument("WDF2Classify: the overlap must be below the window");
+            }
+            if (ncoeff > window) {
+                throw std::invalid_argument("WDF2Classify: ncoeff exceeds the window");
+            }
+            return window;
+        }
+    }
+
     WDF2Classify::WDF2Classify(unsigned int window, unsigned int overlap, double thresh, double sigma, unsigned int ncoeff, enum WaveletThreshold::WaveletThresholding WTh)
             :
-            mWindow(window),
-            mNCoeff(ncoeff),
+            mWindow(CheckedWindow(window, overlap, ncoeff)),
             mOverlap(overlap),
             mStep(mWindow - mOverlap),
+            mNCoeff(ncoeff),
             mThresh(thresh),
-            mFirstCall(true),
-            mSigma(sigma),
             mBuffer(1),
+            mStartTime(0.0),
+            mSampling(0.0),
+            mFirstCall(true),
             mBuff(1, mWindow),
+            mEvFF(mNCoeff),
             mT(WTh),
-            mWavThres(mWindow, mWindow, sigma),
-            mEvFF(mNCoeff) {
+            mWavThres(mWindow, mNCoeff, sigma) {
         mSpecs = Parse(DefaultWaveletBases(), mWindow, 0);
         Build();
     }
@@ -55,7 +75,6 @@ namespace tsa {
             mStep(from.mStep),
             mNCoeff(from.mNCoeff),
             mThresh(from.mThresh),
-            mSigma(from.mSigma),
             mBuffer(from.mBuffer),
             mStartTime(from.mStartTime),
             mSampling(from.mSampling),
@@ -77,7 +96,6 @@ namespace tsa {
         mStep = from.mStep;
         mNCoeff = from.mNCoeff;
         mThresh = from.mThresh;
-        mSigma = from.mSigma;
         mBuffer = from.mBuffer;
         mStartTime = from.mStartTime;
         mSampling = from.mSampling;
@@ -89,6 +107,32 @@ namespace tsa {
         mSpecs = from.mSpecs;
         Build();
         return *this;
+    }
+
+    // The clock: mStartTime is the time of the first sample in the buffer. The
+    // first chunk sets it. A later chunk that starts where the buffered data
+    // end, within half a sample, leaves it running; one that does not is a new
+    // stretch of data: it sets the clock when the buffer is empty, and is
+    // refused, before anything changes, when samples of the old stretch are
+    // still buffered (a window would hold both).
+    void WDF2Classify::Feed(SeqViewDouble& Data) {
+        Dmatrix* in = Data.GetData();
+        if (in->size1() != 1) {
+            LogSevere("TransientDetection: multichannels not implemented resize");
+            throw bad_matrix_size("Wrong Matrix size");
+        }
+        const double expected = mStartTime + mSampling * static_cast<double> (mBuffer.Size());
+        if (mFirstCall || !(std::fabs(Data.GetStart() - expected) <= 0.5 * mSampling)) {
+            if (!mFirstCall && mBuffer.Size() > 0) {
+                throw std::invalid_argument("WDF2Classify: the data start at " + std::to_string(Data.GetStart())
+                                            + ", the buffered data end at " + std::to_string(expected)
+                                            + ": a new stretch of data needs an empty buffer or a new object");
+            }
+            mStartTime = Data.GetStart();
+        }
+        SetData(*in, Data.GetScale());
+        mFirstCall = false;
+        mSampling = Data.GetSampling();
     }
 
     // Each candidate owns its transform, built from its specification, so a
