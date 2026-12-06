@@ -116,9 +116,14 @@ namespace tsa {
         /// its end back to its start; path i is outIdx[outStart[i] ..
         /// outStart[i + 1] - 1].
         ///
-        /// It stops when outIdx is full (the path being traced is not kept,
-        /// outStart[npath] is where it started) or when nOutStart - 1 paths
-        /// are kept; otherwise outStart[npath] is the number of tiles written.
+        /// It stops when outIdx is full (the path being traced is not kept:
+        /// outStart[npath] is where it started and its tiles are not left
+        /// visited, so a later call with more room traces it) or when
+        /// nOutStart - 1 paths are kept; otherwise outStart[npath] is the
+        /// number of tiles written. truncated tells the two cases apart: true
+        /// when it stopped for want of room, outIdx full, or nOutStart - 1
+        /// paths kept with ends left to examine; false when every end was
+        /// examined.
         ///
         /// @param cand the ends, tile indices
         /// @param nCand the number of ends
@@ -129,6 +134,8 @@ namespace tsa {
         /// @param nOutIdx the capacity of outIdx
         /// @param outStart out, nOutStart values, at least 2
         /// @param nOutStart the capacity of outStart
+        /// @param truncated out, when not null: whether the trace stopped for
+        ///        want of room in outIdx or outStart
         /// @return npath, the number of paths kept
         /// @exception std::invalid_argument for sgn not +-1 or nOutStart < 2
         /// @exception std::out_of_range for an end outside the lattice, or a
@@ -136,7 +143,7 @@ namespace tsa {
         ///
         std::size_t Trace(const std::int64_t* cand, std::size_t nCand, const signed char* P,
                           unsigned char* visited, int sgn, std::int64_t* outIdx, std::size_t nOutIdx,
-                          std::int64_t* outStart, std::size_t nOutStart) const;
+                          std::int64_t* outStart, std::size_t nOutStart, bool* truncated = 0) const;
 
         /// The number of samples N.
         std::size_t GetLength() const {
@@ -196,7 +203,10 @@ namespace tsa {
     ///     -S + (L - 1) ln S - ln Gamma(L) + ln sum_{m=0}^{L-1} (L-1)! / ((L-1-m)! S^m),
     ///
     /// the terms (each the previous one times (L - m) / S) added until one
-    /// falls below 1e-17 times the running sum.
+    /// falls below 1e-17 times the running sum. S = +infinity gives
+    /// -infinity; a NaN S gives NaN.
+    ///
+    /// @exception std::invalid_argument when L is not positive
     ///
     double LogGammaQ(std::int64_t L, double S);
 

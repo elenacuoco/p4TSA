@@ -184,10 +184,13 @@ namespace tsa {
 
     std::size_t PathLattice::Trace(const std::int64_t* cand, std::size_t nCand, const signed char* P,
                                    unsigned char* visited, int sgn, std::int64_t* outIdx, std::size_t nOutIdx,
-                                   std::int64_t* outStart, std::size_t nOutStart) const {
+                                   std::int64_t* outStart, std::size_t nOutStart, bool* truncated) const {
         CheckSign(sgn, "PathLattice::Trace");
         if (nOutStart < 2) {
             throw std::invalid_argument("PathLattice::Trace: outStart needs at least 2 values");
+        }
+        if (truncated) {
+            *truncated = false;
         }
         const std::int64_t K = static_cast<std::int64_t>(mRows.size());
         const std::int64_t size = static_cast<std::int64_t>(mSize);
@@ -209,7 +212,15 @@ namespace tsa {
                     break;
                 }
                 if (pos >= nOutIdx) {
+                    // outIdx is full: the path being traced is given up and
+                    // its tiles are free again for a later call.
+                    for (std::size_t i = first; i < pos; i++) {
+                        visited[outIdx[i]] = 0;
+                    }
                     outStart[npath] = static_cast<std::int64_t>(first);
+                    if (truncated) {
+                        *truncated = true;
+                    }
                     return npath;
                 }
                 visited[idx] = 1;
@@ -262,6 +273,10 @@ namespace tsa {
                 outStart[npath] = static_cast<std::int64_t>(first);
                 npath++;
                 if (npath >= nOutStart - 1) {
+                    // outStart is full: truncated if ends are left to examine.
+                    if (truncated && a + 1 < nCand) {
+                        *truncated = true;
+                    }
                     break;
                 }
             } else {
@@ -273,8 +288,14 @@ namespace tsa {
     }
 
     double LogGammaQ(std::int64_t L, double S) {
+        if (L <= 0) {
+            throw std::invalid_argument("LogGammaQ: L must be positive");
+        }
         if (S <= L - 1.0) {
             return 0.0;
+        }
+        if (std::isinf(S)) {
+            return -S;      // Q(L, +infinity) = 0
         }
         double term = 1.0;
         double tot = 1.0;

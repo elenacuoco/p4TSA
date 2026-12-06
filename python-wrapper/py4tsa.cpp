@@ -2916,35 +2916,47 @@ void bind_WaveletThreshold(std::function< pybind11::module &(std::string const &
 			},
 			"The tiles where a path can end, G >= g_floor, G >= Gm and G > 0, increasing (int64).",
 			pybind11::arg("G").noconvert(), pybind11::arg("Gm").noconvert(), pybind11::arg("g_floor"));
-		pl.def("Trace", [check](tsa::PathLattice &o, I64 cand, I8 P, U8 visited, int sgn, I64 outIdx, I64 outStart) {
+		pl.def("Trace", [check](tsa::PathLattice &o, I64 cand, I8 P, U8 visited, int sgn, I64 outIdx, I64 outStart, bool returnTruncated) -> pybind11::object {
 				if (cand.ndim() != 1 || outIdx.ndim() != 1 || outStart.ndim() != 1) {
 					throw std::invalid_argument("PathLattice: cand, out_idx and out_start must be 1-D arrays");
 				}
 				check(P, o.GetSize(), "P"); check(visited, o.GetSize(), "visited");
-				return o.Trace(cand.data(), static_cast<std::size_t>(cand.shape(0)), reinterpret_cast<const signed char*>(P.data()),
+				bool truncated = false;
+				const std::size_t npath = o.Trace(cand.data(), static_cast<std::size_t>(cand.shape(0)), reinterpret_cast<const signed char*>(P.data()),
 				               visited.mutable_data(), sgn, outIdx.mutable_data(), static_cast<std::size_t>(outIdx.shape(0)),
-				               outStart.mutable_data(), static_cast<std::size_t>(outStart.shape(0)));
+				               outStart.mutable_data(), static_cast<std::size_t>(outStart.shape(0)), &truncated);
+				if (returnTruncated) {
+					return pybind11::make_tuple(npath, truncated);
+				}
+				return pybind11::int_(npath);
 			},
-			"Trace back the paths from the ends cand (largest G first), in place on visited, out_idx and out_start; returns npath. An end already visited is skipped, a trace that meets a visited tile is dropped. Path i is out_idx[out_start[i]:out_start[i+1]], from its end back to its start. Stops when out_idx is full or out_start.size - 1 paths are kept.",
+			"Trace back the paths from the ends cand (largest G first), in place on visited, out_idx and out_start; returns npath, or (npath, truncated) with return_truncated=True. An end already visited is skipped, a trace that meets a visited tile is dropped. Path i is out_idx[out_start[i]:out_start[i+1]], from its end back to its start. Stops when out_idx is full (the path being traced is given up and its tiles are not left visited) or out_start.size - 1 paths are kept; truncated is True when it stopped for want of room, False when every end was examined.",
 			pybind11::arg("cand").noconvert(), pybind11::arg("P").noconvert(), pybind11::arg("visited").noconvert(), pybind11::arg("sgn"),
-			pybind11::arg("out_idx").noconvert(), pybind11::arg("out_start").noconvert());
+			pybind11::arg("out_idx").noconvert(), pybind11::arg("out_start").noconvert(), pybind11::arg("return_truncated") = false);
 		pl.def("GetLength", &tsa::PathLattice::GetLength, "The number of samples N.");
 		pl.def("GetLevels", &tsa::PathLattice::GetLevels, "The number of levels K.");
 		pl.def("GetSize", &tsa::PathLattice::GetSize, "The number of tiles, K N.");
 		pl.def("GetRowCount", &tsa::PathLattice::GetRowCount, "The number of rows of all the levels, the length of a row mask.");
 
-		M("tsa").def("LogGammaQ", [](pybind11::array_t<std::int64_t, pybind11::array::c_style | pybind11::array::forcecast> L,
+		M("tsa").def("LogGammaQ", [](pybind11::array_t<double, pybind11::array::c_style | pybind11::array::forcecast> L,
 		                             pybind11::array_t<double, pybind11::array::c_style | pybind11::array::forcecast> S) {
 				if (L.size() != S.size()) {
 					throw std::invalid_argument("LogGammaQ: L and S must have the same size");
 				}
+				// L is read as float64 so that a value that is not a whole number is refused, not truncated.
+				for (pybind11::ssize_t i = 0; i < L.size(); i++) {
+					const double l = L.data()[i];
+					if (!(std::fabs(l) < 9007199254740992.0) || std::floor(l) != l) {
+						throw std::invalid_argument("LogGammaQ: L must hold integers");
+					}
+				}
 				pybind11::array_t<double> out(S.size());
 				for (pybind11::ssize_t i = 0; i < S.size(); i++) {
-					out.mutable_data()[i] = tsa::LogGammaQ(L.data()[i], S.data()[i]);
+					out.mutable_data()[i] = tsa::LogGammaQ(static_cast<std::int64_t>(L.data()[i]), S.data()[i]);
 				}
 				return out;
 			},
-			"ln Q(L, S) element by element (1-D float64 out), Q the regularized upper incomplete gamma function: the log of the probability that a sum of L exponentials of mean 1 exceeds S; 0 when S <= L - 1.",
+			"ln Q(L, S) element by element (1-D float64 out), Q the regularized upper incomplete gamma function: the log of the probability that a sum of L exponentials of mean 1 exceeds S; 0 when S <= L - 1, -inf for S = inf. Raises ValueError when an L is not a positive integer.",
 			pybind11::arg("L"), pybind11::arg("S"));
 	}
 	{ // tsa::WavReconstruction file:WavReconstruction.hpp line:78

@@ -38,9 +38,15 @@ the back-pointers from the ends, in the order given: an end already visited is
 skipped, a path that meets a visited tile is dropped, and the tiles of the
 kept paths go to ``out_idx`` (path ``i`` is
 ``out_idx[out_start[i]:out_start[i + 1]]``, from its end back to its start).
+It stops when ``out_idx`` is full, giving up the path being traced (its tiles
+are not left visited), or when ``out_start.size - 1`` paths are kept:
+``Trace(..., return_truncated=True)`` returns ``(npath, truncated)``,
+``truncated`` true when it stopped for want of room, so that a second call on
+the same ``visited`` with more room traces the rest.
 
 ``LogGammaQ(L, S)`` is ``ln Q(L, S)``, the log of the probability that a sum
-of ``L`` exponentials of mean 1 exceeds ``S``, and 0 when ``S <= L - 1``.
+of ``L`` exponentials of mean 1 exceeds ``S``, and 0 when ``S <= L - 1``;
+``L`` holds positive integers.
 
 In Python the arrays are passed with their exact dtype and C-contiguous
 (float32 ``V``, ``G``, ``Gm``; int8 ``P``; bool ``valid``; uint8 ``visited``;

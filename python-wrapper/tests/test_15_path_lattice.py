@@ -112,6 +112,7 @@ def ref_ends(G, Gm, g_floor):
 def ref_trace(cand, P, visited, off, nrow, ncol, sgn, out_idx, out_start):
     K = nrow.size
     npath, pos = 0, 0
+    truncated = False
     for a in range(cand.size):
         idx = cand[a]
         if visited[idx]:
@@ -122,8 +123,10 @@ def ref_trace(cand, P, visited, off, nrow, ncol, sgn, out_idx, out_start):
                 ok = False
                 break
             if pos >= out_idx.size:
+                for i in range(first, pos):         # the path given up: its tiles are not left visited
+                    visited[out_idx[i]] = 0
                 out_start[npath] = first
-                return npath
+                return npath, True
             visited[idx] = 1
             out_idx[pos] = idx
             pos += 1
@@ -159,11 +162,13 @@ def ref_trace(cand, P, visited, off, nrow, ncol, sgn, out_idx, out_start):
             out_start[npath] = first
             npath += 1
             if npath >= out_start.size - 1:
+                if a + 1 < cand.size:               # ends left to examine
+                    truncated = True
                 break
         else:
             pos = first
     out_start[npath] = pos
-    return npath
+    return npath, truncated
 
 
 def ref_lnq(L, S):
@@ -235,21 +240,21 @@ def run_both(V, valid, lay, sgn, ref, rmax=RMAX, n_idx=100000, n_start=50002):
             cand = ref["ref_ends"](G, Gm, g_floor)
         cand = cand[np.argsort(-G[cand], kind="stable")]
         if which == "cpp":
-            npath = pl.Trace(cand, P, visited, sgn, out_idx, out_start)
+            npath, truncated = pl.Trace(cand, P, visited, sgn, out_idx, out_start, return_truncated=True)
         else:
-            npath = ref["ref_trace"](cand, P, visited, off, nrow, ncol, sgn, out_idx, out_start)
-        out.append((G, Gm, P, cand, npath, out_idx, out_start, visited))
+            npath, truncated = ref["ref_trace"](cand, P, visited, off, nrow, ncol, sgn, out_idx, out_start)
+        out.append((G, Gm, P, cand, npath, out_idx, out_start, visited, truncated))
     return out
 
 
 def assert_same(a, b):
-    G, Gm, P, cand, npath, out_idx, out_start, visited = a
-    G2, Gm2, P2, cand2, npath2, out_idx2, out_start2, visited2 = b
+    G, Gm, P, cand, npath, out_idx, out_start, visited, truncated = a
+    G2, Gm2, P2, cand2, npath2, out_idx2, out_start2, visited2, truncated2 = b
     np.testing.assert_array_equal(G.view(np.uint32), G2.view(np.uint32))
     np.testing.assert_array_equal(Gm.view(np.uint32), Gm2.view(np.uint32))
     np.testing.assert_array_equal(P, P2)
     np.testing.assert_array_equal(cand, cand2)
-    assert npath == npath2
+    assert npath == npath2 and truncated == truncated2
     np.testing.assert_array_equal(out_idx, out_idx2)
     np.testing.assert_array_equal(out_start, out_start2)
     np.testing.assert_array_equal(visited, visited2)
@@ -288,7 +293,47 @@ def test_search_rmax(rmax):
 @pytest.mark.parametrize("n_idx,n_start", [(50, 1000), (100000, 4), (100000, 2)])
 def test_trace_stops_when_full(n_idx, n_start):
     V, valid, lay = lattice(2048, (128, 64, 32, 16), 9, 3.0)
-    assert_same(*run_both(V, valid, lay, 1, PYREF, n_idx=n_idx, n_start=n_start))
+    cpp, ref = run_both(V, valid, lay, 1, PYREF, n_idx=n_idx, n_start=n_start)
+    assert_same(cpp, ref)
+    assert cpp[8] is True                                           # truncated
+    assert run_both(V, valid, lay, 1, PYREF)[0][8] is False         # room for every path
+
+
+def paths_of(npath, out_idx, out_start):
+    return [out_idx[out_start[i]:out_start[i + 1]].tolist() for i in range(npath)]
+
+
+@pytest.mark.parametrize("n_idx", [1, 50, 333])
+def test_a_truncated_trace_is_resumed_with_more_room(n_idx):
+    # The path given up when out_idx fills leaves no tile visited: a second call
+    # on the same visited traces it and the others, as one call with room does.
+    V, valid, lay = lattice(2048, (128, 64, 32, 16), 9, 3.0)
+    nrow = lay[0]
+    pl = tsa.PathLattice(2048, list(nrow))
+    G, Gm = np.zeros(V.size, np.float32), np.zeros(V.size, np.float32)
+    P = np.zeros(V.size, np.int8)
+    pl.Accumulate(V, G, Gm, P, valid, 1, PENALTY, SWITCH_COST, DROP, RMAX)
+    cand = pl.Ends(G, Gm, max(0.5 * 4.5 ** 2 - PENALTY, 0.0))
+    cand = cand[np.argsort(-G[cand], kind="stable")]
+
+    def trace(visited, room):
+        out_idx, out_start = np.zeros(room, np.int64), np.zeros(cand.size + 2, np.int64)
+        npath, truncated = pl.Trace(cand, P, visited, 1, out_idx, out_start, return_truncated=True)
+        return paths_of(npath, out_idx, out_start), truncated
+
+    whole_visited = np.zeros(V.size, np.uint8)
+    whole, truncated = trace(whole_visited, V.size)
+    assert not truncated and sum(map(len, whole)) > 333
+    visited = np.zeros(V.size, np.uint8)
+    first, truncated = trace(visited, n_idx)
+    assert truncated and sum(map(len, first)) <= n_idx
+    assert visited.sum() >= sum(map(len, first))                    # kept and dropped paths, not the one given up
+    rest, truncated = trace(visited, V.size)
+    assert not truncated
+    assert first + rest == whole
+    np.testing.assert_array_equal(visited, whole_visited)
+    # without the flag, the count alone as before
+    assert pl.Trace(cand, P, np.zeros(V.size, np.uint8), 1, np.zeros(V.size, np.int64), np.zeros(cand.size + 2, np.int64)) == len(whole)
 
 
 def test_second_direction_on_the_same_arrays():
@@ -358,3 +403,7 @@ def test_checks():
         pl.Trace(np.zeros(1, np.int64), P, visited, 1, out_idx, out_start)
     with pytest.raises(IndexError):
         pl.Trace(np.array([n], np.int64), P, visited, 1, out_idx, np.zeros(3, np.int64))
+    with pytest.raises(ValueError):                                 # L is not truncated to an integer
+        tsa.LogGammaQ(np.array([2.5]), np.array([3.0]))
+    with pytest.raises(ValueError):
+        tsa.LogGammaQ(np.array([0]), np.array([3.0]))
