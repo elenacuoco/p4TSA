@@ -1130,7 +1130,6 @@ void bind_DoubleWhitening(std::function< pybind11::module &(std::string const &n
 #include <LSLLearning.hpp>
 #include <LSLfilter.hpp>
 #include <LatticeView.hpp>
-#include <LeastSquaresLattice.hpp>
 #include <NotchWidrow.hpp>
 #include <RLSCanceler.hpp>
 #include <SelectionOrderCriteria.hpp>
@@ -1185,11 +1184,6 @@ void bind_LSLLearning(std::function< pybind11::module &(std::string const &names
 		cl.def("Load", (void (tsa::LSLLearning::*)(const char *, const char *)) &tsa::LSLLearning::Load, "C++: tsa::LSLLearning::Load(const char *, const char *) --> void", pybind11::arg("filename"), pybind11::arg("fmt"));
 		cl.def("Save", [](tsa::LSLLearning &o, const char * a0) -> void { return o.Save(a0); }, "", pybind11::arg("filename"));
 		cl.def("Save", (void (tsa::LSLLearning::*)(const char *, const char *)) &tsa::LSLLearning::Save, "C++: tsa::LSLLearning::Save(const char *, const char *) --> void", pybind11::arg("filename"), pybind11::arg("fmt"));
-	}
-	{ // tsa::LeastSquaresLattice file:LeastSquaresLattice.hpp line:79
-		pybind11::class_<tsa::LeastSquaresLattice, std::shared_ptr<tsa::LeastSquaresLattice>, tsa::AlgoBase> cl(M("tsa"), "LeastSquaresLattice", "Estimate the parameters for the Least Squares Lattice filter and implement the adaptive whitening. \n\n     ");
-		cl.def( pybind11::init( [](tsa::LeastSquaresLattice const &o){ return new tsa::LeastSquaresLattice(o); } ) );
-		cl.def("assign", (class tsa::LeastSquaresLattice & (tsa::LeastSquaresLattice::*)(const class tsa::LeastSquaresLattice &)) &tsa::LeastSquaresLattice::operator=, "Assignement operator\n\n \n The instance to be assigned from\n\n \n a reference to a new object\n\nC++: tsa::LeastSquaresLattice::operator=(const class tsa::LeastSquaresLattice &) --> class tsa::LeastSquaresLattice &", pybind11::return_value_policy::automatic, pybind11::arg("from"));
 	}
 	{ // tsa::LSLfilter file:LSLfilter.hpp line:76
 		pybind11::class_<tsa::LSLfilter, std::shared_ptr<tsa::LSLfilter>, tsa::AlgoBase> cl(M("tsa"), "LSLfilter", "Algorithm for the filter phase of the Adaptive Least Squares Lattice");
