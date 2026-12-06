@@ -19,7 +19,6 @@
 #include <LatticeFilter.hpp>
 #include <NotchWidrow.hpp>
 #include <Parcor2AR.hpp>
-#include <RLSCanceler.hpp>
 #include <SelectionOrderCriteria.hpp>
 #include <TF2Psd.hpp>
 #include <WaveletThreshold.hpp>

@@ -1129,7 +1129,6 @@ void bind_DoubleWhitening(std::function< pybind11::module &(std::string const &n
 // File: LSLLearning.cpp
 #include <LatticeView.hpp>
 #include <NotchWidrow.hpp>
-#include <RLSCanceler.hpp>
 #include <SelectionOrderCriteria.hpp>
 #include <SeqView.hpp>
 #include <boost/numeric/ublas/functional.hpp>
@@ -1166,17 +1165,6 @@ void bind_LSLLearning(std::function< pybind11::module &(std::string const &names
 		cl.def("__call__", (void (tsa::NotchWidrow::*)(class tsa::SeqView<double> &, class tsa::SeqView<double> &, class tsa::SeqView<double> &)) &tsa::NotchWidrow::operator(), "C++: tsa::NotchWidrow::operator()(class tsa::SeqView<double> &, class tsa::SeqView<double> &, class tsa::SeqView<double> &) --> void", pybind11::arg("InputData"), pybind11::arg("CleanedData"), pybind11::arg("ReferenceSignal"));
 		cl.def("assign", (class tsa::NotchWidrow & (tsa::NotchWidrow::*)(const class tsa::NotchWidrow &)) &tsa::NotchWidrow::operator=, "Assignement operator\n\n \n The instance to be assigned from\n\n \n a reference to a new object\n\nC++: tsa::NotchWidrow::operator=(const class tsa::NotchWidrow &) --> class tsa::NotchWidrow &", pybind11::return_value_policy::automatic, pybind11::arg("from"));
 		cl.def("Getlstart", (double (tsa::NotchWidrow::*)()) &tsa::NotchWidrow::Getlstart, "C++: tsa::NotchWidrow::Getlstart() --> double");
-	}
-	{ // tsa::RLSCanceler file:RLSCanceler.hpp line:71
-		pybind11::class_<tsa::RLSCanceler, std::shared_ptr<tsa::RLSCanceler>, tsa::AlgoBase> cl(M("tsa"), "RLSCanceler", "");
-		cl.def( pybind11::init<unsigned int, double, double, unsigned int>(), pybind11::arg("Order"), pybind11::arg("delta"), pybind11::arg("lambda"), pybind11::arg("Channels") );
-
-		cl.def( pybind11::init( [](tsa::RLSCanceler const &o){ return new tsa::RLSCanceler(o); } ) );
-		cl.def("assign", (class tsa::RLSCanceler & (tsa::RLSCanceler::*)(const class tsa::RLSCanceler &)) &tsa::RLSCanceler::operator=, "Assignement operator\n\n \n The instance to be assigned from\n\n \n a reference to a new object\n\nC++: tsa::RLSCanceler::operator=(const class tsa::RLSCanceler &) --> class tsa::RLSCanceler &", pybind11::return_value_policy::automatic, pybind11::arg("from"));
-		cl.def("__call__", (void (tsa::RLSCanceler::*)(class tsa::SeqView<double> &, class tsa::SeqView<double> &)) &tsa::RLSCanceler::operator(), "C++: tsa::RLSCanceler::operator()(class tsa::SeqView<double> &, class tsa::SeqView<double> &) --> void", pybind11::arg("InputData"), pybind11::arg("CleanedData"));
-		cl.def("__call__", (void (tsa::RLSCanceler::*)(class tsa::SeqView<double> &, class tsa::SeqView<double> &, class tsa::SeqView<double> &)) &tsa::RLSCanceler::operator(), "C++: tsa::RLSCanceler::operator()(class tsa::SeqView<double> &, class tsa::SeqView<double> &, class tsa::SeqView<double> &) --> void", pybind11::arg("InputData"), pybind11::arg("CleanedData"), pybind11::arg("ReferenceSignal"));
-		cl.def("Getlstart", (double (tsa::RLSCanceler::*)()) &tsa::RLSCanceler::Getlstart, "the last step\n\nC++: tsa::RLSCanceler::Getlstart() --> double");
-		cl.def("GetWeights", (double (tsa::RLSCanceler::*)(unsigned int, unsigned int)) &tsa::RLSCanceler::GetWeights, "index of the weights\n \n\n channel to which the weights belong\n \n\n yhe weights of the RLS filter\n\nC++: tsa::RLSCanceler::GetWeights(unsigned int, unsigned int) --> double", pybind11::arg("j"), pybind11::arg("channel"));
 	}
 	{ // tsa::SelectionOrderCriteria file:SelectionOrderCriteria.hpp line:78
 		pybind11::class_<tsa::SelectionOrderCriteria, std::shared_ptr<tsa::SelectionOrderCriteria>> cl(M("tsa"), "SelectionOrderCriteria", "A more detailed description of SelectionOrderCriteria\n\n    Produce order selection criteria");
