@@ -1513,37 +1513,6 @@ void bind_WaveletThreshold(std::function< pybind11::module &(std::string const &
 }
 
 
-// File: Util.cpp
-#include <SeqView.hpp>
-#include <Util.hpp>
-#include <boost/numeric/ublas/functional.hpp>
-#include <boost/numeric/ublas/matrix.hpp>
-#include <boost/numeric/ublas/storage.hpp>
-#include <memory>
-#include <sstream> // __str__
-#include <string>
-
-#include <functional>
-#include <pybind11/pybind11.h>
-#include <string>
-
-#ifndef BINDER_PYBIND11_TYPE_CASTER
-	#define BINDER_PYBIND11_TYPE_CASTER
-	PYBIND11_DECLARE_HOLDER_TYPE(T, std::shared_ptr<T>)
-	PYBIND11_DECLARE_HOLDER_TYPE(T, T*)
-	PYBIND11_MAKE_OPAQUE(std::shared_ptr<void>)
-#endif
-
-void bind_Util(std::function< pybind11::module &(std::string const &namespace_) > &M)
-{
-	{ // tsa::Util file:Util.hpp line:64
-		pybind11::class_<tsa::Util, std::shared_ptr<tsa::Util>, tsa::AlgoBase> cl(M("tsa"), "Util", "");
-		cl.def( pybind11::init( [](){ return new tsa::Util(); } ) );
-		cl.def_static("Sum", (void (*)(class tsa::SeqView<double> &, double, class tsa::SeqView<double> &)) &tsa::Util::Sum, "C++: tsa::Util::Sum(class tsa::SeqView<double> &, double, class tsa::SeqView<double> &) --> void", pybind11::arg("res"), pybind11::arg("scale"), pybind11::arg("ts"));
-	}
-}
-
-
 // File: FrameIChannel.cpp
 #include <FrameIChannel.hpp>
 #include <SeqView.hpp>
@@ -1612,7 +1581,6 @@ void bind_Parcor2AR(std::function< pybind11::module &(std::string const &namespa
 void bind_BLInterpolation(std::function< pybind11::module &(std::string const &namespace_) > &M);
 void bind_DoubleWhitening(std::function< pybind11::module &(std::string const &namespace_) > &M);
 void bind_WaveletThreshold(std::function< pybind11::module &(std::string const &namespace_) > &M);
-void bind_Util(std::function< pybind11::module &(std::string const &namespace_) > &M);
 void bind_FrameIChannel(std::function< pybind11::module &(std::string const &namespace_) > &M);
 
 
@@ -1658,7 +1626,6 @@ PYBIND11_MODULE(py4tsa, root_module) {
 	bind_BLInterpolation(M);
 	bind_DoubleWhitening(M);
 	bind_WaveletThreshold(M);
-	bind_Util(M);
 	bind_FrameIChannel(M);
 
 }
@@ -1680,7 +1647,6 @@ PYBIND11_MODULE(py4tsa, root_module) {
 // BLInterpolation.cpp
 // DoubleWhitening.cpp
 // WaveletThreshold.cpp
-// Util.cpp
 // FrameIChannel.cpp
 
 // Modules list file: ./python-wrapper//py4tsa.modules
