@@ -15,7 +15,6 @@ Documentation
      libs/ARMAFilter.rst
      libs/BaseFFT.rst
      libs/CreateDvector.rst
-     libs/DCT.rst
      libs/DoubleWhitening.rst
      libs/EventFullFeatured.rst
      libs/LatticeFilter.rst

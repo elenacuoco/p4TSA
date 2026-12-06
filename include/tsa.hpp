@@ -15,7 +15,6 @@
 #include <ARMAFilter.hpp>
 #include <BaseFFT.hpp>
 #include <CreateDvector.hpp>
-#include <DCT.hpp>
 #include <DoubleWhitening.hpp>
 #include <EventFullFeatured.hpp>
 #include <LatticeFilter.hpp>
