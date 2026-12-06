@@ -6,7 +6,6 @@
 #include <tsaTypes.hpp>
 #include <tsaUtilityFunctions.hpp>
 #include <SeqView.hpp>
-#include <ViewUtil.hpp>
 // Algorithms
 #include <AlgoBase.hpp>
 #include <AlgoExceptions.hpp>

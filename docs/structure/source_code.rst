@@ -7,7 +7,6 @@ Documentation
      libs/BaseView.rst
      libs/LatticeView.rst
      libs/SeqView.rst
-     libs/ViewUtil.rst
      libs/AlgoBase.rst
      libs/AlgoExceptions.rst
      libs/ArBurgEstimator.rst
