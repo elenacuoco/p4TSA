@@ -985,7 +985,6 @@ void bind_AlgoExceptions(std::function< pybind11::module &(std::string const &na
 
 
 // File: Parcor2AR.cpp
-#include <AR2Parcor.hpp>
 #include <ARMAFilter.hpp>
 #include <ArBurgEstimator.hpp>
 #include <ArDurbinEstimator.hpp>
@@ -1054,11 +1053,6 @@ void bind_Parcor2AR(std::function< pybind11::module &(std::string const &namespa
 		cl.def("GetArOrder", (unsigned int (tsa::ArDurbinEstimator::*)()) &tsa::ArDurbinEstimator::GetArOrder, "C++: tsa::ArDurbinEstimator::GetArOrder() --> unsigned int");
 		cl.def("SetArOrder", (void (tsa::ArDurbinEstimator::*)(unsigned int)) &tsa::ArDurbinEstimator::SetArOrder, "C++: tsa::ArDurbinEstimator::SetArOrder(unsigned int) --> void", pybind11::arg("P"));
 		cl.def("assign", (class tsa::ArDurbinEstimator & (tsa::ArDurbinEstimator::*)(const class tsa::ArDurbinEstimator &)) &tsa::ArDurbinEstimator::operator=, "C++: tsa::ArDurbinEstimator::operator=(const class tsa::ArDurbinEstimator &) --> class tsa::ArDurbinEstimator &", pybind11::return_value_policy::automatic, pybind11::arg(""));
-	}
-	{ // tsa::AR2Parcor file:AR2Parcor.hpp line:71
-		pybind11::class_<tsa::AR2Parcor, std::shared_ptr<tsa::AR2Parcor>, tsa::AlgoBase> cl(M("tsa"), "AR2Parcor", "Estimate the AR parameters by the Parcor");
-		cl.def( pybind11::init( [](){ return new tsa::AR2Parcor(); } ) );
-		cl.def("assign", (class tsa::AR2Parcor & (tsa::AR2Parcor::*)(const class tsa::AR2Parcor &)) &tsa::AR2Parcor::operator=, "C++: tsa::AR2Parcor::operator=(const class tsa::AR2Parcor &) --> class tsa::AR2Parcor &", pybind11::return_value_policy::automatic, pybind11::arg(""));
 	}
 	{ // tsa::ARMAFilter file:ARMAFilter.hpp line:76
 		pybind11::class_<tsa::ARMAFilter, std::shared_ptr<tsa::ARMAFilter>, tsa::AlgoBase> cl(M("tsa"), "ARMAFilter", "Implement the   ARMA filtering\n\n This class implement a general ARMA filter. Given an input sequence x(n)\n and an output sequence y(n) an ARMA filter is defined by the relation\n (look at the signs definitions..)\n\n a(0) y(n) =  a(1) y(n-1) + ... + a(N) y(n-N) + b(0) x(n) + b(1) x(n-1) + .... + b(M) x(n-M)\n\n ");
