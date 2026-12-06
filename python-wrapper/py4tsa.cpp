@@ -1283,7 +1283,6 @@ void bind_BLInterpolation(std::function< pybind11::module &(std::string const &n
 #include <BaseFFT.hpp>
 #include <DoubleWhitening.hpp>
 #include <EventFullFeatured.hpp>
-#include <InverseRealFFT.hpp>
 #include <LatticeFilter.hpp>
 #include <LatticeView.hpp>
 #include <SeqView.hpp>
@@ -1312,25 +1311,6 @@ void bind_BLInterpolation(std::function< pybind11::module &(std::string const &n
 	PYBIND11_DECLARE_HOLDER_TYPE(T, T*)
 	PYBIND11_MAKE_OPAQUE(std::shared_ptr<void>)
 #endif
-
-// tsa::InverseRealFFT file:InverseRealFFT.hpp line:66
-struct PyCallBack_tsa_InverseRealFFT : public tsa::InverseRealFFT {
-	using tsa::InverseRealFFT::InverseRealFFT;
-
-	void MakePlan() throw() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::InverseRealFFT *>(this), "MakePlan");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return InverseRealFFT::MakePlan();
-	}
-};
 
 void bind_DoubleWhitening(std::function< pybind11::module &(std::string const &namespace_) > &M)
 {
@@ -1369,19 +1349,6 @@ void bind_DoubleWhitening(std::function< pybind11::module &(std::string const &n
 		cl.def("outprint", (void (tsa::EventFullFeatured::*)()) &tsa::EventFullFeatured::outprint, "C++: tsa::EventFullFeatured::outprint() --> void");
 		cl.def("SetCoeff", (void (tsa::EventFullFeatured::*)(int, double)) &tsa::EventFullFeatured::SetCoeff, "C++: tsa::EventFullFeatured::SetCoeff(int, double) --> void", pybind11::arg("i"), pybind11::arg("v"));
 		cl.def("GetCoeff", (double (tsa::EventFullFeatured::*)(unsigned int)) &tsa::EventFullFeatured::GetCoeff, "C++: tsa::EventFullFeatured::GetCoeff(unsigned int) --> double", pybind11::arg("i"));
-	}
-	{ // tsa::InverseRealFFT file:InverseRealFFT.hpp line:66
-		pybind11::class_<tsa::InverseRealFFT, std::shared_ptr<tsa::InverseRealFFT>, PyCallBack_tsa_InverseRealFFT, tsa::BaseFFT> cl(M("tsa"), "InverseRealFFT", "Multichannel inverse real to complex FFT.\n\n This is the implementation of the FFT of a real multichannel buffer");
-		cl.def( pybind11::init( [](){ return new tsa::InverseRealFFT(); }, [](){ return new PyCallBack_tsa_InverseRealFFT(); } ), "doc");
-		cl.def( pybind11::init( [](int const & a0){ return new tsa::InverseRealFFT(a0); }, [](int const & a0){ return new PyCallBack_tsa_InverseRealFFT(a0); } ), "doc");
-		cl.def( pybind11::init( [](int const & a0, enum tsa::FFTPlanningMode const & a1){ return new tsa::InverseRealFFT(a0, a1); }, [](int const & a0, enum tsa::FFTPlanningMode const & a1){ return new PyCallBack_tsa_InverseRealFFT(a0, a1); } ), "doc");
-		cl.def( pybind11::init<int, enum tsa::FFTPlanningMode, bool>(), pybind11::arg("size"), pybind11::arg("mode"), pybind11::arg("PreserveInput") );
-
-		cl.def( pybind11::init( [](PyCallBack_tsa_InverseRealFFT const &o){ return new PyCallBack_tsa_InverseRealFFT(o); } ) );
-		cl.def( pybind11::init( [](tsa::InverseRealFFT const &o){ return new tsa::InverseRealFFT(o); } ) );
-		cl.def("__call__", (void (tsa::InverseRealFFT::*)(class tsa::SeqView<class std::complex<double> > &, class tsa::SeqView<double> &)) &tsa::InverseRealFFT::operator(), "Apply the transformation on the data\n\n \n a reference to the buffer containing the input data\n \n\n a reference to the buffer containing the input data\n\n \n a reference to this instance of the class\n\nC++: tsa::InverseRealFFT::operator()(class tsa::SeqView<class std::complex<double> > &, class tsa::SeqView<double> &) --> void", pybind11::arg("in"), pybind11::arg("out"));
-		cl.def("MakePlan", (void (tsa::InverseRealFFT::*)()) &tsa::InverseRealFFT::MakePlan, "Make a new plan, with the current parameters.\n\n \n std::runtime_error The new plan cannot be created\n\nC++: tsa::InverseRealFFT::MakePlan() --> void");
-		cl.def("assign", (class tsa::InverseRealFFT & (tsa::InverseRealFFT::*)(const class tsa::InverseRealFFT &)) &tsa::InverseRealFFT::operator=, "C++: tsa::InverseRealFFT::operator=(const class tsa::InverseRealFFT &) --> class tsa::InverseRealFFT &", pybind11::return_value_policy::automatic, pybind11::arg(""));
 	}
 	{ // tsa::LatticeFilter file:LatticeFilter.hpp line:77
 		pybind11::class_<tsa::LatticeFilter, std::shared_ptr<tsa::LatticeFilter>, tsa::AlgoBase> cl(M("tsa"), "LatticeFilter", "Implement the lattice filter\n\n     ");

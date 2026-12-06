@@ -20,7 +20,6 @@
 #include <DST.hpp>
 #include <DoubleWhitening.hpp>
 #include <EventFullFeatured.hpp>
-#include <InverseRealFFT.hpp>
 #include <LatticeFilter.hpp>
 #include <LeastSquaresLattice.hpp>
 #include <LSLfilter.hpp>

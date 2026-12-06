@@ -20,7 +20,6 @@ Documentation
      libs/DST.rst
      libs/DoubleWhitening.rst
      libs/EventFullFeatured.rst
-     libs/InverseRealFFT.rst
      libs/LatticeFilter.rst
      libs/LeastSquaresLattice.rst
      libs/LSLfilter.rst
