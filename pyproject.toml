@@ -26,7 +26,11 @@ classifiers = [
   "Topic :: Scientific/Engineering :: Astronomy",
   "Topic :: Scientific/Engineering :: Physics",
 ]
-dependencies = ["numpy", "scipy"]
+dependencies = ["numpy"]
+
+[project.optional-dependencies]
+# What the tests import beside the library.
+test = ["pytest", "scipy", "PyWavelets"]
 
 [project.urls]
 Homepage = "https://github.com/elenacuoco/p4TSA"
@@ -40,16 +44,18 @@ Changelog = "https://github.com/elenacuoco/p4TSA/blob/master/CHANGELOG.md"
 # 3.28 is what CMakeLists.txt asks for: FetchContent's EXCLUDE_FROM_ALL.
 cmake.version = ">=3.28"
 build-dir = "build/{wheel_tag}"
-wheel.expand-macos-universal-tags = true
+# Out of the source distribution: the workflows and the 3.8 MB example recording.
+sdist.exclude = [".github/", "python-wrapper/examples/data/dati.wav"]
 
 [tool.cibuildwheel]
 # Linux x86_64 only.
 build = "cp310-manylinux_x86_64 cp311-manylinux_x86_64 cp312-manylinux_x86_64 cp313-manylinux_x86_64 cp314-manylinux_x86_64"
 manylinux-x86_64-image = "manylinux_2_28"
 build-verbosity = 1
-# Run against the repaired wheel rather than the build tree.
-test-requires = ["pytest", "numpy", "scipy", "PyWavelets"]
-test-command = "pytest {project}/python-wrapper/tests -q"
+# Run against the repaired wheel rather than the build tree. 32 tests skip by
+# design (see .github/workflows/ci.yml); more than that fails the build.
+test-extras = ["test"]
+test-command = "pytest {project}/python-wrapper/tests -q -rs --max-skipped=32"
 
 [tool.cibuildwheel.linux]
 # Build dependencies of the C++ core. cereal-devel comes from EPEL.

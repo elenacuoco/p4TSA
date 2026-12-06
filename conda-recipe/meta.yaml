@@ -28,7 +28,6 @@ requirements:
     - pip
     - scikit-build-core >=0.10
     - pybind11 >=2.12
-    - numpy
     - gsl
     - fftw
     - framel
@@ -37,8 +36,7 @@ requirements:
 
   run:
     - python
-    - scipy
-    - {{ pin_compatible('numpy') }}
+    - numpy
     - gsl
     - fftw
     - framel
