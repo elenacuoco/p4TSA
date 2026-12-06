@@ -30,6 +30,7 @@
 /// @name System includes
 ///
 //@{
+#include <cmath>
 #include <complex>
 
 //@}
@@ -104,7 +105,7 @@ namespace tsa {
     public:
 
         static std::complex<double> conj(const std::complex<double>& x) {
-            return conj(x);
+            return std::conj(x);
         };
 
         static double real(const std::complex<double>& x) {
@@ -116,7 +117,7 @@ namespace tsa {
         };
 
         static double abs(std::complex<double> x) {
-            return abs(x);
+            return std::abs(x);
         };
 
         static double abs2(const std::complex<double>& x) {
