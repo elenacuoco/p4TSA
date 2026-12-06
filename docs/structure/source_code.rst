@@ -37,7 +37,6 @@ Documentation
      libs/WDF2Classify.rst
      libs/WDF2Reconstruct.rst
      libs/Util.rst
-     libs/FrameIStream.rst
      libs/FrameIChannel.rst
      libs/tsaLog.rst
      libs/tsaTraits.rst

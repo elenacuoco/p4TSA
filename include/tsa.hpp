@@ -32,7 +32,6 @@
 #include <WDF2Reconstruct.hpp>
 // Interfaces
 #include <Util.hpp>
-#include <FrameIStream.hpp>
 #include <FrameIChannel.hpp>
 
  
