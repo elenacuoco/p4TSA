@@ -14,7 +14,6 @@ Documentation
      libs/ArBurgEstimator.rst
      libs/ARMAFilter.rst
      libs/BaseFFT.rst
-     libs/BLInterpolation.rst
      libs/ComplexFFT.rst
      libs/CreateDvector.rst
      libs/DCT.rst

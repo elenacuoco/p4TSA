@@ -1133,7 +1133,6 @@ void bind_BaseFFT(std::function< pybind11::module &(std::string const &namespace
 
 
 // File: BLInterpolation.cpp
-#include <BLInterpolation.hpp>
 #include <BaseFFT.hpp>
 #include <DCT.hpp>
 #include <DST.hpp>
@@ -1222,25 +1221,6 @@ struct PyCallBack_tsa_DST : public tsa::DST {
 
 void bind_BLInterpolation(std::function< pybind11::module &(std::string const &namespace_) > &M)
 {
-	{ // tsa::BLInterpolation file:BLInterpolation.hpp line:74
-		pybind11::class_<tsa::BLInterpolation, std::shared_ptr<tsa::BLInterpolation>, tsa::AlgoBase> cl(M("tsa"), "BLInterpolation", "Band limited interpolation.\n\n ");
-		cl.def( pybind11::init( [](unsigned int const & a0, unsigned int const & a1, unsigned int const & a2, unsigned int const & a3, unsigned int const & a4){ return new tsa::BLInterpolation(a0, a1, a2, a3, a4); } ), "doc" , pybind11::arg("channels"), pybind11::arg("outdata"), pybind11::arg("irate"), pybind11::arg("orate"), pybind11::arg("order"));
-		cl.def( pybind11::init( [](unsigned int const & a0, unsigned int const & a1, unsigned int const & a2, unsigned int const & a3, unsigned int const & a4, double const & a5){ return new tsa::BLInterpolation(a0, a1, a2, a3, a4, a5); } ), "doc" , pybind11::arg("channels"), pybind11::arg("outdata"), pybind11::arg("irate"), pybind11::arg("orate"), pybind11::arg("order"), pybind11::arg("alpha"));
-		cl.def( pybind11::init<unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, double, enum tsa::BLInterpolation::NormalizationType>(), pybind11::arg("channels"), pybind11::arg("outdata"), pybind11::arg("irate"), pybind11::arg("orate"), pybind11::arg("order"), pybind11::arg("alpha"), pybind11::arg("nt") );
-
-		cl.def( pybind11::init( [](tsa::BLInterpolation const &o){ return new tsa::BLInterpolation(o); } ) );
-
-		pybind11::enum_<tsa::BLInterpolation::NormalizationType>(cl, "NormalizationType", pybind11::arithmetic(), "")
-			.value("NONormalization", tsa::BLInterpolation::NONormalization)
-			.value("DCNormalization", tsa::BLInterpolation::DCNormalization)
-			.export_values();
-
-		cl.def("assign", (class tsa::BLInterpolation & (tsa::BLInterpolation::*)(const class tsa::BLInterpolation &)) &tsa::BLInterpolation::operator=, "Assignement operator\n\n \n The instance to be assigned from\n\n \n a reference to a new object\n\nC++: tsa::BLInterpolation::operator=(const class tsa::BLInterpolation &) --> class tsa::BLInterpolation &", pybind11::return_value_policy::automatic, pybind11::arg("from"));
-		cl.def("Input", (class tsa::BLInterpolation & (tsa::BLInterpolation::*)(class tsa::SeqView<double> &)) &tsa::BLInterpolation::Input, "Add data to be resampled. This method can be called repeatedly,\n each time with a different chunk of data. The chunks are considered\n as consecutive pieces of a continuous stream.\n\n \n view containing input data\n\n \n a reference to an instance of this class\n\n \n the number of rows in indata must be equal to the number of channels \n\n         \n\nC++: tsa::BLInterpolation::Input(class tsa::SeqView<double> &) --> class tsa::BLInterpolation &", pybind11::return_value_policy::automatic, pybind11::arg("indata"));
-		cl.def("Output", (class tsa::BLInterpolation & (tsa::BLInterpolation::*)(class tsa::SeqView<double> &)) &tsa::BLInterpolation::Output, "Get resampled data. If there are enough resampled data available\n these are returned, otherwise an exception is raised.\n\n \n view which will be filled with resampled data\n\n \n a reference to an instance of this class\n\n \n no_data_available there are not enough resampled data available\n\n \n if no exception is raised outdata has a number of rows equal to the number\n of channels and a number of columns equal to the number of returned data\n\n         \n\nC++: tsa::BLInterpolation::Output(class tsa::SeqView<double> &) --> class tsa::BLInterpolation &", pybind11::return_value_policy::automatic, pybind11::arg("outdata"));
-		cl.def("GetDataAvailable", (long (tsa::BLInterpolation::*)()) &tsa::BLInterpolation::GetDataAvailable, "C++: tsa::BLInterpolation::GetDataAvailable() --> long");
-		cl.def("GetStartTime", (double (tsa::BLInterpolation::*)()) &tsa::BLInterpolation::GetStartTime, "Start time of the next sequence of resampled data.\n\n \n \n\n the start time of the next sequence of resampled data\n\nC++: tsa::BLInterpolation::GetStartTime() --> double");
-	}
 	{ // tsa::DCT file:DCT.hpp line:73
 		pybind11::class_<tsa::DCT, std::shared_ptr<tsa::DCT>, PyCallBack_tsa_DCT, tsa::BaseFFT> cl(M("tsa"), "DCT", "Multichannel Discrete Cosine Transform.");
 		cl.def( pybind11::init( [](){ return new tsa::DCT(); }, [](){ return new PyCallBack_tsa_DCT(); } ), "doc");
