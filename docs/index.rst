@@ -44,4 +44,5 @@ be installed side by side.
    structure/installation
    structure/contact
    structure/source_code
+   structure/removed
    wdflow (the pipeline) <https://github.com/elenacuoco/wdflow>
