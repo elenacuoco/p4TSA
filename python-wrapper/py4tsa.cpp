@@ -411,15 +411,6 @@ void bind_tsaUtilityFunctions(std::function< pybind11::module &(std::string cons
 		pybind11::class_<tsa::GetPhase, std::shared_ptr<tsa::GetPhase>> cl(M("tsa"), "GetPhase", "");
 		cl.def( pybind11::init( [](){ return new tsa::GetPhase(); } ) );
 	}
-	// tsa::Tag(char *, int, const char *, const char *) file:tsaSerialize.hpp line:47
-	M("tsa").def("Tag", (char * (*)(char *, int, const char *, const char *)) &tsa::Tag, "C++: tsa::Tag(char *, int, const char *, const char *) --> char *", pybind11::return_value_policy::automatic, pybind11::arg("buffer"), pybind11::arg("n"), pybind11::arg("base"), pybind11::arg("rec"));
-
-	// tsa::Tag(char *, int, const char *, const char *, unsigned int) file:tsaSerialize.hpp line:48
-	M("tsa").def("Tag", (char * (*)(char *, int, const char *, const char *, unsigned int)) &tsa::Tag, "C++: tsa::Tag(char *, int, const char *, const char *, unsigned int) --> char *", pybind11::return_value_policy::automatic, pybind11::arg("buffer"), pybind11::arg("n"), pybind11::arg("base"), pybind11::arg("rec"), pybind11::arg("i"));
-
-	// tsa::Tag(char *, int, const char *, const char *, unsigned int, unsigned int) file:tsaSerialize.hpp line:49
-	M("tsa").def("Tag", (char * (*)(char *, int, const char *, const char *, unsigned int, unsigned int)) &tsa::Tag, "C++: tsa::Tag(char *, int, const char *, const char *, unsigned int, unsigned int) --> char *", pybind11::return_value_policy::automatic, pybind11::arg("buffer"), pybind11::arg("n"), pybind11::arg("base"), pybind11::arg("rec"), pybind11::arg("i"), pybind11::arg("j"));
-
 	// tsa::LogInfo(const std::string &) file:tsaLog.hpp line:76
 	M("tsa").def("LogInfo", [](const std::string & a0) -> void { return tsa::LogInfo(a0); }, "", pybind11::arg("s"));
 
