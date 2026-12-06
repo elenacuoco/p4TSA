@@ -985,7 +985,6 @@ void bind_AlgoExceptions(std::function< pybind11::module &(std::string const &na
 
 
 // File: Parcor2AR.cpp
-#include <AR2.hpp>
 #include <AR2Parcor.hpp>
 #include <ARMAFilter.hpp>
 #include <ArBurgEstimator.hpp>
@@ -1055,13 +1054,6 @@ void bind_Parcor2AR(std::function< pybind11::module &(std::string const &namespa
 		cl.def("GetArOrder", (unsigned int (tsa::ArDurbinEstimator::*)()) &tsa::ArDurbinEstimator::GetArOrder, "C++: tsa::ArDurbinEstimator::GetArOrder() --> unsigned int");
 		cl.def("SetArOrder", (void (tsa::ArDurbinEstimator::*)(unsigned int)) &tsa::ArDurbinEstimator::SetArOrder, "C++: tsa::ArDurbinEstimator::SetArOrder(unsigned int) --> void", pybind11::arg("P"));
 		cl.def("assign", (class tsa::ArDurbinEstimator & (tsa::ArDurbinEstimator::*)(const class tsa::ArDurbinEstimator &)) &tsa::ArDurbinEstimator::operator=, "C++: tsa::ArDurbinEstimator::operator=(const class tsa::ArDurbinEstimator &) --> class tsa::ArDurbinEstimator &", pybind11::return_value_policy::automatic, pybind11::arg(""));
-	}
-	{ // tsa::AR2 file:AR2.hpp line:70
-		pybind11::class_<tsa::AR2, std::shared_ptr<tsa::AR2>, tsa::AlgoBase> cl(M("tsa"), "AR2", "");
-		cl.def( pybind11::init<const double, const double, const double>(), pybind11::arg("f"), pybind11::arg("gamma"), pybind11::arg("h") );
-
-		cl.def("__call__", (void (tsa::AR2::*)(class tsa::SeqView<double> &, class tsa::SeqView<double> &)) &tsa::AR2::operator(), "C++: tsa::AR2::operator()(class tsa::SeqView<double> &, class tsa::SeqView<double> &) --> void", pybind11::arg("in"), pybind11::arg("out"));
-		cl.def("assign", (class tsa::AR2 & (tsa::AR2::*)(const class tsa::AR2 &)) &tsa::AR2::operator=, "C++: tsa::AR2::operator=(const class tsa::AR2 &) --> class tsa::AR2 &", pybind11::return_value_policy::automatic, pybind11::arg(""));
 	}
 	{ // tsa::AR2Parcor file:AR2Parcor.hpp line:71
 		pybind11::class_<tsa::AR2Parcor, std::shared_ptr<tsa::AR2Parcor>, tsa::AlgoBase> cl(M("tsa"), "AR2Parcor", "Estimate the AR parameters by the Parcor");

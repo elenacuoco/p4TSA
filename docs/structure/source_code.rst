@@ -13,7 +13,6 @@ Documentation
      libs/AlgoExceptions.rst
      libs/ArBurgEstimator.rst
      libs/ArDurbinEstimator.rst
-     libs/AR2.rst
      libs/AR2Parcor.rst
      libs/ARMAFilter.rst
      libs/BaseFFT.rst

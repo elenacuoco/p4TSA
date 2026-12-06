@@ -13,7 +13,6 @@
 #include <AlgoExceptions.hpp>
 #include <ArBurgEstimator.hpp>
 #include <ArDurbinEstimator.hpp>
-#include <AR2.hpp>
 #include <AR2Parcor.hpp>
 #include <ARMAFilter.hpp>
 #include <BaseFFT.hpp>
