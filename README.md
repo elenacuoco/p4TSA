@@ -244,7 +244,7 @@ The cross-checks of the long mothers against PyWavelets run when `PyWavelets`
 is installed. The real-data regression digests of the block rule run when
 `P4TSA_WHITENED_STREAMS` names a directory of whitened strain windows, and are
 skipped otherwise. `--max-skipped N` fails the run when more than N tests are
-skipped; CI runs with 32, the tests that need real data or numba.
+skipped; CI runs with 22, the tests that need real data or numba.
 
 Runs on every push/PR via [GitHub Actions](https://github.com/elenacuoco/p4TSA/blob/master/.github/workflows/ci.yml) (Python 3.10-3.14).
 

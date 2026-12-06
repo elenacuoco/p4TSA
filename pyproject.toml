@@ -52,10 +52,10 @@ sdist.exclude = [".github/", "python-wrapper/examples/data/dati.wav"]
 build = "cp310-manylinux_x86_64 cp311-manylinux_x86_64 cp312-manylinux_x86_64 cp313-manylinux_x86_64 cp314-manylinux_x86_64"
 manylinux-x86_64-image = "manylinux_2_28"
 build-verbosity = 1
-# Run against the repaired wheel rather than the build tree. 32 tests skip by
+# Run against the repaired wheel rather than the build tree. 22 tests skip by
 # design (see .github/workflows/ci.yml); more than that fails the build.
 test-extras = ["test"]
-test-command = "pytest {project}/python-wrapper/tests -q -rs --max-skipped=32"
+test-command = "pytest {project}/python-wrapper/tests -q -rs --max-skipped=22"
 
 [tool.cibuildwheel.linux]
 # Build dependencies of the C++ core. cereal-devel comes from EPEL.

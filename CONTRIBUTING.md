@@ -20,7 +20,7 @@ conda-forge:
 conda install -c conda-forge cxx-compiler cmake make scikit-build-core \
   pybind11 numpy scipy gsl fftw framel libboost-headers cereal pytest pywavelets
 pip install -e . --no-build-isolation
-pytest python-wrapper/tests/ -v -rs --max-skipped=32
+pytest python-wrapper/tests/ -v -rs --max-skipped=22
 ```
 
 ## What CI checks
@@ -29,7 +29,7 @@ Every pull request runs, and all of it must pass:
 
 | Job | What it does |
 |-----|--------------|
-| `Build + test (Python 3.10 ... 3.14)` | Builds the C++ core and the `py4tsa` binding on each supported Python, imports it, and runs the test suite. The run fails when more than 32 tests are skipped: the tests that need real data or numba. |
+| `Build + test (Python 3.10 ... 3.14)` | Builds the C++ core and the `py4tsa` binding on each supported Python, imports it, and runs the test suite. The run fails when more than 22 tests are skipped: the tests that need real data or numba. |
 | `Source distribution (build, install, test)` | Builds the sdist, installs from it and runs the test suite against that install. |
 | `Docs build check` | Runs Doxygen and builds the Sphinx documentation. A configuration error or a missing Doxygen fails it; warnings (a broken directive, a missing symbol) do not, so read its log. |
 

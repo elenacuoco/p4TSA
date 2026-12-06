@@ -71,7 +71,7 @@ jobs:
       # From outside the checkout, so only the installed wheel is importable.
       - name: Run the tests against it
         working-directory: /tmp
-        run: pytest "$GITHUB_WORKSPACE/python-wrapper/tests" -q -rs --max-skipped=32
+        run: pytest "$GITHUB_WORKSPACE/python-wrapper/tests" -q -rs --max-skipped=22
 
   # An upload cannot be taken back, so the `pypi` environment holds the run
   # for a human whatever triggered it.
