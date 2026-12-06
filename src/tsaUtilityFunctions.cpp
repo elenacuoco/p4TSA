@@ -8,7 +8,7 @@
 namespace tsa {
 
     std::string tsaVersion() {
-        return std::string("NAP v3r1");
+        return std::string(P4TSA_VERSION);
     }
 
     std::complex<double>CRATIO(std::complex<double> v1, std::complex<double> v2) {

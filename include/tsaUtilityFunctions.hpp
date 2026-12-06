@@ -64,6 +64,8 @@
 ///
 namespace tsa {
 
+    /// The version of the library: the version of pyproject.toml, which
+    /// CMakeLists.txt passes to tsaUtilityFunctions.cpp as P4TSA_VERSION.
     extern std::string tsaVersion();
 
     extern std::complex<double>CRATIO(std::complex<double> v1, std::complex<double> v2);

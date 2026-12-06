@@ -1,50 +1,3 @@
-// File: std/exception.cpp
-#include <exception>
-#include <sstream> // __str__
-
-#include <functional>
-#include <pybind11/pybind11.h>
-#include <string>
-
-#ifndef BINDER_PYBIND11_TYPE_CASTER
-	#define BINDER_PYBIND11_TYPE_CASTER
-	PYBIND11_DECLARE_HOLDER_TYPE(T, std::shared_ptr<T>)
-	PYBIND11_DECLARE_HOLDER_TYPE(T, T*)
-	PYBIND11_MAKE_OPAQUE(std::shared_ptr<void>)
-#endif
-
-// std::exception file:bits/exception.h line:61
-struct PyCallBack_std_exception : public std::exception {
-	using std::exception::exception;
-
-	const char * what() const throw() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const std::exception *>(this), "what");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<const char *>::value) {
-				static pybind11::detail::override_caster_t<const char *> caster;
-				return pybind11::detail::cast_ref<const char *>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<const char *>(std::move(o));
-		}
-		return exception::what();
-	}
-};
-
-void bind_std_exception(std::function< pybind11::module &(std::string const &namespace_) > &M)
-{
-	{ // std::exception file:bits/exception.h line:61
-		pybind11::class_<std::exception, std::shared_ptr<std::exception>, PyCallBack_std_exception> cl(M("std"), "exception", "");
-		cl.def( pybind11::init( [](){ return new std::exception(); }, [](){ return new PyCallBack_std_exception(); } ) );
-		cl.def( pybind11::init( [](PyCallBack_std_exception const &o){ return new PyCallBack_std_exception(o); } ) );
-		cl.def( pybind11::init( [](std::exception const &o){ return new std::exception(o); } ) );
-		cl.def("assign", (class std::exception & (std::exception::*)(const class std::exception &)) &std::exception::operator=, "C++: std::exception::operator=(const class std::exception &) --> class std::exception &", pybind11::return_value_policy::automatic, pybind11::arg(""));
-		cl.def("what", (const char * (std::exception::*)() const) &std::exception::what, "C++: std::exception::what() const --> const char *", pybind11::return_value_policy::automatic);
-	}
-}
-
-
 // File: std/stl_map.cpp
 #include <functional>
 #include <iterator>
@@ -92,118 +45,6 @@ void bind_std_stl_map(std::function< pybind11::module &(std::string const &names
 		cl.def("key_comp", (struct std::less<std::string > (std::map<std::string,std::string>::*)() const) &std::map<std::string, std::string>::key_comp, "C++: std::map<std::string, std::string>::key_comp() const --> struct std::less<std::string >");
 		cl.def("count", (unsigned long (std::map<std::string,std::string>::*)(const std::string &) const) &std::map<std::string, std::string>::count, "C++: std::map<std::string, std::string>::count(const std::string &) const --> unsigned long", pybind11::arg("__x"));
 		cl.def("equal_range", (struct std::pair<struct std::_Rb_tree_iterator<struct std::pair<const std::string, std::string > >, struct std::_Rb_tree_iterator<struct std::pair<const std::string, std::string > > > (std::map<std::string,std::string>::*)(const std::string &)) &std::map<std::string, std::string>::equal_range, "C++: std::map<std::string, std::string>::equal_range(const std::string &) --> struct std::pair<struct std::_Rb_tree_iterator<struct std::pair<const std::string, std::string > >, struct std::_Rb_tree_iterator<struct std::pair<const std::string, std::string > > >", pybind11::arg("__x"));
-	}
-}
-
-
-// File: std/stdexcept.cpp
-#include <iterator>
-#include <memory>
-#include <sstream> // __str__
-#include <stdexcept>
-#include <string>
-
-#include <functional>
-#include <pybind11/pybind11.h>
-#include <string>
-
-#ifndef BINDER_PYBIND11_TYPE_CASTER
-	#define BINDER_PYBIND11_TYPE_CASTER
-	PYBIND11_DECLARE_HOLDER_TYPE(T, std::shared_ptr<T>)
-	PYBIND11_DECLARE_HOLDER_TYPE(T, T*)
-	PYBIND11_MAKE_OPAQUE(std::shared_ptr<void>)
-#endif
-
-// std::logic_error file:stdexcept line:113
-struct PyCallBack_std_logic_error : public std::logic_error {
-	using std::logic_error::logic_error;
-
-	const char * what() const throw() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const std::logic_error *>(this), "what");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<const char *>::value) {
-				static pybind11::detail::override_caster_t<const char *> caster;
-				return pybind11::detail::cast_ref<const char *>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<const char *>(std::move(o));
-		}
-		return logic_error::what();
-	}
-};
-
-// std::invalid_argument file:stdexcept line:168
-struct PyCallBack_std_invalid_argument : public std::invalid_argument {
-	using std::invalid_argument::invalid_argument;
-
-	const char * what() const throw() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const std::invalid_argument *>(this), "what");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<const char *>::value) {
-				static pybind11::detail::override_caster_t<const char *> caster;
-				return pybind11::detail::cast_ref<const char *>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<const char *>(std::move(o));
-		}
-		return logic_error::what();
-	}
-};
-
-// std::runtime_error file:stdexcept line:219
-struct PyCallBack_std_runtime_error : public std::runtime_error {
-	using std::runtime_error::runtime_error;
-
-	const char * what() const throw() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const std::runtime_error *>(this), "what");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<const char *>::value) {
-				static pybind11::detail::override_caster_t<const char *> caster;
-				return pybind11::detail::cast_ref<const char *>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<const char *>(std::move(o));
-		}
-		return runtime_error::what();
-	}
-};
-
-void bind_std_stdexcept(std::function< pybind11::module &(std::string const &namespace_) > &M)
-{
-	{ // std::logic_error file:stdexcept line:113
-		pybind11::class_<std::logic_error, std::shared_ptr<std::logic_error>, PyCallBack_std_logic_error, std::exception> cl(M("std"), "logic_error", "");
-		cl.def( pybind11::init<const std::string &>(), pybind11::arg("__arg") );
-
-		cl.def( pybind11::init<const char *>(), pybind11::arg("") );
-
-		cl.def( pybind11::init( [](PyCallBack_std_logic_error const &o){ return new PyCallBack_std_logic_error(o); } ) );
-		cl.def( pybind11::init( [](std::logic_error const &o){ return new std::logic_error(o); } ) );
-		cl.def("assign", (class std::logic_error & (std::logic_error::*)(const class std::logic_error &)) &std::logic_error::operator=, "C++: std::logic_error::operator=(const class std::logic_error &) --> class std::logic_error &", pybind11::return_value_policy::automatic, pybind11::arg(""));
-		cl.def("what", (const char * (std::logic_error::*)() const) &std::logic_error::what, "C++: std::logic_error::what() const --> const char *", pybind11::return_value_policy::automatic);
-	}
-	{ // std::invalid_argument file:stdexcept line:168
-		pybind11::class_<std::invalid_argument, std::shared_ptr<std::invalid_argument>, PyCallBack_std_invalid_argument, std::logic_error> cl(M("std"), "invalid_argument", "");
-		cl.def( pybind11::init<const std::string &>(), pybind11::arg("__arg") );
-
-		cl.def( pybind11::init<const char *>(), pybind11::arg("") );
-
-		cl.def( pybind11::init( [](PyCallBack_std_invalid_argument const &o){ return new PyCallBack_std_invalid_argument(o); } ) );
-		cl.def( pybind11::init( [](std::invalid_argument const &o){ return new std::invalid_argument(o); } ) );
-		cl.def("assign", (class std::invalid_argument & (std::invalid_argument::*)(const class std::invalid_argument &)) &std::invalid_argument::operator=, "C++: std::invalid_argument::operator=(const class std::invalid_argument &) --> class std::invalid_argument &", pybind11::return_value_policy::automatic, pybind11::arg(""));
-	}
-	{ // std::runtime_error file:stdexcept line:219
-		pybind11::class_<std::runtime_error, std::shared_ptr<std::runtime_error>, PyCallBack_std_runtime_error, std::exception> cl(M("std"), "runtime_error", "");
-		cl.def( pybind11::init<const std::string &>(), pybind11::arg("__arg") );
-
-		cl.def( pybind11::init<const char *>(), pybind11::arg("") );
-
-		cl.def( pybind11::init( [](PyCallBack_std_runtime_error const &o){ return new PyCallBack_std_runtime_error(o); } ) );
-		cl.def( pybind11::init( [](std::runtime_error const &o){ return new std::runtime_error(o); } ) );
-		cl.def("assign", (class std::runtime_error & (std::runtime_error::*)(const class std::runtime_error &)) &std::runtime_error::operator=, "C++: std::runtime_error::operator=(const class std::runtime_error &) --> class std::runtime_error &", pybind11::return_value_policy::automatic, pybind11::arg(""));
-		cl.def("what", (const char * (std::runtime_error::*)() const) &std::runtime_error::what, "C++: std::runtime_error::what() const --> const char *", pybind11::return_value_policy::automatic);
 	}
 }
 
@@ -585,25 +426,6 @@ void bind_FrameL(std::function< pybind11::module &(std::string const &namespace_
 	PYBIND11_MAKE_OPAQUE(std::shared_ptr<void>)
 #endif
 
-// tsa::bad_matrix_size file:AlgoExceptions.hpp line:72
-struct PyCallBack_tsa_bad_matrix_size : public tsa::bad_matrix_size {
-	using tsa::bad_matrix_size::bad_matrix_size;
-
-	const char * what() const throw() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::bad_matrix_size *>(this), "what");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<const char *>::value) {
-				static pybind11::detail::override_caster_t<const char *> caster;
-				return pybind11::detail::cast_ref<const char *>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<const char *>(std::move(o));
-		}
-		return logic_error::what();
-	}
-};
-
 void bind_SeqView(std::function< pybind11::module &(std::string const &namespace_) > &M)
 {
 	{ // tsa::SeqView file:SeqView.hpp line:25
@@ -684,14 +506,6 @@ void bind_SeqView(std::function< pybind11::module &(std::string const &namespace
 		cl.def("GetName", (std::string (tsa::BaseView::*)()) &tsa::BaseView::GetName, "C++: tsa::BaseView::GetName() --> std::string");
 		cl.def("SetName", (void (tsa::BaseView::*)(const std::string &)) &tsa::BaseView::SetName, "C++: tsa::BaseView::SetName(const std::string &) --> void", pybind11::arg("aName"));
 	}
-	{ // tsa::bad_matrix_size file:AlgoExceptions.hpp line:72
-		pybind11::class_<tsa::bad_matrix_size, std::shared_ptr<tsa::bad_matrix_size>, PyCallBack_tsa_bad_matrix_size, std::invalid_argument> cl(M("tsa"), "bad_matrix_size", "This exception should be used when a matrix argument of an algorithm\n   has an incorrect size. It contains information about the correct expected size.");
-		cl.def( pybind11::init<const std::string &>(), pybind11::arg("msg") );
-
-		cl.def( pybind11::init( [](PyCallBack_tsa_bad_matrix_size const &o){ return new PyCallBack_tsa_bad_matrix_size(o); } ) );
-		cl.def( pybind11::init( [](tsa::bad_matrix_size const &o){ return new tsa::bad_matrix_size(o); } ) );
-		cl.def("assign", (class tsa::bad_matrix_size & (tsa::bad_matrix_size::*)(const class tsa::bad_matrix_size &)) &tsa::bad_matrix_size::operator=, "C++: tsa::bad_matrix_size::operator=(const class tsa::bad_matrix_size &) --> class tsa::bad_matrix_size &", pybind11::return_value_policy::automatic, pybind11::arg(""));
-	}
 }
 
 
@@ -720,148 +534,17 @@ void bind_SeqView(std::function< pybind11::module &(std::string const &namespace
 	PYBIND11_MAKE_OPAQUE(std::shared_ptr<void>)
 #endif
 
-// tsa::bad_vector_size file:AlgoExceptions.hpp line:98
-struct PyCallBack_tsa_bad_vector_size : public tsa::bad_vector_size {
-	using tsa::bad_vector_size::bad_vector_size;
-
-	const char * what() const throw() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::bad_vector_size *>(this), "what");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<const char *>::value) {
-				static pybind11::detail::override_caster_t<const char *> caster;
-				return pybind11::detail::cast_ref<const char *>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<const char *>(std::move(o));
-		}
-		return logic_error::what();
-	}
-};
-
-// tsa::no_data_available file:AlgoExceptions.hpp line:122
-struct PyCallBack_tsa_no_data_available : public tsa::no_data_available {
-	using tsa::no_data_available::no_data_available;
-
-	const char * what() const throw() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::no_data_available *>(this), "what");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<const char *>::value) {
-				static pybind11::detail::override_caster_t<const char *> caster;
-				return pybind11::detail::cast_ref<const char *>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<const char *>(std::move(o));
-		}
-		return runtime_error::what();
-	}
-};
-
-// tsa::bad_value file:AlgoExceptions.hpp line:145
-struct PyCallBack_tsa_bad_value : public tsa::bad_value {
-	using tsa::bad_value::bad_value;
-
-	const char * what() const throw() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::bad_value *>(this), "what");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<const char *>::value) {
-				static pybind11::detail::override_caster_t<const char *> caster;
-				return pybind11::detail::cast_ref<const char *>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<const char *>(std::move(o));
-		}
-		return runtime_error::what();
-	}
-};
-
-// tsa::missing_data file:AlgoExceptions.hpp line:168
-struct PyCallBack_tsa_missing_data : public tsa::missing_data {
-	using tsa::missing_data::missing_data;
-
-	const char * what() const throw() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::missing_data *>(this), "what");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<const char *>::value) {
-				static pybind11::detail::override_caster_t<const char *> caster;
-				return pybind11::detail::cast_ref<const char *>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<const char *>(std::move(o));
-		}
-		return runtime_error::what();
-	}
-};
-
-// tsa::quality_change file:AlgoExceptions.hpp line:207
-struct PyCallBack_tsa_quality_change : public tsa::quality_change {
-	using tsa::quality_change::quality_change;
-
-	const char * what() const throw() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::quality_change *>(this), "what");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<const char *>::value) {
-				static pybind11::detail::override_caster_t<const char *> caster;
-				return pybind11::detail::cast_ref<const char *>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<const char *>(std::move(o));
-		}
-		return runtime_error::what();
-	}
-};
-
 void bind_AlgoExceptions(std::function< pybind11::module &(std::string const &namespace_) > &M)
 {
-	{ // tsa::bad_vector_size file:AlgoExceptions.hpp line:98
-		pybind11::class_<tsa::bad_vector_size, std::shared_ptr<tsa::bad_vector_size>, PyCallBack_tsa_bad_vector_size, std::invalid_argument> cl(M("tsa"), "bad_vector_size", "This exception should be used when a vector argument of an algorithm\n   has an incorrect size. It contains information about the correct expected size.");
-		cl.def( pybind11::init<const std::string &>(), pybind11::arg("msg") );
-
-		cl.def( pybind11::init( [](PyCallBack_tsa_bad_vector_size const &o){ return new PyCallBack_tsa_bad_vector_size(o); } ) );
-		cl.def( pybind11::init( [](tsa::bad_vector_size const &o){ return new tsa::bad_vector_size(o); } ) );
-		cl.def("assign", (class tsa::bad_vector_size & (tsa::bad_vector_size::*)(const class tsa::bad_vector_size &)) &tsa::bad_vector_size::operator=, "C++: tsa::bad_vector_size::operator=(const class tsa::bad_vector_size &) --> class tsa::bad_vector_size &", pybind11::return_value_policy::automatic, pybind11::arg(""));
-	}
-	{ // tsa::no_data_available file:AlgoExceptions.hpp line:122
-		pybind11::class_<tsa::no_data_available, std::shared_ptr<tsa::no_data_available>, PyCallBack_tsa_no_data_available, std::runtime_error> cl(M("tsa"), "no_data_available", "This exception should be used when some processed data cannot be returned");
-		cl.def( pybind11::init<const std::string &>(), pybind11::arg("msg") );
-
-		cl.def( pybind11::init( [](PyCallBack_tsa_no_data_available const &o){ return new PyCallBack_tsa_no_data_available(o); } ) );
-		cl.def( pybind11::init( [](tsa::no_data_available const &o){ return new tsa::no_data_available(o); } ) );
-		cl.def("assign", (class tsa::no_data_available & (tsa::no_data_available::*)(const class tsa::no_data_available &)) &tsa::no_data_available::operator=, "C++: tsa::no_data_available::operator=(const class tsa::no_data_available &) --> class tsa::no_data_available &", pybind11::return_value_policy::automatic, pybind11::arg(""));
-	}
-	{ // tsa::bad_value file:AlgoExceptions.hpp line:145
-		pybind11::class_<tsa::bad_value, std::shared_ptr<tsa::bad_value>, PyCallBack_tsa_bad_value, std::runtime_error> cl(M("tsa"), "bad_value", "This exception should be used when some processed data cannot be returned");
-		cl.def( pybind11::init( [](){ return new tsa::bad_value(); }, [](){ return new PyCallBack_tsa_bad_value(); } ) );
-		cl.def( pybind11::init( [](PyCallBack_tsa_bad_value const &o){ return new PyCallBack_tsa_bad_value(o); } ) );
-		cl.def( pybind11::init( [](tsa::bad_value const &o){ return new tsa::bad_value(o); } ) );
-		cl.def("assign", (class tsa::bad_value & (tsa::bad_value::*)(const class tsa::bad_value &)) &tsa::bad_value::operator=, "C++: tsa::bad_value::operator=(const class tsa::bad_value &) --> class tsa::bad_value &", pybind11::return_value_policy::automatic, pybind11::arg(""));
-	}
-	{ // tsa::missing_data file:AlgoExceptions.hpp line:168
-		pybind11::class_<tsa::missing_data, std::shared_ptr<tsa::missing_data>, PyCallBack_tsa_missing_data, std::runtime_error> cl(M("tsa"), "missing_data", "This exception should be used when some frames are missing");
-		cl.def( pybind11::init<const std::string &, double, double, unsigned int>(), pybind11::arg("msg"), pybind11::arg("miss_start"), pybind11::arg("miss_end"), pybind11::arg("channel") );
-
-		cl.def( pybind11::init( [](PyCallBack_tsa_missing_data const &o){ return new PyCallBack_tsa_missing_data(o); } ) );
-		cl.def( pybind11::init( [](tsa::missing_data const &o){ return new tsa::missing_data(o); } ) );
-		cl.def("Start", (double (tsa::missing_data::*)()) &tsa::missing_data::Start, "C++: tsa::missing_data::Start() --> double");
-		cl.def("End", (double (tsa::missing_data::*)()) &tsa::missing_data::End, "C++: tsa::missing_data::End() --> double");
-		cl.def("Channel", (double (tsa::missing_data::*)()) &tsa::missing_data::Channel, "C++: tsa::missing_data::Channel() --> double");
-		cl.def("assign", (class tsa::missing_data & (tsa::missing_data::*)(const class tsa::missing_data &)) &tsa::missing_data::operator=, "C++: tsa::missing_data::operator=(const class tsa::missing_data &) --> class tsa::missing_data &", pybind11::return_value_policy::automatic, pybind11::arg(""));
-	}
-	{ // tsa::quality_change file:AlgoExceptions.hpp line:207
-		pybind11::class_<tsa::quality_change, std::shared_ptr<tsa::quality_change>, PyCallBack_tsa_quality_change, std::runtime_error> cl(M("tsa"), "quality_change", "This exception should be used when data quality change");
-		cl.def( pybind11::init<const std::string &, double, unsigned int, unsigned int>(), pybind11::arg("msg"), pybind11::arg("change_time"), pybind11::arg("old_flag"), pybind11::arg("new_flag") );
-
-		cl.def( pybind11::init( [](PyCallBack_tsa_quality_change const &o){ return new PyCallBack_tsa_quality_change(o); } ) );
-		cl.def( pybind11::init( [](tsa::quality_change const &o){ return new tsa::quality_change(o); } ) );
-		cl.def("EventTime", (double (tsa::quality_change::*)()) &tsa::quality_change::EventTime, "C++: tsa::quality_change::EventTime() --> double");
-		cl.def("OldFlag", (unsigned int (tsa::quality_change::*)()) &tsa::quality_change::OldFlag, "C++: tsa::quality_change::OldFlag() --> unsigned int");
-		cl.def("NewFlag", (unsigned int (tsa::quality_change::*)()) &tsa::quality_change::NewFlag, "C++: tsa::quality_change::NewFlag() --> unsigned int");
-		cl.def("assign", (class tsa::quality_change & (tsa::quality_change::*)(const class tsa::quality_change &)) &tsa::quality_change::operator=, "C++: tsa::quality_change::operator=(const class tsa::quality_change &) --> class tsa::quality_change &", pybind11::return_value_policy::automatic, pybind11::arg(""));
-	}
+	// The exceptions of the library are Python exceptions of the same name: a C++
+	// throw arrives as that class, a subclass of the builtin its C++ base maps to
+	// (std::invalid_argument: ValueError; std::runtime_error: RuntimeError).
+	pybind11::register_exception<tsa::bad_matrix_size>(M("tsa"), "bad_matrix_size", PyExc_ValueError);
+	pybind11::register_exception<tsa::bad_vector_size>(M("tsa"), "bad_vector_size", PyExc_ValueError);
+	pybind11::register_exception<tsa::no_data_available>(M("tsa"), "no_data_available", PyExc_RuntimeError);
+	pybind11::register_exception<tsa::bad_value>(M("tsa"), "bad_value", PyExc_RuntimeError);
+	pybind11::register_exception<tsa::missing_data>(M("tsa"), "missing_data", PyExc_RuntimeError);
+	pybind11::register_exception<tsa::quality_change>(M("tsa"), "quality_change", PyExc_RuntimeError);
 	{ // tsa::AlgoBase file:AlgoBase.hpp line:65
 		pybind11::class_<tsa::AlgoBase, std::shared_ptr<tsa::AlgoBase>> cl(M("tsa"), "AlgoBase", "AlgoBase is the abstract base class for all algorithm.\n\n AlgoBase is the abstract base class for all the algorithm classes.\n It contain the definition of the common methods. An algorithm is a class\n with one or more execute() methods, with a variable number of parameters.");
 		cl.def( pybind11::init( [](){ return new tsa::AlgoBase(); } ) );
@@ -995,6 +678,8 @@ void bind_BLInterpolation(std::function< pybind11::module &(std::string const &n
 // File: DoubleWhitening.cpp
 #include <DoubleWhitening.hpp>
 #include <EventFullFeatured.hpp>
+#include <pybind11/numpy.h>
+#include <algorithm>
 #include <LatticeFilter.hpp>
 #include <LatticeView.hpp>
 #include <SeqView.hpp>
@@ -1052,7 +737,15 @@ void bind_DoubleWhitening(std::function< pybind11::module &(std::string const &n
 		cl.def( pybind11::init( [](tsa::EventFullFeatured const &o){ return new tsa::EventFullFeatured(o); } ) );
 		cl.def_readwrite("mTime", &tsa::EventFullFeatured::mTime);
 		cl.def_readwrite("mSNR", &tsa::EventFullFeatured::mSNR);
-		cl.def_readwrite("mCoeff", &tsa::EventFullFeatured::mCoeff);
+		cl.def_property("mCoeff",
+			[](const tsa::EventFullFeatured &o) { pybind11::array_t<double> out(o.mCoeff.size()); std::copy(o.mCoeff.begin(), o.mCoeff.end(), out.mutable_data()); return out; },
+			[](tsa::EventFullFeatured &o, pybind11::array_t<double, pybind11::array::c_style> c) {
+				if (c.ndim() != 1 || static_cast<std::size_t>(c.shape(0)) != o.mCoeff.size()) {
+					throw std::invalid_argument("mCoeff: expected a 1-D array of " + std::to_string(o.mCoeff.size()) + " values");
+				}
+				std::copy(c.data(), c.data() + c.shape(0), o.mCoeff.begin());
+			},
+			"The coefficients as a float64 array (a copy); assigning an array of the same length sets them.");
 		cl.def_readwrite("mlevel", &tsa::EventFullFeatured::mlevel);
 		cl.def_readwrite("mWave", &tsa::EventFullFeatured::mWave);
 		cl.def_readwrite("mSigma", &tsa::EventFullFeatured::mSigma);
@@ -1244,7 +937,8 @@ void bind_WaveletThreshold(std::function< pybind11::module &(std::string const &
 		M("tsa").def("LegacyWaveletBases", []() { return std::string(tsa::LegacyWaveletBases()); }, "The default candidate list of releases 3.0.0 to 3.3.0; SetBases(LegacyWaveletBases()) restores that competition.");
 	}
 	{ // tsa::LocalCosineTransform and tsa::CosinePackets file:LocalCosine.hpp, tsa::MeyerWavelet file:MeyerWavelet.hpp
-		typedef pybind11::array_t<double, pybind11::array::c_style | pybind11::array::forcecast> Array;
+		// Arguments are converted to float64 by numpy's safe casts: a complex or a string array is a TypeError.
+		typedef pybind11::array_t<double, pybind11::array::c_style> Array;
 		// A 1-D array of n values, copied; the transforms work in place on the copy.
 		auto values = [](Array a, std::size_t n, const char* what) {
 			if (a.ndim() != 1 || static_cast<std::size_t>(a.shape(0)) != n) {
@@ -1260,7 +954,11 @@ void bind_WaveletThreshold(std::function< pybind11::module &(std::string const &
 		auto segmentation = [](pybind11::iterable lengths) {
 			std::vector<unsigned int> out;
 			for (auto m : lengths) {
-				out.push_back(m.cast<unsigned int>());
+				try {
+					out.push_back(m.cast<unsigned int>());
+				} catch (const pybind11::cast_error&) {
+					throw std::invalid_argument("CosinePackets: the segment lengths must be positive integers");
+				}
 			}
 			return out;
 		};
@@ -1354,7 +1052,7 @@ void bind_WaveletThreshold(std::function< pybind11::module &(std::string const &
 		mw.def("GetSupportHigh", &tsa::MeyerWavelet::GetSupportHigh, "Highest frequency of the atoms of band j (Hz). Raises IndexError outside the bands.", pybind11::arg("j"));
 	}
 	{ // tsa::RowSigma file:RowSigma.hpp
-		typedef pybind11::array_t<double, pybind11::array::c_style | pybind11::array::forcecast> Array;
+		typedef pybind11::array_t<double, pybind11::array::c_style> Array;
 		typedef pybind11::array_t<bool, pybind11::array::c_style | pybind11::array::forcecast> Flags;
 		M("tsa").def("RowSigma", [](Array c, std::size_t per, pybind11::object cq, pybind11::object good) {
 				if (c.ndim() != 2) {
@@ -1364,14 +1062,20 @@ void bind_WaveletThreshold(std::function< pybind11::module &(std::string const &
 				const std::size_t n = static_cast<std::size_t>(c.shape(1));
 				Array q;
 				if (!cq.is_none()) {
-					q = cq.cast<Array>();
+					q = Array::ensure(cq);
+					if (!q) {
+						throw pybind11::type_error("RowSigma: cq must be a real array");
+					}
 					if (q.ndim() != 2 || static_cast<std::size_t>(q.shape(0)) != rows || static_cast<std::size_t>(q.shape(1)) != n) {
 						throw std::invalid_argument("RowSigma: cq must have the shape of c");
 					}
 				}
 				Flags g;
 				if (!good.is_none()) {
-					g = good.cast<Flags>();
+					g = Flags::ensure(good);
+					if (!g) {
+						throw pybind11::type_error("RowSigma: good must be an array of flags");
+					}
 					if (g.ndim() != 1 || static_cast<std::size_t>(g.shape(0)) != n) {
 						throw std::invalid_argument("RowSigma: good must have one flag per column");
 					}
@@ -1407,7 +1111,11 @@ void bind_WaveletThreshold(std::function< pybind11::module &(std::string const &
 		pl.def(pybind11::init([](std::size_t N, pybind11::iterable ms) {
 				std::vector<unsigned int> m;
 				for (auto v : ms) {
-					m.push_back(v.cast<unsigned int>());
+					try {
+						m.push_back(v.cast<unsigned int>());
+					} catch (const pybind11::cast_error&) {
+						throw std::invalid_argument("PathLattice: the segment lengths must be positive integers");
+					}
 				}
 				return new tsa::PathLattice(N, m);
 			}),
@@ -1453,8 +1161,8 @@ void bind_WaveletThreshold(std::function< pybind11::module &(std::string const &
 		pl.def("GetSize", &tsa::PathLattice::GetSize, "The number of tiles, K N.");
 		pl.def("GetRowCount", &tsa::PathLattice::GetRowCount, "The number of rows of all the levels, the length of a row mask.");
 
-		M("tsa").def("LogGammaQ", [](pybind11::array_t<double, pybind11::array::c_style | pybind11::array::forcecast> L,
-		                             pybind11::array_t<double, pybind11::array::c_style | pybind11::array::forcecast> S) {
+		M("tsa").def("LogGammaQ", [](pybind11::array_t<double, pybind11::array::c_style> L,
+		                             pybind11::array_t<double, pybind11::array::c_style> S) {
 				if (L.size() != S.size()) {
 					throw std::invalid_argument("LogGammaQ: L and S must have the same size");
 				}
@@ -1579,9 +1287,44 @@ void bind_FrameIChannel(std::function< pybind11::module &(std::string const &nam
 
 typedef std::function< pybind11::module & (std::string const &) > ModuleGetter;
 
-void bind_std_exception(std::function< pybind11::module &(std::string const &namespace_) > &M);
+// File: SeqViewArrays.cpp
+// The samples of a SeqView_double_t from and to numpy, in one call each.
+#include <SeqView.hpp>
+#include <pybind11/numpy.h>
+
+void bind_SeqViewArrays(std::function< pybind11::module &(std::string const &namespace_) > &M)
+{
+	typedef pybind11::class_<tsa::SeqView<double>, std::shared_ptr<tsa::SeqView<double>>, tsa::BaseView> View;
+	View cl = pybind11::reinterpret_borrow<View>(M("tsa").attr("SeqView_double_t"));
+	cl.def_static("from_array", [](double start, double sampling, pybind11::array_t<double, pybind11::array::c_style> x) {
+			if (x.ndim() != 1) {
+				throw std::invalid_argument("SeqView_double_t.from_array: x must be a 1-D array");
+			}
+			const unsigned int n = static_cast<unsigned int>(x.shape(0));
+			std::shared_ptr<tsa::SeqView<double>> view = std::make_shared<tsa::SeqView<double>>(start, sampling, n);
+			for (unsigned int i = 0; i < n; i++) {
+				view->FillPoint(0, i, x.data()[i]);
+			}
+			return view;
+		},
+		"A one-channel view of the samples x (1-D, real; copied) starting at start with step sampling: SeqView_double_t(start, sampling, len(x)) followed by FillPoint(0, i, x[i]) for every i.",
+		pybind11::arg("start"), pybind11::arg("sampling"), pybind11::arg("x"));
+	cl.def("to_array", [](tsa::SeqView<double> &o, unsigned int channel) {
+			if (channel >= o.GetChannels()) {
+				throw pybind11::index_error("SeqView_double_t.to_array: no such channel");
+			}
+			const unsigned int n = o.GetSize();
+			pybind11::array_t<double> out(n);
+			for (unsigned int i = 0; i < n; i++) {
+				out.mutable_data()[i] = o.GetY(channel, i);
+			}
+			return out;
+		},
+		"The samples of a channel as a float64 array (a copy): GetY(channel, i) for every i. Raises IndexError when the view has no such channel.",
+		pybind11::arg("channel") = 0);
+}
+
 void bind_std_stl_map(std::function< pybind11::module &(std::string const &namespace_) > &M);
-void bind_std_stdexcept(std::function< pybind11::module &(std::string const &namespace_) > &M);
 void bind_tsaTraits(std::function< pybind11::module &(std::string const &namespace_) > &M);
 void bind_tsaUtilityFunctions(std::function< pybind11::module &(std::string const &namespace_) > &M);
 void bind_LatticeView(std::function< pybind11::module &(std::string const &namespace_) > &M);
@@ -1593,6 +1336,7 @@ void bind_BLInterpolation(std::function< pybind11::module &(std::string const &n
 void bind_DoubleWhitening(std::function< pybind11::module &(std::string const &namespace_) > &M);
 void bind_WaveletThreshold(std::function< pybind11::module &(std::string const &namespace_) > &M);
 void bind_FrameIChannel(std::function< pybind11::module &(std::string const &namespace_) > &M);
+void bind_SeqViewArrays(std::function< pybind11::module &(std::string const &namespace_) > &M);
 
 
 PYBIND11_MODULE(py4tsa, root_module) {
@@ -1624,9 +1368,7 @@ PYBIND11_MODULE(py4tsa, root_module) {
 
 	//pybind11::class_<std::shared_ptr<void>>(M(""), "_encapsulated_data_");
 
-	bind_std_exception(M);
 	bind_std_stl_map(M);
-	bind_std_stdexcept(M);
 	bind_tsaTraits(M);
 	bind_tsaUtilityFunctions(M);
 	bind_LatticeView(M);
@@ -1638,16 +1380,16 @@ PYBIND11_MODULE(py4tsa, root_module) {
 	bind_DoubleWhitening(M);
 	bind_WaveletThreshold(M);
 	bind_FrameIChannel(M);
+	bind_SeqViewArrays(M);
 
+	// The version of the library, the project version CMake compiles in.
+	root_module.attr("__version__") = tsa::tsaVersion();
+	M("tsa").attr("__version__") = tsa::tsaVersion();
 }
 
 // Source list file: ./python-wrapper//py4tsa.sources
 // py4tsa.cpp
-// std/exception.cpp
 // std/stl_map.cpp
-// std/stdexcept.cpp
-// eternity/persist.cpp
-// eternity/persist_xml.cpp
 // tsaTraits.cpp
 // tsaUtilityFunctions.cpp
 // LatticeView.cpp
@@ -1661,4 +1403,4 @@ PYBIND11_MODULE(py4tsa, root_module) {
 // FrameIChannel.cpp
 
 // Modules list file: ./python-wrapper//py4tsa.modules
-// eternity std tsa 
+// std tsa 

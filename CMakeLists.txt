@@ -1,6 +1,18 @@
 cmake_minimum_required(VERSION 3.28...3.31)
 project(py4tsa LANGUAGES CXX)
 
+# The version is written once, in pyproject.toml; tsaVersion() and
+# py4tsa.__version__ return it.
+file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/pyproject.toml" P4TSA_VERSION_LINE
+     REGEX "^version = \"" LIMIT_COUNT 1)
+string(REGEX REPLACE "^version = \"([^\"]+)\".*$" "\\1" P4TSA_VERSION "${P4TSA_VERSION_LINE}")
+if(NOT P4TSA_VERSION)
+  message(FATAL_ERROR "No version = \"...\" line in pyproject.toml")
+endif()
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+             "${CMAKE_CURRENT_SOURCE_DIR}/pyproject.toml")
+message(STATUS "py4tsa ${P4TSA_VERSION}")
+
 # ---------------------------------------------------------------------------
 # Packaging build for p4TSA / py4TSA
 #
@@ -26,9 +38,7 @@ find_package(pybind11 CONFIG REQUIRED)
 find_package(GSL REQUIRED)
 
 # --- FFTW3: no reliable CMake config across distros -> find_library ---------
-find_library(FFTW3_LIB  fftw3  REQUIRED)   # double precision
-find_library(FFTW3F_LIB fftw3f REQUIRED)   # single precision
-find_library(FFTW3L_LIB fftw3l)            # long double (optional)
+find_library(FFTW3_LIB fftw3 REQUIRED)     # double precision, the only one used
 
 # --- FrameL / libframel (conda-forge: framel / libframel) ------------------
 # Used when installed; built from source otherwise.
@@ -50,10 +60,10 @@ else()
   set(ENABLE_PACKAGING OFF CACHE BOOL "" FORCE)
   set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
 
+  # The commit of the tag 8.50.2: a tag can be moved, a commit cannot.
   FetchContent_Declare(framel
     GIT_REPOSITORY https://git.ligo.org/virgo/virgoapp/Fr.git
-    GIT_TAG        8.50.2
-    GIT_SHALLOW    TRUE
+    GIT_TAG        ab4b99d1a2ec87e2bc54a1f4f93cac039e86e193
     EXCLUDE_FROM_ALL              # its install() rules stay out of the wheel
   )
   FetchContent_MakeAvailable(framel)
@@ -103,6 +113,9 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     PROPERTIES COMPILE_OPTIONS "-ffp-contract=off")
 endif()
 
+set_property(SOURCE ${CMAKE_CURRENT_SOURCE_DIR}/src/tsaUtilityFunctions.cpp
+             APPEND PROPERTY COMPILE_DEFINITIONS P4TSA_VERSION="${P4TSA_VERSION}")
+
 target_include_directories(py4tsa PRIVATE
   ${CMAKE_CURRENT_SOURCE_DIR}/include
   ${FRAMEL_INCLUDE_DIR}
@@ -114,22 +127,19 @@ target_link_libraries(py4tsa PRIVATE
   GSL::gsl
   GSL::gslcblas
   ${FFTW3_LIB}
-  ${FFTW3F_LIB}
   ${FRAMEL_LIB}
 )
-if(FFTW3L_LIB)
-  target_link_libraries(py4tsa PRIVATE ${FFTW3L_LIB})
-endif()
 
 # scikit-build-core installs into the wheel root; conda into site-packages.
 install(TARGETS py4tsa LIBRARY DESTINATION .)
 
 if(FRAMEL_VENDORED)
-  # A FrameL built here is on no loader path, so it ships beside the extension
-  # and is found relative to it.
-  set_target_properties(py4tsa PROPERTIES INSTALL_RPATH "$ORIGIN")
+  # A FrameL built here is on no loader path, so it ships in py4tsa.libs/
+  # (the directory auditwheel gives the other libraries of the wheel) and is
+  # found relative to the extension.
+  set_target_properties(py4tsa PROPERTIES INSTALL_RPATH "$ORIGIN/py4tsa.libs")
   # The SONAME file alone: a wheel is a zip and keeps no symlinks.
   install(FILES $<TARGET_FILE:framel>
-          DESTINATION .
+          DESTINATION py4tsa.libs
           RENAME $<TARGET_SONAME_FILE_NAME:framel>)
 endif()
