@@ -21,7 +21,6 @@
 #include <ARMAFilter.hpp>
 #include <ARMAfit.hpp>
 #include <BaseFFT.hpp>
-#include <ButterworthFilter.hpp>
 #include <BLInterpolation.hpp>
 //#include <ComplexFFT.hpp>
 #include <CreateDvector.hpp>

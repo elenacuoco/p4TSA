@@ -1165,7 +1165,6 @@ void bind_Parcor2AR(std::function< pybind11::module &(std::string const &namespa
 
 // File: BaseFFT.cpp
 #include <BaseFFT.hpp>
-#include <ButterworthFilter.hpp>
 #include <SeqView.hpp>
 #include <boost/numeric/ublas/functional.hpp>
 #include <boost/numeric/ublas/matrix.hpp>
@@ -1234,14 +1233,6 @@ void bind_BaseFFT(std::function< pybind11::module &(std::string const &namespace
 		cl.def("SetPreserveInput", [](tsa::BaseFFT &o) -> void { return o.SetPreserveInput(); }, "");
 		cl.def("SetPreserveInput", (void (tsa::BaseFFT::*)(bool)) &tsa::BaseFFT::SetPreserveInput, "Request that the input buffer is preserved during the transformation.\n No new plan is generated.\n\n \n true (default) if input buffer must be preserved, false otherwise\n\nC++: tsa::BaseFFT::SetPreserveInput(bool) --> void", pybind11::arg("flag"));
 		cl.def("assign", (class tsa::BaseFFT & (tsa::BaseFFT::*)(const class tsa::BaseFFT &)) &tsa::BaseFFT::operator=, "C++: tsa::BaseFFT::operator=(const class tsa::BaseFFT &) --> class tsa::BaseFFT &", pybind11::return_value_policy::automatic, pybind11::arg(""));
-	}
-	{ // tsa::ButterworthFilter file:ButterworthFilter.hpp line:74
-		pybind11::class_<tsa::ButterworthFilter, std::shared_ptr<tsa::ButterworthFilter>, tsa::AlgoBase> cl(M("tsa"), "ButterworthFilter", "A generator of random normal numbers.\n\n     ");
-		cl.def( pybind11::init<double, int>(), pybind11::arg("freq"), pybind11::arg("order") );
-
-		cl.def("__call__", (void (tsa::ButterworthFilter::*)(class tsa::SeqView<class std::complex<double> > &)) &tsa::ButterworthFilter::operator(), "Write the filter on a view\n\n         \n\nC++: tsa::ButterworthFilter::operator()(class tsa::SeqView<class std::complex<double> > &) --> void", pybind11::arg("data"));
-		cl.def("__call__", (void (tsa::ButterworthFilter::*)(class tsa::SeqView<class std::complex<double> > &, class tsa::SeqView<class std::complex<double> > &)) &tsa::ButterworthFilter::operator(), "Apply the filter on a view\n\n         \n\nC++: tsa::ButterworthFilter::operator()(class tsa::SeqView<class std::complex<double> > &, class tsa::SeqView<class std::complex<double> > &) --> void", pybind11::arg("datain"), pybind11::arg("dataout"));
-		cl.def("assign", (class tsa::ButterworthFilter & (tsa::ButterworthFilter::*)(const class tsa::ButterworthFilter &)) &tsa::ButterworthFilter::operator=, "C++: tsa::ButterworthFilter::operator=(const class tsa::ButterworthFilter &) --> class tsa::ButterworthFilter &", pybind11::return_value_policy::automatic, pybind11::arg(""));
 	}
 }
 

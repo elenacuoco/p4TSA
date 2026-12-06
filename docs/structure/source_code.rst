@@ -21,7 +21,6 @@ Documentation
      libs/ARMAFilter.rst
      libs/ARMAfit.rst
      libs/BaseFFT.rst
-     libs/ButterworthFilter.rst
      libs/BLInterpolation.rst
      libs/ComplexFFT.rst
      libs/CreateDvector.rst
