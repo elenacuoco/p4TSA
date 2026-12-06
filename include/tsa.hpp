@@ -18,7 +18,6 @@
 #include <Parcor2AR.hpp>
 #include <WaveletThreshold.hpp>
 #include <WaveletTransform.hpp>
-#include <WavReconstruction.hpp>
 #include <WDF2Classify.hpp>
 #include <WDF2Reconstruct.hpp>
 // Interfaces

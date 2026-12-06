@@ -1083,7 +1083,6 @@ void bind_DoubleWhitening(std::function< pybind11::module &(std::string const &n
 #include <SeqView.hpp>
 #include <WDF2Classify.hpp>
 #include <WDF2Reconstruct.hpp>
-#include <WavReconstruction.hpp>
 #include <WaveletThreshold.hpp>
 #include <WaveletTransform.hpp>
 #include <LocalCosine.hpp>
@@ -1462,14 +1461,6 @@ void bind_WaveletThreshold(std::function< pybind11::module &(std::string const &
 			},
 			"ln Q(L, S) element by element (1-D float64 out), Q the regularized upper incomplete gamma function: the log of the probability that a sum of L exponentials of mean 1 exceeds S; 0 when S <= L - 1.",
 			pybind11::arg("L"), pybind11::arg("S"));
-	}
-	{ // tsa::WavReconstruction file:WavReconstruction.hpp line:78
-		pybind11::class_<tsa::WavReconstruction, std::shared_ptr<tsa::WavReconstruction>, tsa::AlgoBase> cl(M("tsa"), "WavReconstruction", "A more detailed description of WavReconstruction\n\n Reconstructed the wavelet transformed signal");
-		cl.def( pybind11::init<unsigned int, enum tsa::WaveletTransform::WaveletType, double>(), pybind11::arg("N"), pybind11::arg("F"), pybind11::arg("Th") );
-
-		cl.def( pybind11::init( [](tsa::WavReconstruction const &o){ return new tsa::WavReconstruction(o); } ) );
-		cl.def("__call__", (void (tsa::WavReconstruction::*)(class tsa::SeqView<double> &)) &tsa::WavReconstruction::operator(), "C++: tsa::WavReconstruction::operator()(class tsa::SeqView<double> &) --> void", pybind11::arg("InputData"));
-		cl.def("assign", (class tsa::WavReconstruction & (tsa::WavReconstruction::*)(const class tsa::WavReconstruction &)) &tsa::WavReconstruction::operator=, "C++: tsa::WavReconstruction::operator=(const class tsa::WavReconstruction &) --> class tsa::WavReconstruction &", pybind11::return_value_policy::automatic, pybind11::arg(""));
 	}
 	{ // tsa::WDF2Classify file:WDF2Classify.hpp line:85
 		pybind11::class_<tsa::WDF2Classify, std::shared_ptr<tsa::WDF2Classify>, tsa::AlgoBase> cl(M("tsa"), "WDF2Classify", "Time domain detection of transients based on wavelet transform");

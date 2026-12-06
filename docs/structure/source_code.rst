@@ -24,7 +24,6 @@ Documentation
      libs/PathLattice.rst
      libs/MeyerWavelet.rst
      libs/WaveletBases.rst
-     libs/WavReconstruction.rst
      libs/WDF2Classify.rst
      libs/WDF2Reconstruct.rst
      libs/FrameIChannel.rst
