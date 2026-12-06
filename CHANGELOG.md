@@ -101,6 +101,59 @@ commits, is in `docs/structure/removed.rst`.
   are not orthonormal.
 - The unused `Cs2HammingWindow` member of `WDF2Classify` and `WDF2Reconstruct` is gone, with its include.
 
+### The noise model and the whitening
+
+#### Changed
+
+- **Files of `ArBurgEstimator`, `LatticeView`, `LatticeFilter` and
+  `DoubleWhitening` start with a header**: the magic `p4TSAbin`, the name of
+  the class and the version of the layout. `Load` refuses the file of another
+  class or of a newer layout with a `RuntimeError`, reads into a copy and
+  leaves the object as it was when the file cannot be read. A file written by
+  3.5.0 (no header) still loads. The files are binary; the `fmt` argument of
+  `Save` and `Load` is not used.
+- **The file of an `ArBurgEstimator` holds the whole model**: the order, the
+  AR coefficients, the Parcor and the two error vectors. After `Load`,
+  `GetLatticeView` gives the view of the fit. A 3.5.0 file holds the AR
+  coefficients only: it loads, and `GetLatticeView` raises a `RuntimeError`
+  until the model is fitted again.
+- **The scale of a `SeqView` is applied by every algorithm that takes one.**
+  `ArBurgEstimator` and `LatticeFilter` now work on the values (stored data
+  times `GetScale()`), as `DoubleWhitening` and `ARMAFilter` do, and give
+  their output with scale one. `GetY` and `GetData` still give the stored
+  data. Nothing changes for a view of scale one.
+- **`DoubleWhitening.__call__` queues nothing when it cannot give a block.**
+  A block that does not bring the queue to `OutputSize + ExtraSize` samples
+  raises `RuntimeError` and is not queued: the same block can be given again.
+  `Input` fills the look-ahead. `init` starts a new stream: it drops the
+  queued data.
+
+#### Fixed
+
+- **A change of order resizes the storage.** `ArBurgEstimator.SetArOrder`,
+  `LatticeView.SetOrder` and `DoubleWhitening.init` with a view of another
+  order keep what fits and set the rest to zero; they wrote past the end of
+  the old storage.
+- **An index out of range raises `IndexError`** in `SeqView` (`FillPoint`,
+  `GetY`, `__call__`, `asVector`), in `ArBurgEstimator` (`GetAR`, `SetAR`,
+  `GetParcor`, `GetErrorForward`, `GetErrorBackward`), in `LatticeView` and
+  in `ARMAFilter` (`SetARFilter`, `SetMAFilter`); it read or wrote outside
+  the object.
+- **`ArBurgEstimator` checks its data.** A fit raises `ValueError` when the
+  data are more than one channel, not longer than the order, or zero, not
+  finite or exactly predictable; the estimator keeps the model it had. It
+  crashed or gave NaN coefficients.
+- **One channel only** in `LatticeFilter` and `ARMAFilter`: more raise
+  `ValueError`. They filtered the rows through one state, or the first row
+  only.
+- **`ARMAFilter`**: a part with no coefficient raises `ValueError` (it
+  crashed); the coefficients are zero until set.
+- **`DoubleWhitening`**: an output size of zero raises `ValueError`.
+- **`SeqView`**: `get(x)` with `x` before the start raises `IndexError` (it
+  gave the last sample); a copy and `assign` keep the name; `SetDataF` leaves
+  the scale at one, so the slope is applied once.
+- **`ArBurgEstimator.Color`** takes a sequence shorter than the order.
+
 ### Python binding
 
 - **Version.** `py4tsa.__version__`, `py4tsa.tsa.__version__` and
