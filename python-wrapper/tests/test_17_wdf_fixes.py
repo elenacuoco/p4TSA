@@ -2,7 +2,7 @@
 
 - A wrong size or argument raises ValueError: WaveletThreshold, WaveletTransform,
   WDF2Classify and WDF2Reconstruct.
-- The `highest` rule keeps the ncoeff largest coefficients.
+- The `highest` rule keeps the ncoeff largest coefficients (0: no limit).
 - The clock of WDF2Classify and WDF2Reconstruct: the start of the first chunk
   plus the samples consumed; WindowReady(); a chunk that does not continue the
   stream is refused while samples are buffered, and sets the clock otherwise.
@@ -75,7 +75,8 @@ def test_highest_keeps_the_largest(keep):
     v = view_of(x)
     T(64, keep, 1.0)(v, T.highest)
     expected = np.zeros(64)
-    largest = np.argsort(np.abs(x))[64 - min(keep, 64):]
+    kept = 64 if keep == 0 else min(keep, 64)        # 0: no limit
+    largest = np.argsort(np.abs(x))[64 - kept:]
     expected[largest] = x[largest]
     assert np.array_equal(values(v), expected)
 

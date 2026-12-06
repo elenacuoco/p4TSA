@@ -175,7 +175,8 @@ namespace tsa {
         ///
         /// @param N the number of coefficients of a window, at least 1
         /// @param ncoeff how many coefficients the @c highest rule keeps, the
-        ///        largest ones; the other rules ignore it
+        ///        largest ones (0: no limit, every coefficient is kept); the
+        ///        other rules ignore it
         /// @param sigma the noise scale of the @c cuoco rule (SetSigma);
         ///        @c dohonojohnston and @c block read their own
         /// @exception std::invalid_argument when N is 0
@@ -438,8 +439,8 @@ namespace tsa {
                     BlockThreshold(WT);
                     break;
                 default: {
-                    // highest: the mNcoeff largest stay, the others are zeroed
-                    const unsigned int drop = mNcoeff < mN ? mN - mNcoeff : 0;
+                    // highest: the mNcoeff largest stay, the others are zeroed (0: no limit)
+                    const unsigned int drop = (mNcoeff > 0 && mNcoeff < mN) ? mN - mNcoeff : 0;
                     for (unsigned int i = 0; i < drop; i++) {
                         WT(0, mP[i]) = 0.0;
                     }
@@ -630,7 +631,7 @@ namespace tsa {
                         mAbsCoeff[i] = IsKept(i) ? fabs(WT(0, i)) : -1.0;
                     gsl_sort_index(mP.data(), mAbsCoeff.data(), 1, mN);
                     const unsigned int skip = mN - nk;
-                    const unsigned int drop = mNcoeff < nk ? nk - mNcoeff : 0;
+                    const unsigned int drop = (mNcoeff > 0 && mNcoeff < nk) ? nk - mNcoeff : 0;
                     for (unsigned int i = 0; i < drop; i++)
                         WT(0, mP[skip + i]) = 0.0;
                     break;
