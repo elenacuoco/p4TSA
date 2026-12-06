@@ -1,5 +1,0 @@
-EventDescription
-================
-
-.. doxygenfile:: EventDescription.hpp
-

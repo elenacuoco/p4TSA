@@ -20,7 +20,6 @@
 #include <IDCT.hpp>
 #include <DST.hpp>
 #include <DoubleWhitening.hpp>
-#include <EventDescription.hpp>
 #include <EventFullFeatured.hpp>
 #include <InverseRealFFT.hpp>
 #include <LatticeFilter.hpp>

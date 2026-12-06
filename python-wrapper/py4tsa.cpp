@@ -1282,7 +1282,6 @@ void bind_BLInterpolation(std::function< pybind11::module &(std::string const &n
 // File: DoubleWhitening.cpp
 #include <BaseFFT.hpp>
 #include <DoubleWhitening.hpp>
-#include <EventDescription.hpp>
 #include <EventFullFeatured.hpp>
 #include <InverseRealFFT.hpp>
 #include <LatticeFilter.hpp>
@@ -1353,49 +1352,6 @@ void bind_DoubleWhitening(std::function< pybind11::module &(std::string const &n
 		cl.def("GetDataNeeded", (int (tsa::DoubleWhitening::*)()) &tsa::DoubleWhitening::GetDataNeeded, "C++: tsa::DoubleWhitening::GetDataNeeded() --> int");
 		cl.def("SetOutputSize", (void (tsa::DoubleWhitening::*)(unsigned int, unsigned int)) &tsa::DoubleWhitening::SetOutputSize, "C++: tsa::DoubleWhitening::SetOutputSize(unsigned int, unsigned int) --> void", pybind11::arg("OutputSize"), pybind11::arg("ExtraSize"));
 		cl.def("assign", (class tsa::DoubleWhitening & (tsa::DoubleWhitening::*)(const class tsa::DoubleWhitening &)) &tsa::DoubleWhitening::operator=, "C++: tsa::DoubleWhitening::operator=(const class tsa::DoubleWhitening &) --> class tsa::DoubleWhitening &", pybind11::return_value_policy::automatic, pybind11::arg(""));
-	}
-	{ // tsa::EventFull file:EventDescription.hpp line:81
-		pybind11::class_<tsa::EventFull, std::shared_ptr<tsa::EventFull>> cl(M("tsa"), "EventFull", "");
-		cl.def( pybind11::init( [](){ return new tsa::EventFull(); } ) );
-		cl.def( pybind11::init( [](tsa::EventFull const &o){ return new tsa::EventFull(o); } ) );
-		cl.def_readwrite("mTime", &tsa::EventFull::mTime);
-		cl.def_readwrite("mSNR", &tsa::EventFull::mSNR);
-		cl.def_readwrite("mCmax", &tsa::EventFull::mCmax);
-		cl.def_readwrite("mlevel", &tsa::EventFull::mlevel);
-		cl.def_readwrite("mWave", &tsa::EventFull::mWave);
-		cl.def("assign", (class tsa::EventFull & (tsa::EventFull::*)(const class tsa::EventFull &)) &tsa::EventFull::operator=, "C++: tsa::EventFull::operator=(const class tsa::EventFull &) --> class tsa::EventFull &", pybind11::return_value_policy::automatic, pybind11::arg("from"));
-	}
-	{ // tsa::Event file:EventDescription.hpp line:117
-		pybind11::class_<tsa::Event, std::shared_ptr<tsa::Event>> cl(M("tsa"), "Event", "");
-		cl.def( pybind11::init( [](){ return new tsa::Event(); } ) );
-		cl.def( pybind11::init( [](tsa::Event const &o){ return new tsa::Event(o); } ) );
-		cl.def_readwrite("mTime", &tsa::Event::mTime);
-		cl.def_readwrite("mSNR", &tsa::Event::mSNR);
-		cl.def_readwrite("mWave", &tsa::Event::mWave);
-		cl.def("assign", (class tsa::Event & (tsa::Event::*)(const class tsa::Event &)) &tsa::Event::operator=, "C++: tsa::Event::operator=(const class tsa::Event &) --> class tsa::Event &", pybind11::return_value_policy::automatic, pybind11::arg("from"));
-	}
-	{ // tsa::ClusterizedEvent file:EventDescription.hpp line:153
-		pybind11::class_<tsa::ClusterizedEvent, std::shared_ptr<tsa::ClusterizedEvent>> cl(M("tsa"), "ClusterizedEvent", "");
-		cl.def( pybind11::init( [](){ return new tsa::ClusterizedEvent(); } ) );
-		cl.def( pybind11::init( [](tsa::ClusterizedEvent const &o){ return new tsa::ClusterizedEvent(o); } ) );
-		cl.def_readwrite("mTime", &tsa::ClusterizedEvent::mTime);
-		cl.def_readwrite("mLenght", &tsa::ClusterizedEvent::mLenght);
-		cl.def_readwrite("mSNR", &tsa::ClusterizedEvent::mSNR);
-		cl.def_readwrite("mWave", &tsa::ClusterizedEvent::mWave);
-		cl.def("assign", (class tsa::ClusterizedEvent & (tsa::ClusterizedEvent::*)(const class tsa::ClusterizedEvent &)) &tsa::ClusterizedEvent::operator=, "C++: tsa::ClusterizedEvent::operator=(const class tsa::ClusterizedEvent &) --> class tsa::ClusterizedEvent &", pybind11::return_value_policy::automatic, pybind11::arg("from"));
-	}
-	{ // tsa::ClusterizedEventFull file:EventDescription.hpp line:182
-		pybind11::class_<tsa::ClusterizedEventFull, std::shared_ptr<tsa::ClusterizedEventFull>> cl(M("tsa"), "ClusterizedEventFull", "");
-		cl.def( pybind11::init( [](){ return new tsa::ClusterizedEventFull(); } ) );
-		cl.def( pybind11::init( [](tsa::ClusterizedEventFull const &o){ return new tsa::ClusterizedEventFull(o); } ) );
-		cl.def_readwrite("mTime", &tsa::ClusterizedEventFull::mTime);
-		cl.def_readwrite("mTimeMax", &tsa::ClusterizedEventFull::mTimeMax);
-		cl.def_readwrite("mLenght", &tsa::ClusterizedEventFull::mLenght);
-		cl.def_readwrite("mSNR", &tsa::ClusterizedEventFull::mSNR);
-		cl.def_readwrite("mCmax", &tsa::ClusterizedEventFull::mCmax);
-		cl.def_readwrite("mlevel", &tsa::ClusterizedEventFull::mlevel);
-		cl.def_readwrite("mWave", &tsa::ClusterizedEventFull::mWave);
-		cl.def("assign", (class tsa::ClusterizedEventFull & (tsa::ClusterizedEventFull::*)(const class tsa::ClusterizedEventFull &)) &tsa::ClusterizedEventFull::operator=, "C++: tsa::ClusterizedEventFull::operator=(const class tsa::ClusterizedEventFull &) --> class tsa::ClusterizedEventFull &", pybind11::return_value_policy::automatic, pybind11::arg("from"));
 	}
 	{ // tsa::EventFullFeatured file:EventFullFeatured.hpp line:82
 		pybind11::class_<tsa::EventFullFeatured, std::shared_ptr<tsa::EventFullFeatured>> cl(M("tsa"), "EventFullFeatured", "");
