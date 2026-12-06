@@ -1135,7 +1135,6 @@ void bind_BaseFFT(std::function< pybind11::module &(std::string const &namespace
 // File: BLInterpolation.cpp
 #include <BaseFFT.hpp>
 #include <DCT.hpp>
-#include <DST.hpp>
 #include <FifoBuffer.hpp>
 #include <IDCT.hpp>
 #include <SeqView.hpp>
@@ -1200,25 +1199,6 @@ struct PyCallBack_tsa_IDCT : public tsa::IDCT {
 	}
 };
 
-// tsa::DST file:DST.hpp line:73
-struct PyCallBack_tsa_DST : public tsa::DST {
-	using tsa::DST::DST;
-
-	void MakePlan() throw() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::DST *>(this), "MakePlan");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return DST::MakePlan();
-	}
-};
-
 void bind_BLInterpolation(std::function< pybind11::module &(std::string const &namespace_) > &M)
 {
 	{ // tsa::DCT file:DCT.hpp line:73
@@ -1246,19 +1226,6 @@ void bind_BLInterpolation(std::function< pybind11::module &(std::string const &n
 		cl.def("__call__", (void (tsa::IDCT::*)(class tsa::SeqView<double> &, class tsa::SeqView<double> &)) &tsa::IDCT::operator(), "Apply the transformation on the data\n\n \n a reference to the buffer containing the input data\n \n\n a reference to the buffer containing the input data\n\n \n a reference to this instance of the class\n\nC++: tsa::IDCT::operator()(class tsa::SeqView<double> &, class tsa::SeqView<double> &) --> void", pybind11::arg("in"), pybind11::arg("out"));
 		cl.def("MakePlan", (void (tsa::IDCT::*)()) &tsa::IDCT::MakePlan, "Make a new plan, with the current parameters.\n\n \n std::runtime_error The new plan cannot be created\n\nC++: tsa::IDCT::MakePlan() --> void");
 		cl.def("assign", (class tsa::IDCT & (tsa::IDCT::*)(const class tsa::IDCT &)) &tsa::IDCT::operator=, "C++: tsa::IDCT::operator=(const class tsa::IDCT &) --> class tsa::IDCT &", pybind11::return_value_policy::automatic, pybind11::arg(""));
-	}
-	{ // tsa::DST file:DST.hpp line:73
-		pybind11::class_<tsa::DST, std::shared_ptr<tsa::DST>, PyCallBack_tsa_DST, tsa::BaseFFT> cl(M("tsa"), "DST", "Multichannel Discrete Sine Transform.");
-		cl.def( pybind11::init( [](){ return new tsa::DST(); }, [](){ return new PyCallBack_tsa_DST(); } ), "doc");
-		cl.def( pybind11::init( [](int const & a0){ return new tsa::DST(a0); }, [](int const & a0){ return new PyCallBack_tsa_DST(a0); } ), "doc");
-		cl.def( pybind11::init( [](int const & a0, enum tsa::FFTPlanningMode const & a1){ return new tsa::DST(a0, a1); }, [](int const & a0, enum tsa::FFTPlanningMode const & a1){ return new PyCallBack_tsa_DST(a0, a1); } ), "doc");
-		cl.def( pybind11::init<int, enum tsa::FFTPlanningMode, bool>(), pybind11::arg("size"), pybind11::arg("mode"), pybind11::arg("PreserveInput") );
-
-		cl.def( pybind11::init( [](PyCallBack_tsa_DST const &o){ return new PyCallBack_tsa_DST(o); } ) );
-		cl.def( pybind11::init( [](tsa::DST const &o){ return new tsa::DST(o); } ) );
-		cl.def("__call__", (void (tsa::DST::*)(class tsa::SeqView<double> &, class tsa::SeqView<double> &)) &tsa::DST::operator(), "Apply the transformation on the data\n\n \n a reference to the buffer containing the input data\n \n\n a reference to the buffer containing the input data\n\n \n a reference to this instance of the class\n\nC++: tsa::DST::operator()(class tsa::SeqView<double> &, class tsa::SeqView<double> &) --> void", pybind11::arg("in"), pybind11::arg("out"));
-		cl.def("MakePlan", (void (tsa::DST::*)()) &tsa::DST::MakePlan, "Make a new plan, with the current parameters.\n\n \n std::runtime_error The new plan cannot be created\n\nC++: tsa::DST::MakePlan() --> void");
-		cl.def("assign", (class tsa::DST & (tsa::DST::*)(const class tsa::DST &)) &tsa::DST::operator=, "C++: tsa::DST::operator=(const class tsa::DST &) --> class tsa::DST &", pybind11::return_value_policy::automatic, pybind11::arg(""));
 	}
 	{ // tsa::FifoBuffer file:FifoBuffer.hpp line:76
 		pybind11::class_<tsa::FifoBuffer, std::shared_ptr<tsa::FifoBuffer>> cl(M("tsa"), "FifoBuffer", "Band limited interpolation.\n\n ");
