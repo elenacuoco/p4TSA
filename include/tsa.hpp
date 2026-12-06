@@ -17,7 +17,6 @@
 #include <DoubleWhitening.hpp>
 #include <EventFullFeatured.hpp>
 #include <LatticeFilter.hpp>
-#include <LSLLearning.hpp>
 #include <NotchWidrow.hpp>
 #include <Parcor2AR.hpp>
 #include <RLSCanceler.hpp>

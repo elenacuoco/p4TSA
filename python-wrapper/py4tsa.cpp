@@ -1127,7 +1127,6 @@ void bind_DoubleWhitening(std::function< pybind11::module &(std::string const &n
 
 
 // File: LSLLearning.cpp
-#include <LSLLearning.hpp>
 #include <LatticeView.hpp>
 #include <NotchWidrow.hpp>
 #include <RLSCanceler.hpp>
@@ -1160,30 +1159,6 @@ void bind_DoubleWhitening(std::function< pybind11::module &(std::string const &n
 
 void bind_LSLLearning(std::function< pybind11::module &(std::string const &namespace_) > &M)
 {
-	{ // tsa::LSLLearning file:LSLLearning.hpp line:74
-		pybind11::class_<tsa::LSLLearning, std::shared_ptr<tsa::LSLLearning>, tsa::AlgoBase> cl(M("tsa"), "LSLLearning", "rithm for the learning phase of the Adaptive Least Squares Lattice");
-		cl.def( pybind11::init( [](unsigned int const & a0, double const & a1){ return new tsa::LSLLearning(a0, a1); } ), "doc" , pybind11::arg("Order"), pybind11::arg("sigma"));
-		cl.def( pybind11::init<unsigned int, double, double>(), pybind11::arg("Order"), pybind11::arg("sigma"), pybind11::arg("lambda") );
-
-		cl.def( pybind11::init( [](tsa::LSLLearning const &o){ return new tsa::LSLLearning(o); } ) );
-		cl.def("assign", (class tsa::LSLLearning & (tsa::LSLLearning::*)(const class tsa::LSLLearning &)) &tsa::LSLLearning::operator=, "Assignement operator\n\n \n The instance to be assigned from\n\n \n a reference to a new object\n\nC++: tsa::LSLLearning::operator=(const class tsa::LSLLearning &) --> class tsa::LSLLearning &", pybind11::return_value_policy::automatic, pybind11::arg("from"));
-		cl.def("__call__", (void (tsa::LSLLearning::*)(class tsa::SeqView<double> &, class tsa::SeqView<double> &)) &tsa::LSLLearning::operator(), "Time series \n \n\n Whitened Time series \n\nC++: tsa::LSLLearning::operator()(class tsa::SeqView<double> &, class tsa::SeqView<double> &) --> void", pybind11::arg("InputData"), pybind11::arg("WhitenedData"));
-		cl.def("__call__", (void (tsa::LSLLearning::*)(class tsa::SeqView<double> &, class tsa::LatticeView &)) &tsa::LSLLearning::operator(), "C++: tsa::LSLLearning::operator()(class tsa::SeqView<double> &, class tsa::LatticeView &) --> void", pybind11::arg("InputData"), pybind11::arg("LatView"));
-		cl.def("GetOrder", (unsigned int (tsa::LSLLearning::*)()) &tsa::LSLLearning::GetOrder, "C++: tsa::LSLLearning::GetOrder() --> unsigned int");
-		cl.def("GetParcorForward", (double (tsa::LSLLearning::*)(unsigned int)) &tsa::LSLLearning::GetParcorForward, "C++: tsa::LSLLearning::GetParcorForward(unsigned int) --> double", pybind11::arg("j"));
-		cl.def("GetParcorBackward", (double (tsa::LSLLearning::*)(unsigned int)) &tsa::LSLLearning::GetParcorBackward, "C++: tsa::LSLLearning::GetParcorBackward(unsigned int) --> double", pybind11::arg("j"));
-		cl.def("GetErrorForward", (double (tsa::LSLLearning::*)(unsigned int, unsigned int)) &tsa::LSLLearning::GetErrorForward, "C++: tsa::LSLLearning::GetErrorForward(unsigned int, unsigned int) --> double", pybind11::arg("i"), pybind11::arg("j"));
-		cl.def("GetErrorBackward", (double (tsa::LSLLearning::*)(unsigned int, unsigned int)) &tsa::LSLLearning::GetErrorBackward, "C++: tsa::LSLLearning::GetErrorBackward(unsigned int, unsigned int) --> double", pybind11::arg("i"), pybind11::arg("j"));
-		cl.def("GetEpf", (double (tsa::LSLLearning::*)(unsigned int, unsigned int)) &tsa::LSLLearning::GetEpf, "C++: tsa::LSLLearning::GetEpf(unsigned int, unsigned int) --> double", pybind11::arg("i"), pybind11::arg("j"));
-		cl.def("GetEpb", (double (tsa::LSLLearning::*)(unsigned int, unsigned int)) &tsa::LSLLearning::GetEpb, "C++: tsa::LSLLearning::GetEpb(unsigned int, unsigned int) --> double", pybind11::arg("i"), pybind11::arg("j"));
-		cl.def("GetGamma", (double (tsa::LSLLearning::*)(unsigned int)) &tsa::LSLLearning::GetGamma, "C++: tsa::LSLLearning::GetGamma(unsigned int) --> double", pybind11::arg("j"));
-		cl.def("GetStatus", (unsigned int (tsa::LSLLearning::*)()) &tsa::LSLLearning::GetStatus, "C++: tsa::LSLLearning::GetStatus() --> unsigned int");
-		cl.def("GetSigma", (double (tsa::LSLLearning::*)()) &tsa::LSLLearning::GetSigma, "C++: tsa::LSLLearning::GetSigma() --> double");
-		cl.def("Load", [](tsa::LSLLearning &o, const char * a0) -> void { return o.Load(a0); }, "", pybind11::arg("filename"));
-		cl.def("Load", (void (tsa::LSLLearning::*)(const char *, const char *)) &tsa::LSLLearning::Load, "C++: tsa::LSLLearning::Load(const char *, const char *) --> void", pybind11::arg("filename"), pybind11::arg("fmt"));
-		cl.def("Save", [](tsa::LSLLearning &o, const char * a0) -> void { return o.Save(a0); }, "", pybind11::arg("filename"));
-		cl.def("Save", (void (tsa::LSLLearning::*)(const char *, const char *)) &tsa::LSLLearning::Save, "C++: tsa::LSLLearning::Save(const char *, const char *) --> void", pybind11::arg("filename"), pybind11::arg("fmt"));
-	}
 	{ // tsa::NotchWidrow file:NotchWidrow.hpp line:71
 		pybind11::class_<tsa::NotchWidrow, std::shared_ptr<tsa::NotchWidrow>, tsa::AlgoBase> cl(M("tsa"), "NotchWidrow", "Implement the lines removal using adaptive notch filters, with the Least Mean Squared method, Widrow's like.");
 		cl.def( pybind11::init( [](tsa::NotchWidrow const &o){ return new tsa::NotchWidrow(o); } ) );

@@ -17,7 +17,6 @@ Documentation
      libs/DoubleWhitening.rst
      libs/EventFullFeatured.rst
      libs/LatticeFilter.rst
-     libs/LSLLearning.rst
      libs/NotchWidrow.rst
      libs/Parcor2AR.rst
      libs/RLSCanceler.rst
