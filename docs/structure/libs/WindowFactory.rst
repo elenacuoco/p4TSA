@@ -1,5 +1,0 @@
-WindowFactory
-=============
-
-.. doxygenfile:: WindowFactory.hpp
-

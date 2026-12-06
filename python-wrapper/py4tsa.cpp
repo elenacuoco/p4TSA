@@ -1043,8 +1043,6 @@ void bind_AlgoExceptions(std::function< pybind11::module &(std::string const &na
 #include <ArDurbinEstimator.hpp>
 #include <Arma2Psd.hpp>
 #include <Arma2TF.hpp>
-#include <BartlettWindow.hpp>
-#include <BaseWindow.hpp>
 #include <LatticeView.hpp>
 #include <MYWE.hpp>
 #include <Parcor2AR.hpp>
@@ -1074,148 +1072,6 @@ void bind_AlgoExceptions(std::function< pybind11::module &(std::string const &na
 	PYBIND11_DECLARE_HOLDER_TYPE(T, T*)
 	PYBIND11_MAKE_OPAQUE(std::shared_ptr<void>)
 #endif
-
-// tsa::BaseWindow file:BaseWindow.hpp line:74
-struct PyCallBack_tsa_BaseWindow : public tsa::BaseWindow {
-	using tsa::BaseWindow::BaseWindow;
-
-	void operator()(class tsa::SeqView<double> & a0) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::BaseWindow *>(this), "__call__");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return BaseWindow::operator()(a0);
-	}
-	void operator()(class tsa::SeqView<double> & a0, class tsa::SeqView<double> & a1) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::BaseWindow *>(this), "__call__");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1);
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return BaseWindow::operator()(a0, a1);
-	}
-	void Resize(unsigned int a0) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::BaseWindow *>(this), "Resize");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return BaseWindow::Resize(a0);
-	}
-	void Normalize() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::BaseWindow *>(this), "Normalize");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return BaseWindow::Normalize();
-	}
-	void FillWindow() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::BaseWindow *>(this), "FillWindow");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return BaseWindow::FillWindow();
-	}
-};
-
-// tsa::BartlettWindow file:BartlettWindow.hpp line:68
-struct PyCallBack_tsa_BartlettWindow : public tsa::BartlettWindow {
-	using tsa::BartlettWindow::BartlettWindow;
-
-	void operator()(class tsa::SeqView<double> & a0) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::BartlettWindow *>(this), "__call__");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return BartlettWindow::operator()(a0);
-	}
-	void operator()(class tsa::SeqView<double> & a0, class tsa::SeqView<double> & a1) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::BartlettWindow *>(this), "__call__");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1);
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return BartlettWindow::operator()(a0, a1);
-	}
-	void Resize(unsigned int a0) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::BartlettWindow *>(this), "Resize");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return BartlettWindow::Resize(a0);
-	}
-	void Normalize() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::BartlettWindow *>(this), "Normalize");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return BaseWindow::Normalize();
-	}
-	void FillWindow() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::BartlettWindow *>(this), "FillWindow");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return BaseWindow::FillWindow();
-	}
-};
 
 void bind_Parcor2AR(std::function< pybind11::module &(std::string const &namespace_) > &M)
 {
@@ -1304,42 +1160,11 @@ void bind_Parcor2AR(std::function< pybind11::module &(std::string const &namespa
 		cl.def( pybind11::init( [](tsa::ARMAfit const &o){ return new tsa::ARMAfit(o); } ) );
 		cl.def("assign", (class tsa::ARMAfit & (tsa::ARMAfit::*)(const class tsa::ARMAfit &)) &tsa::ARMAfit::operator=, "Assignement operator\n\n \n The instance to be assigned from\n\n \n a reference to a new object\n\nC++: tsa::ARMAfit::operator=(const class tsa::ARMAfit &) --> class tsa::ARMAfit &", pybind11::return_value_policy::automatic, pybind11::arg("from"));
 	}
-	{ // tsa::BaseWindow file:BaseWindow.hpp line:74
-		pybind11::class_<tsa::BaseWindow, std::shared_ptr<tsa::BaseWindow>, PyCallBack_tsa_BaseWindow, tsa::AlgoBase> cl(M("tsa"), "BaseWindow", "Base class for various windowing algorithms\n\n ");
-		cl.def( pybind11::init<unsigned int>(), pybind11::arg("size") );
-
-		cl.def( pybind11::init( [](PyCallBack_tsa_BaseWindow const &o){ return new PyCallBack_tsa_BaseWindow(o); } ) );
-		cl.def( pybind11::init( [](tsa::BaseWindow const &o){ return new tsa::BaseWindow(o); } ) );
-		cl.def_static("CrossAverage", (double (*)(class tsa::BaseWindow &, class tsa::BaseWindow &)) &tsa::BaseWindow::CrossAverage, "C++: tsa::BaseWindow::CrossAverage(class tsa::BaseWindow &, class tsa::BaseWindow &) --> double", pybind11::arg("w1"), pybind11::arg("w2"));
-		cl.def_static("CrossSquareAverage", (double (*)(class tsa::BaseWindow &, class tsa::BaseWindow &)) &tsa::BaseWindow::CrossSquareAverage, "C++: tsa::BaseWindow::CrossSquareAverage(class tsa::BaseWindow &, class tsa::BaseWindow &) --> double", pybind11::arg("w1"), pybind11::arg("w2"));
-		cl.def("__call__", (void (tsa::BaseWindow::*)(class tsa::SeqView<double> &)) &tsa::BaseWindow::operator(), "C++: tsa::BaseWindow::operator()(class tsa::SeqView<double> &) --> void", pybind11::arg("v1"));
-		cl.def("__call__", (void (tsa::BaseWindow::*)(class tsa::SeqView<double> &, class tsa::SeqView<double> &)) &tsa::BaseWindow::operator(), "C++: tsa::BaseWindow::operator()(class tsa::SeqView<double> &, class tsa::SeqView<double> &) --> void", pybind11::arg("v1"), pybind11::arg("v2"));
-		cl.def("__call__", (double (tsa::BaseWindow::*)(int)) &tsa::BaseWindow::operator(), "Get the value of the window at a given index.\n\n \n \n\n the value of the window at the given plage\n\nC++: tsa::BaseWindow::operator()(int) --> double", pybind11::arg("i"));
-		cl.def("Resize", (void (tsa::BaseWindow::*)(unsigned int)) &tsa::BaseWindow::Resize, "Resize the window dimension.\n\n \n new size for the window\n\nC++: tsa::BaseWindow::Resize(unsigned int) --> void", pybind11::arg("size"));
-		cl.def("GetSize", (unsigned int (tsa::BaseWindow::*)()) &tsa::BaseWindow::GetSize, "Get the actual size of the window.\n\n \n \n\n the actual size of the window\n\nC++: tsa::BaseWindow::GetSize() --> unsigned int");
-		cl.def("Normalize", (void (tsa::BaseWindow::*)()) &tsa::BaseWindow::Normalize, "C++: tsa::BaseWindow::Normalize() --> void");
-		cl.def("assign", (class tsa::BaseWindow & (tsa::BaseWindow::*)(const class tsa::BaseWindow &)) &tsa::BaseWindow::operator=, "C++: tsa::BaseWindow::operator=(const class tsa::BaseWindow &) --> class tsa::BaseWindow &", pybind11::return_value_policy::automatic, pybind11::arg(""));
-	}
-	{ // tsa::BartlettWindow file:BartlettWindow.hpp line:68
-		pybind11::class_<tsa::BartlettWindow, std::shared_ptr<tsa::BartlettWindow>, PyCallBack_tsa_BartlettWindow, tsa::BaseWindow> cl(M("tsa"), "BartlettWindow", "Bartlett windowing algorithm");
-		cl.def( pybind11::init<int>(), pybind11::arg("size") );
-
-		cl.def( pybind11::init<int, const std::string &>(), pybind11::arg("size"), pybind11::arg("") );
-
-		cl.def( pybind11::init( [](PyCallBack_tsa_BartlettWindow const &o){ return new PyCallBack_tsa_BartlettWindow(o); } ) );
-		cl.def( pybind11::init( [](tsa::BartlettWindow const &o){ return new tsa::BartlettWindow(o); } ) );
-		cl.def("__call__", (void (tsa::BartlettWindow::*)(class tsa::SeqView<double> &)) &tsa::BartlettWindow::operator(), "Apply the window to a given time view.\n\n \n the time view \n\nC++: tsa::BartlettWindow::operator()(class tsa::SeqView<double> &) --> void", pybind11::arg("v1"));
-		cl.def("__call__", (void (tsa::BartlettWindow::*)(class tsa::SeqView<double> &, class tsa::SeqView<double> &)) &tsa::BartlettWindow::operator(), "Apply a window to an input view and write the results on a \n output view.\n\n \n the input view\n \n\n the output view\n\n         \n\nC++: tsa::BartlettWindow::operator()(class tsa::SeqView<double> &, class tsa::SeqView<double> &) --> void", pybind11::arg("v1"), pybind11::arg("v2"));
-		cl.def("Resize", (void (tsa::BartlettWindow::*)(unsigned int)) &tsa::BartlettWindow::Resize, "Resize the window dimension.\n\n \n new size for the window\n\nC++: tsa::BartlettWindow::Resize(unsigned int) --> void", pybind11::arg("size"));
-		cl.def("assign", (class tsa::BartlettWindow & (tsa::BartlettWindow::*)(const class tsa::BartlettWindow &)) &tsa::BartlettWindow::operator=, "C++: tsa::BartlettWindow::operator=(const class tsa::BartlettWindow &) --> class tsa::BartlettWindow &", pybind11::return_value_policy::automatic, pybind11::arg(""));
-	}
 }
 
 
 // File: BaseFFT.cpp
 #include <BaseFFT.hpp>
-#include <BaseWindow.hpp>
-#include <BisquareWindow.hpp>
 #include <ButterworthFilter.hpp>
 #include <SeqView.hpp>
 #include <boost/numeric/ublas/functional.hpp>
@@ -1381,77 +1206,6 @@ struct PyCallBack_tsa_BaseFFT : public tsa::BaseFFT {
 	}
 };
 
-// tsa::BisquareWindow file:BisquareWindow.hpp line:69
-struct PyCallBack_tsa_BisquareWindow : public tsa::BisquareWindow {
-	using tsa::BisquareWindow::BisquareWindow;
-
-	void operator()(class tsa::SeqView<double> & a0) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::BisquareWindow *>(this), "__call__");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return BisquareWindow::operator()(a0);
-	}
-	void operator()(class tsa::SeqView<double> & a0, class tsa::SeqView<double> & a1) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::BisquareWindow *>(this), "__call__");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1);
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return BisquareWindow::operator()(a0, a1);
-	}
-	void Resize(unsigned int a0) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::BisquareWindow *>(this), "Resize");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return BisquareWindow::Resize(a0);
-	}
-	void Normalize() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::BisquareWindow *>(this), "Normalize");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return BaseWindow::Normalize();
-	}
-	void FillWindow() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::BisquareWindow *>(this), "FillWindow");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return BaseWindow::FillWindow();
-	}
-};
-
 void bind_BaseFFT(std::function< pybind11::module &(std::string const &namespace_) > &M)
 {
 	// tsa::FFTPlanningMode file:BaseFFT.hpp line:71
@@ -1481,19 +1235,6 @@ void bind_BaseFFT(std::function< pybind11::module &(std::string const &namespace
 		cl.def("SetPreserveInput", (void (tsa::BaseFFT::*)(bool)) &tsa::BaseFFT::SetPreserveInput, "Request that the input buffer is preserved during the transformation.\n No new plan is generated.\n\n \n true (default) if input buffer must be preserved, false otherwise\n\nC++: tsa::BaseFFT::SetPreserveInput(bool) --> void", pybind11::arg("flag"));
 		cl.def("assign", (class tsa::BaseFFT & (tsa::BaseFFT::*)(const class tsa::BaseFFT &)) &tsa::BaseFFT::operator=, "C++: tsa::BaseFFT::operator=(const class tsa::BaseFFT &) --> class tsa::BaseFFT &", pybind11::return_value_policy::automatic, pybind11::arg(""));
 	}
-	{ // tsa::BisquareWindow file:BisquareWindow.hpp line:69
-		pybind11::class_<tsa::BisquareWindow, std::shared_ptr<tsa::BisquareWindow>, PyCallBack_tsa_BisquareWindow, tsa::BaseWindow> cl(M("tsa"), "BisquareWindow", "Bisquare windowing algorithm\n\n ");
-		cl.def( pybind11::init<int>(), pybind11::arg("size") );
-
-		cl.def( pybind11::init<int, const std::string &>(), pybind11::arg("size"), pybind11::arg("") );
-
-		cl.def( pybind11::init( [](PyCallBack_tsa_BisquareWindow const &o){ return new PyCallBack_tsa_BisquareWindow(o); } ) );
-		cl.def( pybind11::init( [](tsa::BisquareWindow const &o){ return new tsa::BisquareWindow(o); } ) );
-		cl.def("__call__", (void (tsa::BisquareWindow::*)(class tsa::SeqView<double> &)) &tsa::BisquareWindow::operator(), "Apply the window to a given time view.\n\n \n the time view \n\nC++: tsa::BisquareWindow::operator()(class tsa::SeqView<double> &) --> void", pybind11::arg("v1"));
-		cl.def("__call__", (void (tsa::BisquareWindow::*)(class tsa::SeqView<double> &, class tsa::SeqView<double> &)) &tsa::BisquareWindow::operator(), "Apply a window to an input view and write the results on a \n output view.\n\n \n the input view\n \n\n the output view\n\n         \n\nC++: tsa::BisquareWindow::operator()(class tsa::SeqView<double> &, class tsa::SeqView<double> &) --> void", pybind11::arg("v1"), pybind11::arg("v2"));
-		cl.def("Resize", (void (tsa::BisquareWindow::*)(unsigned int)) &tsa::BisquareWindow::Resize, "Resize the window dimension.\n\n \n new size for the window\n\nC++: tsa::BisquareWindow::Resize(unsigned int) --> void", pybind11::arg("size"));
-		cl.def("assign", (class tsa::BisquareWindow & (tsa::BisquareWindow::*)(const class tsa::BisquareWindow &)) &tsa::BisquareWindow::operator=, "C++: tsa::BisquareWindow::operator=(const class tsa::BisquareWindow &) --> class tsa::BisquareWindow &", pybind11::return_value_policy::automatic, pybind11::arg(""));
-	}
 	{ // tsa::ButterworthFilter file:ButterworthFilter.hpp line:74
 		pybind11::class_<tsa::ButterworthFilter, std::shared_ptr<tsa::ButterworthFilter>, tsa::AlgoBase> cl(M("tsa"), "ButterworthFilter", "A generator of random normal numbers.\n\n     ");
 		cl.def( pybind11::init<double, int>(), pybind11::arg("freq"), pybind11::arg("order") );
@@ -1508,9 +1249,6 @@ void bind_BaseFFT(std::function< pybind11::module &(std::string const &namespace
 // File: BLInterpolation.cpp
 #include <BLInterpolation.hpp>
 #include <BaseFFT.hpp>
-#include <BaseWindow.hpp>
-#include <Cs2HammingWindow.hpp>
-#include <Cs2HannWindow.hpp>
 #include <DCT.hpp>
 #include <DST.hpp>
 #include <FifoBuffer.hpp>
@@ -1538,148 +1276,6 @@ void bind_BaseFFT(std::function< pybind11::module &(std::string const &namespace
 	PYBIND11_DECLARE_HOLDER_TYPE(T, T*)
 	PYBIND11_MAKE_OPAQUE(std::shared_ptr<void>)
 #endif
-
-// tsa::Cs2HammingWindow file:Cs2HammingWindow.hpp line:73
-struct PyCallBack_tsa_Cs2HammingWindow : public tsa::Cs2HammingWindow {
-	using tsa::Cs2HammingWindow::Cs2HammingWindow;
-
-	void operator()(class tsa::SeqView<double> & a0) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::Cs2HammingWindow *>(this), "__call__");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return Cs2HammingWindow::operator()(a0);
-	}
-	void operator()(class tsa::SeqView<double> & a0, class tsa::SeqView<double> & a1) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::Cs2HammingWindow *>(this), "__call__");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1);
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return Cs2HammingWindow::operator()(a0, a1);
-	}
-	void Resize(unsigned int a0) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::Cs2HammingWindow *>(this), "Resize");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return Cs2HammingWindow::Resize(a0);
-	}
-	void Normalize() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::Cs2HammingWindow *>(this), "Normalize");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return BaseWindow::Normalize();
-	}
-	void FillWindow() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::Cs2HammingWindow *>(this), "FillWindow");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return BaseWindow::FillWindow();
-	}
-};
-
-// tsa::Cs2HannWindow file:Cs2HannWindow.hpp line:73
-struct PyCallBack_tsa_Cs2HannWindow : public tsa::Cs2HannWindow {
-	using tsa::Cs2HannWindow::Cs2HannWindow;
-
-	void operator()(class tsa::SeqView<double> & a0) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::Cs2HannWindow *>(this), "__call__");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return Cs2HannWindow::operator()(a0);
-	}
-	void operator()(class tsa::SeqView<double> & a0, class tsa::SeqView<double> & a1) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::Cs2HannWindow *>(this), "__call__");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1);
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return Cs2HannWindow::operator()(a0, a1);
-	}
-	void Resize(unsigned int a0) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::Cs2HannWindow *>(this), "Resize");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return Cs2HannWindow::Resize(a0);
-	}
-	void Normalize() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::Cs2HannWindow *>(this), "Normalize");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return BaseWindow::Normalize();
-	}
-	void FillWindow() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::Cs2HannWindow *>(this), "FillWindow");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return BaseWindow::FillWindow();
-	}
-};
 
 // tsa::DCT file:DCT.hpp line:73
 struct PyCallBack_tsa_DCT : public tsa::DCT {
@@ -1759,33 +1355,6 @@ void bind_BLInterpolation(std::function< pybind11::module &(std::string const &n
 		cl.def("GetDataAvailable", (long (tsa::BLInterpolation::*)()) &tsa::BLInterpolation::GetDataAvailable, "C++: tsa::BLInterpolation::GetDataAvailable() --> long");
 		cl.def("GetStartTime", (double (tsa::BLInterpolation::*)()) &tsa::BLInterpolation::GetStartTime, "Start time of the next sequence of resampled data.\n\n \n \n\n the start time of the next sequence of resampled data\n\nC++: tsa::BLInterpolation::GetStartTime() --> double");
 	}
-	{ // tsa::Cs2HammingWindow file:Cs2HammingWindow.hpp line:73
-		pybind11::class_<tsa::Cs2HammingWindow, std::shared_ptr<tsa::Cs2HammingWindow>, PyCallBack_tsa_Cs2HammingWindow, tsa::BaseWindow> cl(M("tsa"), "Cs2HammingWindow", "Cs2Hamming windowing algorithm");
-		cl.def( pybind11::init<int>(), pybind11::arg("size") );
-
-		cl.def( pybind11::init<int, const std::string &>(), pybind11::arg("size"), pybind11::arg("") );
-
-		cl.def( pybind11::init( [](PyCallBack_tsa_Cs2HammingWindow const &o){ return new PyCallBack_tsa_Cs2HammingWindow(o); } ) );
-		cl.def( pybind11::init( [](tsa::Cs2HammingWindow const &o){ return new tsa::Cs2HammingWindow(o); } ) );
-		cl.def("__call__", (void (tsa::Cs2HammingWindow::*)(class tsa::SeqView<double> &)) &tsa::Cs2HammingWindow::operator(), "Apply the window to a given time view.\n\n \n the time view \n\nC++: tsa::Cs2HammingWindow::operator()(class tsa::SeqView<double> &) --> void", pybind11::arg("v1"));
-		cl.def("__call__", (void (tsa::Cs2HammingWindow::*)(class tsa::SeqView<double> &, class tsa::SeqView<double> &)) &tsa::Cs2HammingWindow::operator(), "Apply a window to an input view and write the results on a \n output view.\n\n \n the input view\n \n\n the output view\n\n         \n\nC++: tsa::Cs2HammingWindow::operator()(class tsa::SeqView<double> &, class tsa::SeqView<double> &) --> void", pybind11::arg("v1"), pybind11::arg("v2"));
-		cl.def("Resize", (void (tsa::Cs2HammingWindow::*)(unsigned int)) &tsa::Cs2HammingWindow::Resize, "Resize the window dimension.\n\n \n new size for the window\n\nC++: tsa::Cs2HammingWindow::Resize(unsigned int) --> void", pybind11::arg("size"));
-		cl.def("__call__", (double (tsa::Cs2HammingWindow::*)(int)) &tsa::Cs2HammingWindow::operator(), "Get the value of the window at a given index.\n\n \n \n\n the value of the window at the given plage\n\nC++: tsa::Cs2HammingWindow::operator()(int) --> double", pybind11::arg("i"));
-		cl.def("assign", (class tsa::Cs2HammingWindow & (tsa::Cs2HammingWindow::*)(const class tsa::Cs2HammingWindow &)) &tsa::Cs2HammingWindow::operator=, "C++: tsa::Cs2HammingWindow::operator=(const class tsa::Cs2HammingWindow &) --> class tsa::Cs2HammingWindow &", pybind11::return_value_policy::automatic, pybind11::arg(""));
-	}
-	{ // tsa::Cs2HannWindow file:Cs2HannWindow.hpp line:73
-		pybind11::class_<tsa::Cs2HannWindow, std::shared_ptr<tsa::Cs2HannWindow>, PyCallBack_tsa_Cs2HannWindow, tsa::BaseWindow> cl(M("tsa"), "Cs2HannWindow", "Cs2Hann windowing algorithm");
-		cl.def( pybind11::init<int>(), pybind11::arg("size") );
-
-		cl.def( pybind11::init<int, const std::string &>(), pybind11::arg("size"), pybind11::arg("") );
-
-		cl.def( pybind11::init( [](PyCallBack_tsa_Cs2HannWindow const &o){ return new PyCallBack_tsa_Cs2HannWindow(o); } ) );
-		cl.def( pybind11::init( [](tsa::Cs2HannWindow const &o){ return new tsa::Cs2HannWindow(o); } ) );
-		cl.def("__call__", (void (tsa::Cs2HannWindow::*)(class tsa::SeqView<double> &)) &tsa::Cs2HannWindow::operator(), "Apply the window to a given time view.\n\n \n the time view \n\nC++: tsa::Cs2HannWindow::operator()(class tsa::SeqView<double> &) --> void", pybind11::arg("v1"));
-		cl.def("__call__", (void (tsa::Cs2HannWindow::*)(class tsa::SeqView<double> &, class tsa::SeqView<double> &)) &tsa::Cs2HannWindow::operator(), "Apply a window to an input view and write the results on a \n output view.\n\n \n the input view\n \n\n the output view\n\n         \n\nC++: tsa::Cs2HannWindow::operator()(class tsa::SeqView<double> &, class tsa::SeqView<double> &) --> void", pybind11::arg("v1"), pybind11::arg("v2"));
-		cl.def("Resize", (void (tsa::Cs2HannWindow::*)(unsigned int)) &tsa::Cs2HannWindow::Resize, "Resize the window dimension.\n\n \n new size for the window\n\nC++: tsa::Cs2HannWindow::Resize(unsigned int) --> void", pybind11::arg("size"));
-		cl.def("assign", (class tsa::Cs2HannWindow & (tsa::Cs2HannWindow::*)(const class tsa::Cs2HannWindow &)) &tsa::Cs2HannWindow::operator=, "C++: tsa::Cs2HannWindow::operator=(const class tsa::Cs2HannWindow &) --> class tsa::Cs2HannWindow &", pybind11::return_value_policy::automatic, pybind11::arg(""));
-	}
 	{ // tsa::DCT file:DCT.hpp line:73
 		pybind11::class_<tsa::DCT, std::shared_ptr<tsa::DCT>, PyCallBack_tsa_DCT, tsa::BaseFFT> cl(M("tsa"), "DCT", "Multichannel Discrete Cosine Transform.");
 		cl.def( pybind11::init( [](){ return new tsa::DCT(); }, [](){ return new PyCallBack_tsa_DCT(); } ), "doc");
@@ -1846,13 +1415,11 @@ void bind_BLInterpolation(std::function< pybind11::module &(std::string const &n
 
 // File: DoubleWhitening.cpp
 #include <BaseFFT.hpp>
-#include <BaseWindow.hpp>
 #include <ClusterizedEventFullFeatured.hpp>
 #include <DoubleWhitening.hpp>
 #include <EventDescription.hpp>
 #include <EventFullFeatured.hpp>
 #include <InverseRealFFT.hpp>
-#include <KaiserWindow.hpp>
 #include <LatticeFilter.hpp>
 #include <LatticeView.hpp>
 #include <SeqView.hpp>
@@ -1898,77 +1465,6 @@ struct PyCallBack_tsa_InverseRealFFT : public tsa::InverseRealFFT {
 			else return pybind11::detail::cast_safe<void>(std::move(o));
 		}
 		return InverseRealFFT::MakePlan();
-	}
-};
-
-// tsa::KaiserWindow file:KaiserWindow.hpp line:77
-struct PyCallBack_tsa_KaiserWindow : public tsa::KaiserWindow {
-	using tsa::KaiserWindow::KaiserWindow;
-
-	void operator()(class tsa::SeqView<double> & a0) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::KaiserWindow *>(this), "__call__");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return KaiserWindow::operator()(a0);
-	}
-	void operator()(class tsa::SeqView<double> & a0, class tsa::SeqView<double> & a1) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::KaiserWindow *>(this), "__call__");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1);
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return KaiserWindow::operator()(a0, a1);
-	}
-	void Resize(unsigned int a0) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::KaiserWindow *>(this), "Resize");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return KaiserWindow::Resize(a0);
-	}
-	void Normalize() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::KaiserWindow *>(this), "Normalize");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return BaseWindow::Normalize();
-	}
-	void FillWindow() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::KaiserWindow *>(this), "FillWindow");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return BaseWindow::FillWindow();
 	}
 };
 
@@ -2084,20 +1580,6 @@ void bind_DoubleWhitening(std::function< pybind11::module &(std::string const &n
 		cl.def("__call__", (void (tsa::InverseRealFFT::*)(class tsa::SeqView<class std::complex<double> > &, class tsa::SeqView<double> &)) &tsa::InverseRealFFT::operator(), "Apply the transformation on the data\n\n \n a reference to the buffer containing the input data\n \n\n a reference to the buffer containing the input data\n\n \n a reference to this instance of the class\n\nC++: tsa::InverseRealFFT::operator()(class tsa::SeqView<class std::complex<double> > &, class tsa::SeqView<double> &) --> void", pybind11::arg("in"), pybind11::arg("out"));
 		cl.def("MakePlan", (void (tsa::InverseRealFFT::*)()) &tsa::InverseRealFFT::MakePlan, "Make a new plan, with the current parameters.\n\n \n std::runtime_error The new plan cannot be created\n\nC++: tsa::InverseRealFFT::MakePlan() --> void");
 		cl.def("assign", (class tsa::InverseRealFFT & (tsa::InverseRealFFT::*)(const class tsa::InverseRealFFT &)) &tsa::InverseRealFFT::operator=, "C++: tsa::InverseRealFFT::operator=(const class tsa::InverseRealFFT &) --> class tsa::InverseRealFFT &", pybind11::return_value_policy::automatic, pybind11::arg(""));
-	}
-	{ // tsa::KaiserWindow file:KaiserWindow.hpp line:77
-		pybind11::class_<tsa::KaiserWindow, std::shared_ptr<tsa::KaiserWindow>, PyCallBack_tsa_KaiserWindow, tsa::BaseWindow> cl(M("tsa"), "KaiserWindow", "Kaiser windowing algorithm\n Harris, F. J. \"On the Use of Windows for Harmonic Analysis with the Discrete Fourier Transform.\" \n Proceedings of the IEEE. Vol. 66 (January 1978). pp. 66-67.");
-		cl.def( pybind11::init<int>(), pybind11::arg("size") );
-
-		cl.def( pybind11::init<int, const std::string &>(), pybind11::arg("size"), pybind11::arg("par") );
-
-		cl.def( pybind11::init( [](PyCallBack_tsa_KaiserWindow const &o){ return new PyCallBack_tsa_KaiserWindow(o); } ) );
-		cl.def( pybind11::init( [](tsa::KaiserWindow const &o){ return new tsa::KaiserWindow(o); } ) );
-		cl.def("__call__", (void (tsa::KaiserWindow::*)(class tsa::SeqView<double> &)) &tsa::KaiserWindow::operator(), "Apply the window to a given time view.\n\n \n the time view \n\nC++: tsa::KaiserWindow::operator()(class tsa::SeqView<double> &) --> void", pybind11::arg("v1"));
-		cl.def("__call__", (void (tsa::KaiserWindow::*)(class tsa::SeqView<double> &, class tsa::SeqView<double> &)) &tsa::KaiserWindow::operator(), "Apply a window to an input view and write the results on a \n output view.\n\n \n the input view\n \n\n the output view\n\n         \n\nC++: tsa::KaiserWindow::operator()(class tsa::SeqView<double> &, class tsa::SeqView<double> &) --> void", pybind11::arg("v1"), pybind11::arg("v2"));
-		cl.def("Resize", (void (tsa::KaiserWindow::*)(unsigned int)) &tsa::KaiserWindow::Resize, "Resize the window dimension.\n\n \n new size for the window\n\nC++: tsa::KaiserWindow::Resize(unsigned int) --> void", pybind11::arg("size"));
-		cl.def("__call__", (double (tsa::KaiserWindow::*)(int)) &tsa::KaiserWindow::operator(), "Get the value of the window at a given index.\n\n \n \n\n the value of the window at the given plage\n\nC++: tsa::KaiserWindow::operator()(int) --> double", pybind11::arg("i"));
-		cl.def("assign", (class tsa::KaiserWindow & (tsa::KaiserWindow::*)(const class tsa::KaiserWindow &)) &tsa::KaiserWindow::operator=, "C++: tsa::KaiserWindow::operator=(const class tsa::KaiserWindow &) --> class tsa::KaiserWindow &", pybind11::return_value_policy::automatic, pybind11::arg(""));
 	}
 	{ // tsa::LatticeFilter file:LatticeFilter.hpp line:77
 		pybind11::class_<tsa::LatticeFilter, std::shared_ptr<tsa::LatticeFilter>, tsa::AlgoBase> cl(M("tsa"), "LatticeFilter", "Implement the lattice filter\n\n     ");
@@ -2278,11 +1760,8 @@ void bind_LSLLearning(std::function< pybind11::module &(std::string const &names
 
 
 // File: TF2Psd.cpp
-#include <BaseWindow.hpp>
 #include <SeqView.hpp>
 #include <TF2Psd.hpp>
-#include <TukeyHannWindow.hpp>
-#include <TukeyWindow.hpp>
 #include <boost/numeric/ublas/functional.hpp>
 #include <boost/numeric/ublas/matrix.hpp>
 #include <boost/numeric/ublas/storage.hpp>
@@ -2303,148 +1782,6 @@ void bind_LSLLearning(std::function< pybind11::module &(std::string const &names
 	PYBIND11_MAKE_OPAQUE(std::shared_ptr<void>)
 #endif
 
-// tsa::TukeyWindow file:TukeyWindow.hpp line:76
-struct PyCallBack_tsa_TukeyWindow : public tsa::TukeyWindow {
-	using tsa::TukeyWindow::TukeyWindow;
-
-	void operator()(class tsa::SeqView<double> & a0) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::TukeyWindow *>(this), "__call__");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return TukeyWindow::operator()(a0);
-	}
-	void operator()(class tsa::SeqView<double> & a0, class tsa::SeqView<double> & a1) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::TukeyWindow *>(this), "__call__");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1);
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return TukeyWindow::operator()(a0, a1);
-	}
-	void Resize(unsigned int a0) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::TukeyWindow *>(this), "Resize");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return TukeyWindow::Resize(a0);
-	}
-	void Normalize() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::TukeyWindow *>(this), "Normalize");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return BaseWindow::Normalize();
-	}
-	void FillWindow() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::TukeyWindow *>(this), "FillWindow");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return BaseWindow::FillWindow();
-	}
-};
-
-// tsa::TukeyHannWindow file:TukeyHannWindow.hpp line:68
-struct PyCallBack_tsa_TukeyHannWindow : public tsa::TukeyHannWindow {
-	using tsa::TukeyHannWindow::TukeyHannWindow;
-
-	void operator()(class tsa::SeqView<double> & a0) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::TukeyHannWindow *>(this), "__call__");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return TukeyHannWindow::operator()(a0);
-	}
-	void operator()(class tsa::SeqView<double> & a0, class tsa::SeqView<double> & a1) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::TukeyHannWindow *>(this), "__call__");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1);
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return TukeyHannWindow::operator()(a0, a1);
-	}
-	void Resize(unsigned int a0) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::TukeyHannWindow *>(this), "Resize");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return TukeyHannWindow::Resize(a0);
-	}
-	void Normalize() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::TukeyHannWindow *>(this), "Normalize");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return BaseWindow::Normalize();
-	}
-	void FillWindow() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::TukeyHannWindow *>(this), "FillWindow");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return BaseWindow::FillWindow();
-	}
-};
-
 void bind_TF2Psd(std::function< pybind11::module &(std::string const &namespace_) > &M)
 {
 	{ // tsa::TF2PSD file:TF2Psd.hpp line:71
@@ -2458,38 +1795,10 @@ void bind_TF2Psd(std::function< pybind11::module &(std::string const &namespace_
 		cl.def("SetSquared", [](tsa::TF2PSD &o) -> void { return o.SetSquared(); }, "");
 		cl.def("SetSquared", (void (tsa::TF2PSD::*)(bool)) &tsa::TF2PSD::SetSquared, "C++: tsa::TF2PSD::SetSquared(bool) --> void", pybind11::arg("squared"));
 	}
-	{ // tsa::TukeyWindow file:TukeyWindow.hpp line:76
-		pybind11::class_<tsa::TukeyWindow, std::shared_ptr<tsa::TukeyWindow>, PyCallBack_tsa_TukeyWindow, tsa::BaseWindow> cl(M("tsa"), "TukeyWindow", "Tukey windowing algorithm\n Harris, F. J. \"On the Use of Windows for Harmonic Analysis with the Discrete Fourier Transform.\" \n Proceedings of the IEEE. Vol. 66 (January 1978). pp. 66-67.");
-		cl.def( pybind11::init<int>(), pybind11::arg("size") );
-
-		cl.def( pybind11::init<int, const std::string &>(), pybind11::arg("size"), pybind11::arg("par") );
-
-		cl.def( pybind11::init( [](PyCallBack_tsa_TukeyWindow const &o){ return new PyCallBack_tsa_TukeyWindow(o); } ) );
-		cl.def( pybind11::init( [](tsa::TukeyWindow const &o){ return new tsa::TukeyWindow(o); } ) );
-		cl.def("__call__", (void (tsa::TukeyWindow::*)(class tsa::SeqView<double> &)) &tsa::TukeyWindow::operator(), "Apply the window to a given time view.\n\n \n the time view \n\nC++: tsa::TukeyWindow::operator()(class tsa::SeqView<double> &) --> void", pybind11::arg("v1"));
-		cl.def("__call__", (void (tsa::TukeyWindow::*)(class tsa::SeqView<double> &, class tsa::SeqView<double> &)) &tsa::TukeyWindow::operator(), "Apply a window to an input view and write the results on a \n output view.\n\n \n the input view\n \n\n the output view\n\n         \n\nC++: tsa::TukeyWindow::operator()(class tsa::SeqView<double> &, class tsa::SeqView<double> &) --> void", pybind11::arg("v1"), pybind11::arg("v2"));
-		cl.def("Resize", (void (tsa::TukeyWindow::*)(unsigned int)) &tsa::TukeyWindow::Resize, "Resize the window dimension.\n\n \n new size for the window\n\nC++: tsa::TukeyWindow::Resize(unsigned int) --> void", pybind11::arg("size"));
-		cl.def("__call__", (double (tsa::TukeyWindow::*)(int)) &tsa::TukeyWindow::operator(), "Get the value of the window at a given index.\n\n \n \n\n the value of the window at the given plage\n\nC++: tsa::TukeyWindow::operator()(int) --> double", pybind11::arg("i"));
-		cl.def("assign", (class tsa::TukeyWindow & (tsa::TukeyWindow::*)(const class tsa::TukeyWindow &)) &tsa::TukeyWindow::operator=, "C++: tsa::TukeyWindow::operator=(const class tsa::TukeyWindow &) --> class tsa::TukeyWindow &", pybind11::return_value_policy::automatic, pybind11::arg(""));
-	}
-	{ // tsa::TukeyHannWindow file:TukeyHannWindow.hpp line:68
-		pybind11::class_<tsa::TukeyHannWindow, std::shared_ptr<tsa::TukeyHannWindow>, PyCallBack_tsa_TukeyHannWindow, tsa::BaseWindow> cl(M("tsa"), "TukeyHannWindow", "TukeyHann windowing algorithm\n\n     ");
-		cl.def( pybind11::init<int>(), pybind11::arg("size") );
-
-		cl.def( pybind11::init<int, const std::string &>(), pybind11::arg("size"), pybind11::arg("p") );
-
-		cl.def( pybind11::init( [](PyCallBack_tsa_TukeyHannWindow const &o){ return new PyCallBack_tsa_TukeyHannWindow(o); } ) );
-		cl.def( pybind11::init( [](tsa::TukeyHannWindow const &o){ return new tsa::TukeyHannWindow(o); } ) );
-		cl.def("__call__", (void (tsa::TukeyHannWindow::*)(class tsa::SeqView<double> &)) &tsa::TukeyHannWindow::operator(), "Apply the window to a given time view.\n\n \n the time view \n\nC++: tsa::TukeyHannWindow::operator()(class tsa::SeqView<double> &) --> void", pybind11::arg("v1"));
-		cl.def("__call__", (void (tsa::TukeyHannWindow::*)(class tsa::SeqView<double> &, class tsa::SeqView<double> &)) &tsa::TukeyHannWindow::operator(), "Apply a window to an input view and write the results on a \n output view.\n\n \n the input view\n \n\n the output view\n\n         \n\nC++: tsa::TukeyHannWindow::operator()(class tsa::SeqView<double> &, class tsa::SeqView<double> &) --> void", pybind11::arg("v1"), pybind11::arg("v2"));
-		cl.def("Resize", (void (tsa::TukeyHannWindow::*)(unsigned int)) &tsa::TukeyHannWindow::Resize, "Resize the window dimension.\n\n \n new size for the window\n\nC++: tsa::TukeyHannWindow::Resize(unsigned int) --> void", pybind11::arg("size"));
-		cl.def("assign", (class tsa::TukeyHannWindow & (tsa::TukeyHannWindow::*)(const class tsa::TukeyHannWindow &)) &tsa::TukeyHannWindow::operator=, "C++: tsa::TukeyHannWindow::operator=(const class tsa::TukeyHannWindow &) --> class tsa::TukeyHannWindow &", pybind11::return_value_policy::automatic, pybind11::arg(""));
-	}
 }
 
 
 // File: WaveletThreshold.cpp
-#include <BaseWindow.hpp>
 #include <EventFullFeatured.hpp>
 #include <SeqView.hpp>
 #include <WDF2Classify.hpp>
@@ -2503,8 +1812,6 @@ void bind_TF2Psd(std::function< pybind11::module &(std::string const &namespace_
 #include <MeyerWavelet.hpp>
 #include <WaveletBases.hpp>
 #include <pybind11/numpy.h>
-#include <WelchWindow.hpp>
-#include <WindowFactory.hpp>
 #include <boost/numeric/ublas/functional.hpp>
 #include <boost/numeric/ublas/matrix.hpp>
 #include <boost/numeric/ublas/storage.hpp>
@@ -2525,77 +1832,6 @@ void bind_TF2Psd(std::function< pybind11::module &(std::string const &namespace_
 	PYBIND11_DECLARE_HOLDER_TYPE(T, T*)
 	PYBIND11_MAKE_OPAQUE(std::shared_ptr<void>)
 #endif
-
-// tsa::WelchWindow file:WelchWindow.hpp line:69
-struct PyCallBack_tsa_WelchWindow : public tsa::WelchWindow {
-	using tsa::WelchWindow::WelchWindow;
-
-	void operator()(class tsa::SeqView<double> & a0) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::WelchWindow *>(this), "__call__");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return WelchWindow::operator()(a0);
-	}
-	void operator()(class tsa::SeqView<double> & a0, class tsa::SeqView<double> & a1) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::WelchWindow *>(this), "__call__");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0, a1);
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return WelchWindow::operator()(a0, a1);
-	}
-	void Resize(unsigned int a0) override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::WelchWindow *>(this), "Resize");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>(a0);
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return WelchWindow::Resize(a0);
-	}
-	void Normalize() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::WelchWindow *>(this), "Normalize");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return BaseWindow::Normalize();
-	}
-	void FillWindow() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::WelchWindow *>(this), "FillWindow");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return BaseWindow::FillWindow();
-	}
-};
 
 void bind_WaveletThreshold(std::function< pybind11::module &(std::string const &namespace_) > &M)
 {
@@ -2994,28 +2230,6 @@ void bind_WaveletThreshold(std::function< pybind11::module &(std::string const &
 		cl.def("GetDataNeeded", (int (tsa::WDF2Reconstruct::*)()) &tsa::WDF2Reconstruct::GetDataNeeded, "Get the number of data needed in order to be able to \n call GetData successfully. If the returned value is less or \n equal than zero no data are needed.\n\n \n the needed data\n\nC++: tsa::WDF2Reconstruct::GetDataNeeded() --> int");
 		cl.def("assign", (class tsa::WDF2Reconstruct & (tsa::WDF2Reconstruct::*)(const class tsa::WDF2Reconstruct &)) &tsa::WDF2Reconstruct::operator=, "C++: tsa::WDF2Reconstruct::operator=(const class tsa::WDF2Reconstruct &) --> class tsa::WDF2Reconstruct &", pybind11::return_value_policy::automatic, pybind11::arg(""));
 	}
-	{ // tsa::WelchWindow file:WelchWindow.hpp line:69
-		pybind11::class_<tsa::WelchWindow, std::shared_ptr<tsa::WelchWindow>, PyCallBack_tsa_WelchWindow, tsa::BaseWindow> cl(M("tsa"), "WelchWindow", "Welch windowing algorithm\n\n ");
-		cl.def( pybind11::init<int>(), pybind11::arg("size") );
-
-		cl.def( pybind11::init<int, const std::string &>(), pybind11::arg("size"), pybind11::arg("p") );
-
-		cl.def( pybind11::init( [](PyCallBack_tsa_WelchWindow const &o){ return new PyCallBack_tsa_WelchWindow(o); } ) );
-		cl.def( pybind11::init( [](tsa::WelchWindow const &o){ return new tsa::WelchWindow(o); } ) );
-		cl.def("__call__", (void (tsa::WelchWindow::*)(class tsa::SeqView<double> &)) &tsa::WelchWindow::operator(), "Apply the window to a given time view.\n\n \n the time view \n\nC++: tsa::WelchWindow::operator()(class tsa::SeqView<double> &) --> void", pybind11::arg("v1"));
-		cl.def("__call__", (void (tsa::WelchWindow::*)(class tsa::SeqView<double> &, class tsa::SeqView<double> &)) &tsa::WelchWindow::operator(), "Apply a window to an input view and write the results on a \n output view.\n\n \n the input view\n \n\n the output view\n\n         \n\nC++: tsa::WelchWindow::operator()(class tsa::SeqView<double> &, class tsa::SeqView<double> &) --> void", pybind11::arg("v1"), pybind11::arg("v2"));
-		cl.def("Resize", (void (tsa::WelchWindow::*)(unsigned int)) &tsa::WelchWindow::Resize, "Resize the window dimension.\n\n \n new size for the window\n\nC++: tsa::WelchWindow::Resize(unsigned int) --> void", pybind11::arg("size"));
-		cl.def("assign", (class tsa::WelchWindow & (tsa::WelchWindow::*)(const class tsa::WelchWindow &)) &tsa::WelchWindow::operator=, "C++: tsa::WelchWindow::operator=(const class tsa::WelchWindow &) --> class tsa::WelchWindow &", pybind11::return_value_policy::automatic, pybind11::arg(""));
-	}
-	// tsa::GetWindowList() file:WindowFactory.hpp line:69
-	M("tsa").def("GetWindowList", (class std::vector<std::string > (*)()) &tsa::GetWindowList, "C++: tsa::GetWindowList() --> class std::vector<std::string >");
-
-	// tsa::WindowFactory(const std::string &, unsigned int) file:WindowFactory.hpp line:71
-	M("tsa").def("WindowFactory", (class tsa::BaseWindow * (*)(const std::string &, unsigned int)) &tsa::WindowFactory, "C++: tsa::WindowFactory(const std::string &, unsigned int) --> class tsa::BaseWindow *", pybind11::return_value_policy::automatic, pybind11::arg("name"), pybind11::arg("size"));
-
-	// tsa::WindowFactory(const std::string &, const std::string &, unsigned int) file:WindowFactory.hpp line:74
-	M("tsa").def("WindowFactory", (class tsa::BaseWindow * (*)(const std::string &, const std::string &, unsigned int)) &tsa::WindowFactory, "C++: tsa::WindowFactory(const std::string &, const std::string &, unsigned int) --> class tsa::BaseWindow *", pybind11::return_value_policy::automatic, pybind11::arg("name"), pybind11::arg("parameters"), pybind11::arg("size"));
-
 }
 
 
