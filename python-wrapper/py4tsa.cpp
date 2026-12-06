@@ -1126,45 +1126,6 @@ void bind_DoubleWhitening(std::function< pybind11::module &(std::string const &n
 }
 
 
-// File: TF2Psd.cpp
-#include <SeqView.hpp>
-#include <TF2Psd.hpp>
-#include <boost/numeric/ublas/functional.hpp>
-#include <boost/numeric/ublas/matrix.hpp>
-#include <boost/numeric/ublas/storage.hpp>
-#include <complex>
-#include <iterator>
-#include <memory>
-#include <sstream> // __str__
-#include <string>
-
-#include <functional>
-#include <pybind11/pybind11.h>
-#include <string>
-
-#ifndef BINDER_PYBIND11_TYPE_CASTER
-	#define BINDER_PYBIND11_TYPE_CASTER
-	PYBIND11_DECLARE_HOLDER_TYPE(T, std::shared_ptr<T>)
-	PYBIND11_DECLARE_HOLDER_TYPE(T, T*)
-	PYBIND11_MAKE_OPAQUE(std::shared_ptr<void>)
-#endif
-
-void bind_TF2Psd(std::function< pybind11::module &(std::string const &namespace_) > &M)
-{
-	{ // tsa::TF2PSD file:TF2Psd.hpp line:71
-		pybind11::class_<tsa::TF2PSD, std::shared_ptr<tsa::TF2PSD>, tsa::AlgoBase> cl(M("tsa"), "TF2PSD", "Convert a transfer function to a PSD \n\n     ");
-		cl.def( pybind11::init( [](){ return new tsa::TF2PSD(); } ), "doc" );
-		cl.def( pybind11::init<bool>(), pybind11::arg("squared") );
-
-		cl.def( pybind11::init( [](tsa::TF2PSD const &o){ return new tsa::TF2PSD(o); } ) );
-		cl.def("assign", (class tsa::TF2PSD & (tsa::TF2PSD::*)(const class tsa::TF2PSD &)) &tsa::TF2PSD::operator=, "Assignement operator\n\n \n The instance to be assigned from\n\n \n a reference to a new object\n\nC++: tsa::TF2PSD::operator=(const class tsa::TF2PSD &) --> class tsa::TF2PSD &", pybind11::return_value_policy::automatic, pybind11::arg("from"));
-		cl.def("GetSquared", (bool (tsa::TF2PSD::*)()) &tsa::TF2PSD::GetSquared, "C++: tsa::TF2PSD::GetSquared() --> bool");
-		cl.def("SetSquared", [](tsa::TF2PSD &o) -> void { return o.SetSquared(); }, "");
-		cl.def("SetSquared", (void (tsa::TF2PSD::*)(bool)) &tsa::TF2PSD::SetSquared, "C++: tsa::TF2PSD::SetSquared(bool) --> void", pybind11::arg("squared"));
-	}
-}
-
-
 // File: WaveletThreshold.cpp
 #include <EventFullFeatured.hpp>
 #include <SeqView.hpp>
@@ -1698,7 +1659,6 @@ void bind_AlgoExceptions(std::function< pybind11::module &(std::string const &na
 void bind_Parcor2AR(std::function< pybind11::module &(std::string const &namespace_) > &M);
 void bind_BLInterpolation(std::function< pybind11::module &(std::string const &namespace_) > &M);
 void bind_DoubleWhitening(std::function< pybind11::module &(std::string const &namespace_) > &M);
-void bind_TF2Psd(std::function< pybind11::module &(std::string const &namespace_) > &M);
 void bind_WaveletThreshold(std::function< pybind11::module &(std::string const &namespace_) > &M);
 void bind_Util(std::function< pybind11::module &(std::string const &namespace_) > &M);
 void bind_FrameIChannel(std::function< pybind11::module &(std::string const &namespace_) > &M);
@@ -1745,7 +1705,6 @@ PYBIND11_MODULE(py4tsa, root_module) {
 	bind_Parcor2AR(M);
 	bind_BLInterpolation(M);
 	bind_DoubleWhitening(M);
-	bind_TF2Psd(M);
 	bind_WaveletThreshold(M);
 	bind_Util(M);
 	bind_FrameIChannel(M);
@@ -1768,7 +1727,6 @@ PYBIND11_MODULE(py4tsa, root_module) {
 // Parcor2AR.cpp
 // BLInterpolation.cpp
 // DoubleWhitening.cpp
-// TF2Psd.cpp
 // WaveletThreshold.cpp
 // Util.cpp
 // FrameIChannel.cpp
