@@ -67,11 +67,11 @@ namespace tsa {
      *
      * This class implement a general ARMA filter. Given an input sequence x(n)
      * and an output sequence y(n) an ARMA filter is defined by the relation
-     * (look at the signs definitions..)
      *
-     * a(0) y(n) =  a(1) y(n-1) + ... + a(N) y(n-N) + b(0) x(n) + b(1) x(n-1) + .... + b(M) x(n-M)
+     * y(n) =  a(1) y(n-1) + ... + a(N) y(n-N) + [b(0) x(n) + b(1) x(n-1) + .... + b(M) x(n-M)] / gain
      *
-     * 
+     * a(0) is not used. The coefficients are zero until set. The state is
+     * kept from one call to the next. The data are one channel.
      */
     class ARMAFilter : public AlgoBase {
     public:
@@ -81,7 +81,12 @@ namespace tsa {
 
         
         /**
-         * Constructor
+         * Constructor. Throws std::invalid_argument when a number of
+         * coefficients is zero.
+         *
+         * @param ARorder the number of AR coefficients a(0)..a(N): N + 1, at least one
+         * @param MAorder the number of MA coefficients b(0)..b(M): M + 1, at least one
+         * @param gain the input is divided by it
          */
         ARMAFilter(unsigned int ARorder, unsigned int MAorder, double gain);
         
@@ -97,6 +102,7 @@ namespace tsa {
          * @name Operations
          */
         //@{
+        /// Set coefficient i of a part; std::out_of_range when the part has no such coefficient.
         void SetARFilter( unsigned int i, double AR);
         void SetMAFilter( unsigned int i, double MA);    
 
