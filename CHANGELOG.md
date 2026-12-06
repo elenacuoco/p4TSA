@@ -442,10 +442,10 @@ commits, is in `docs/structure/removed.rst`.
   neighbouring coefficients, each below sqrt(2 ln N) sigma, survives as a
   block where no single coefficient would; a lone noise excursion does not
   carry its block over the line. `SetBlock(length, lambda)` sets the two
-  parameters, defaulting to ln N and 4.505. On the merger window of GW150914
-  in H1 the rule keeps 18 coefficients where the universal threshold keeps
-  five, twelve of them in 32-128 Hz, and fires on fewer windows of noise at
-  the same EnWDF threshold.
+  parameters, defaulting to ln N and 4.505. On a chirp's merger window the
+  rule keeps the low-frequency coefficients of the inspiral that the universal
+  threshold drops, and it fires on fewer windows of noise at the same EnWDF
+  threshold.
 
 ## 3.0.1
 
