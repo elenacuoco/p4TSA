@@ -18,9 +18,9 @@ conda-forge:
 
 ```bash
 conda install -c conda-forge cxx-compiler cmake make scikit-build-core \
-  pybind11 numpy scipy gsl fftw framel libboost-headers cereal pytest
+  pybind11 numpy scipy gsl fftw framel libboost-headers cereal pytest pywavelets
 pip install -e . --no-build-isolation
-pytest python-wrapper/tests/ -v
+pytest python-wrapper/tests/ -v -rs --max-skipped=32
 ```
 
 ## What CI checks
@@ -29,8 +29,9 @@ Every pull request runs, and all of it must pass:
 
 | Job | What it does |
 |-----|--------------|
-| `Build + test (Python 3.10 / 3.11 / 3.12)` | Builds the C++ core and the `py4tsa` binding on each supported Python, imports it, and runs the test suite. |
-| `Docs build check` | Runs Doxygen and builds the Sphinx documentation, so a broken directive or a missing symbol page fails. |
+| `Build + test (Python 3.10 ... 3.14)` | Builds the C++ core and the `py4tsa` binding on each supported Python, imports it, and runs the test suite. The run fails when more than 32 tests are skipped: the tests that need real data or numba. |
+| `Source distribution (build, install, test)` | Builds the sdist, installs from it and runs the test suite against that install. |
+| `Docs build check` | Runs Doxygen and builds the Sphinx documentation. A configuration error or a missing Doxygen fails it; warnings (a broken directive, a missing symbol) do not, so read its log. |
 
 ## What to keep in mind
 
@@ -59,6 +60,9 @@ require a pull request before merging, and require these status checks:
 Build + test (Python 3.10)
 Build + test (Python 3.11)
 Build + test (Python 3.12)
+Build + test (Python 3.13)
+Build + test (Python 3.14)
+Source distribution (build, install, test)
 Docs build check
 ```
 
@@ -75,6 +79,9 @@ gh api -X PUT repos/elenacuoco/p4TSA/branches/master/protection \
   -F 'required_status_checks[contexts][]=Build + test (Python 3.10)' \
   -F 'required_status_checks[contexts][]=Build + test (Python 3.11)' \
   -F 'required_status_checks[contexts][]=Build + test (Python 3.12)' \
+  -F 'required_status_checks[contexts][]=Build + test (Python 3.13)' \
+  -F 'required_status_checks[contexts][]=Build + test (Python 3.14)' \
+  -F 'required_status_checks[contexts][]=Source distribution (build, install, test)' \
   -F 'required_status_checks[contexts][]=Docs build check' \
   -F enforce_admins=true \
   -F restrictions=

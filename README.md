@@ -50,9 +50,7 @@ from py4tsa import tsa
 
 fs, p = 2048.0, 200
 x = np.random.default_rng(0).normal(size=8 * int(fs))
-data = tsa.SeqView_double_t(0.0, 1.0 / fs, len(x))
-for i, v in enumerate(x):
-    data.FillPoint(0, i, float(v))
+data = tsa.SeqView_double_t.from_array(0.0, 1.0 / fs, x)   # back to numpy: data.to_array()
 
 burg = tsa.ArBurgEstimator(p)
 burg(data)                         # fit the AR(p) model
@@ -108,8 +106,8 @@ wdf.SetBlock(0, 4.505)             # block length (0: round(ln n)) and lambda
 
 `WDF2Reconstruct` runs the same competition: the same default list, the same
 default threshold rule (`tsa.DefaultWaveletThresholding()`, the block rule),
-the same names through `SetBases`, and the same winner and coefficients in
-every window. `Reconstruct(ev)` returns a trigger's
+the same names through `SetBases` and the same setters; with the same
+settings it gives the same winner and coefficients in every window. `Reconstruct(ev)` returns a trigger's
 window in the time domain, its coefficients inverted with the transform its
 `mWave` names:
 
@@ -182,7 +180,7 @@ single Python extension module. It depends on a few native libraries:
 | Library | Role | Needed at |
 |---------|------|-----------|
 | GSL (+ gslcblas) | linear algebra / numerics | build **and** run |
-| FFTW3 (double, float, long-double) | FFTs | build **and** run |
+| FFTW3 (double precision) | FFTs | build **and** run |
 | FrameL / libframel | LIGO/Virgo frame I/O | build **and** run |
 | Boost (headers only — Boost.uBLAS) | matrix/vector templates | **build only** |
 | Cereal (headers only) | binary serialization (AR/lattice-filter persistence) | **build only** |
@@ -199,9 +197,9 @@ python -c "import py4tsa; print(py4tsa.__file__)"
 
 The wheels are `manylinux_2_28_x86_64`, for CPython 3.10 to 3.14.
 
-Elsewhere — macOS, Windows, another architecture — pip falls back to the
-source distribution, which compiles the C++ core and needs the libraries
-above; use conda there.
+Where no wheel fits, pip falls back to the source distribution, which
+compiles the C++ core and needs the libraries above. It is built and tested on
+Linux only.
 
 ## Installation with conda
 
@@ -238,16 +236,17 @@ older `py4tsa*.so` sits in `site-packages` in front of it.
 ## Running the tests
 
 ```bash
-pip install pytest
+pip install pytest scipy PyWavelets
 pytest python-wrapper/tests/ -v
 ```
 
 The cross-checks of the long mothers against PyWavelets run when `PyWavelets`
 is installed. The real-data regression digests of the block rule run when
 `P4TSA_WHITENED_STREAMS` names a directory of whitened strain windows, and are
-skipped otherwise.
+skipped otherwise. `--max-skipped N` fails the run when more than N tests are
+skipped; CI runs with 32, the tests that need real data or numba.
 
-Runs on every push/PR via [GitHub Actions](https://github.com/elenacuoco/p4TSA/blob/master/.github/workflows/ci.yml) (Python 3.10-3.12).
+Runs on every push/PR via [GitHub Actions](https://github.com/elenacuoco/p4TSA/blob/master/.github/workflows/ci.yml) (Python 3.10-3.14).
 
 ## Contributing
 

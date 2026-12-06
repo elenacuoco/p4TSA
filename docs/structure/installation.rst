@@ -13,7 +13,7 @@ p4TSA is not a pure-Python package: building it compiles the C++ core into a
 single Python extension module (``py4tsa``). It depends on:
 
 - GSL (+ gslcblas) -- build **and** run
-- FFTW3 (double, float, long-double) -- build **and** run
+- FFTW3 (double precision) -- build **and** run
 - FrameL / libframel (LIGO/Virgo frame I/O) -- build **and** run
 - Boost headers only (Boost.uBLAS) -- **build only**
 - Cereal headers only (binary serialization) -- **build only**
@@ -30,8 +30,9 @@ Installation with pip (Linux)
 
     pip install py4tsa
 
-Wheels are ``manylinux_2_28_x86_64``, for CPython 3.10 to 3.14. Elsewhere pip
-builds from the source distribution, which needs the libraries above.
+Wheels are ``manylinux_2_28_x86_64``, for CPython 3.10 to 3.14. Where no
+wheel fits, pip builds from the source distribution, which needs the libraries
+above; it is built and tested on Linux only.
 
 Installation with conda
 ------------------------
@@ -52,26 +53,27 @@ Installation with pip (from source)
 
 Provide the native dependencies via conda, then build in place::
 
-    conda install -c conda-forge gsl fftw framel libboost-headers cereal cxx-compiler cmake pybind11
+    conda install -c conda-forge gsl fftw framel libboost-headers cereal cxx-compiler cmake pybind11 scikit-build-core
     pip install .
+
+``pip install -e . --no-build-isolation`` installs it in place for development.
 
 Verify the installation
 -------------------------
 
 ::
 
-    python -c "import py4tsa; print(py4tsa.__file__)"
+    python -c "import py4tsa; print(py4tsa.__version__, py4tsa.__file__)"
 
-A path ending in a compiled extension (``.so`` on Linux, ``.pyd`` on
-Windows) confirms this is p4TSA's own module, not the unrelated PyPI
-``py4tsa`` package (which would show a plain ``.py`` file).
+The file is the compiled extension (``py4tsa.*.so``) and the version is the
+one installed.
 
 Running the tests
 -------------------
 
 ::
 
-    pip install pytest
+    pip install pytest scipy PyWavelets
     pytest python-wrapper/tests/ -v
 
 Also run automatically on every push/PR via GitHub Actions -- see

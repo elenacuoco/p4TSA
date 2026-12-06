@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.0.0
 
 ### Removed
 
@@ -38,6 +38,120 @@ commits, is in `docs/structure/removed.rst`.
   The README's stale "Changelog 2.2.0" section is gone.
 - `python-wrapper/examples/WavWdfETG.py` writes each cluster from plain
   variables instead of a `ClusterizedEventFullFeatured`.
+- `FrameIChannel` cannot be copied: the copy constructor and `assign` are removed from the Python class.
+- `EventFullFeatured.GetCoeff(i)` and `SetCoeff(i, v)` raise `IndexError` (`std::out_of_range`) when `i` is not an index of the coefficients.
+
+### Fixed
+
+- `FrameIChannel.GetData` on a slice with a missing frame returns a view of two rows: row 0 the data, zero where missing, and row 1 the availability mask (1 where the data is there). The return value is `False`, as before; on contiguous data the view has one row and nothing changes.
+- `FrameIChannel`: with `SetAutoIncrement(False)` a failed read leaves the start time where it was. With auto-increment (the default) the start moves on by the data length, also after a failed read.
+- `FrameIChannel.GetChannelList` frees the list FrameL allocates and raises `RuntimeError` naming the file when it cannot be opened.
+- `FrameIChannel` opens a name `stat` cannot resolve once and never reopens it; the modification time is followed only when `stat` succeeds.
+- `FifoBuffer`: the copy constructor and the assignment copy the buffered points, and assigning a buffer to itself keeps them. A copy of `WDF2Classify`, `WDF2Reconstruct` or `DoubleWhitening` therefore carries the samples waiting in its buffer.
+- `FifoBuffer.Load` (and the load of every class holding one) replaces the points held before, whatever their number.
+- `EventFullFeatured`: the coefficients start at zero.
+- `TypeTraits<std::complex<double>>::conj` and `::abs` return the conjugate and the modulus.
+
+### Wavelets and the Wavelet Detection Filter
+
+- **`WDF2Classify`, `WDF2Reconstruct`: one clock.** A trigger's `mTime` is the start of the first chunk plus the
+  samples consumed. The clock advances only when a window was analysed: a call without a full window buffered
+  consumes nothing and leaves it. `WDF2Reconstruct` no longer resets it at every chunk, so its triggers of a
+  stream fed in chunks carry the time of their window. A chunk that does not start (within half a sample) where
+  the buffered data end is a new stretch of data: it sets the clock when the buffer is empty and raises
+  `ValueError` (`std::invalid_argument`) when samples are still buffered.
+- **`WindowReady()`** (both classes, bound in Python) says whether a full window is buffered. `GetDataNeeded()`
+  returns what it did, buffer size − window, and is documented as that: `>= 0` means a window is ready, so a loop
+  is `while wdf.GetDataNeeded() >= 0` or `while wdf.WindowReady()`; a loop on `> 0` leaves the last window of a
+  stream unanalysed.
+- **Arguments are checked.** `WDF2Classify` / `WDF2Reconstruct` raise `ValueError` unless `window` is a power of
+  2, `overlap < window` and `ncoeff <= window`. `WaveletTransform(N, wt)` and a window of another length given to
+  `Forward` / `Inverse` raise `ValueError` unless the length is a power of 2 the packet level fits in (they
+  aborted the process or corrupted memory). `WaveletThreshold` raises `ValueError` for `N = 0`, for a view that
+  does not hold its `N` coefficients, and for a block `lambda <= 0`; `CosinePackets.SetBlock` for `lambda <= 0`.
+- **`WaveletThreshold.highest` keeps the `ncoeff` largest coefficients** (all of them from `ncoeff = N`); it
+  zeroed the `ncoeff` smallest. `WDF2Classify` / `WDF2Reconstruct` give it their `ncoeff`, so the rule returns
+  triggers (it zeroed every coefficient).
+- **`WDF2Reconstruct` takes the classifier's settings:** `SetMinFrequency`, `SetBlock`, `SetBlockRemainder` and
+  their getters. With the same settings it gives the winner, coefficients, sigma and time of `WDF2Classify` in
+  every window, its statistic being the classifier's halved. `Reconstruct` uses the candidate's transform, or
+  keeps the one it builds for another name.
+- **`GetEvent`** (both classes) returns the whole event, `mlevel` included.
+- **`WaveletTransform.WaveletWaveform(index=22)`** takes the coefficient index and raises `ValueError` when it is
+  not below the window length.
+- **`MeyerWavelet`:** the band edges are `b0 2^(k / bandsPerOctave)`, each computed from `k`, and end at the bin
+  of `fs / 2`; the bell at the last edge is cut to the top band, `min(floor(b (r − 1) / (r + 1) 2N / fs),
+  N − a_last)`. `MeyerWavelet(N, 2048, 16, 4)` and first edges whose top band is not a full band (10 or 20 Hz at
+  2 per octave, 50 Hz at 1, 3 or 4 per octave, fs 2048) are accepted. Parameter sets accepted before keep
+  their bands: exactly for octave bands; with more bands per octave an edge is the same bin unless
+  `b 2N / fs` is within rounding of a half-integer.
+- **`PathLattice.Trace`** reports a truncated trace: `Trace(..., return_truncated=True)` returns
+  `(npath, truncated)` (C++: an optional `bool*`), `truncated` true when it stopped for want of room in `out_idx`
+  or `out_start`. The tiles of the path given up when `out_idx` fills are not left visited, so a second call on
+  the same `visited` with more room traces the rest. Without the argument `Trace` returns `npath` as before.
+- **`LogGammaQ`** raises `ValueError` for `L <= 0` and for an `L` that is not a whole number (it was truncated),
+  and returns `-inf` for `S = inf`.
+- **FFTW planner lock.** `FftwPlannerLock.hpp` holds the one mutex of the library's planner calls;
+  `LocalCosineTransform`, `CosinePackets` and `MeyerWavelet` plan and destroy their plans under it, so these
+  objects can be built, copied and destroyed in several threads. `LocalCosineTransform.Quadrature` plans its FFTs
+  at the first call and keeps them.
+- **Documentation:** `WaveletThreshold.hpp` says what the median sigma does on a window with exactly zero samples
+  (gated or padded data: sigma is underestimated and the statistic rises); `WaveletTransform.hpp` says how far a
+  packet coefficient is displaced in time, band by band, for the long Daubechies, and that the Bspline mothers
+  are not orthonormal.
+- The unused `Cs2HammingWindow` member of `WDF2Classify` and `WDF2Reconstruct` is gone, with its include.
+
+### Python binding
+
+- **Version.** `py4tsa.__version__`, `py4tsa.tsa.__version__` and
+  `tsa.tsaVersion()` return the version of `pyproject.toml`, which CMake
+  compiles into the library.
+- **Exceptions.** `tsa.bad_matrix_size` and `tsa.bad_vector_size` (subclasses
+  of `ValueError`), `tsa.no_data_available`, `tsa.bad_value`,
+  `tsa.missing_data` and `tsa.quality_change` (subclasses of `RuntimeError`)
+  are Python exceptions: a C++ throw arrives as the class of its name, so
+  `except tsa.bad_matrix_size:` catches it, as `except ValueError:` still does.
+- **`SeqView_double_t.from_array(start, sampling, x)`** builds a one-channel
+  view from a 1-D array and **`to_array(channel=0)`** returns the samples of a
+  channel as a float64 array, one call each in place of a Python loop over
+  `FillPoint` / `GetY`.
+- **`EventFullFeatured.mCoeff`** is the coefficients as a float64 array (a
+  copy); assigning an array of the same length sets them.
+- **Array arguments.** `LocalCosineTransform`, `CosinePackets`, `MeyerWavelet`,
+  `RowSigma` and `LogGammaQ` take what numpy casts safely to float64 (float32,
+  integers, booleans, lists, strided arrays) and raise `TypeError` for a
+  complex, string or object array. Segment lengths that are not positive
+  integers raise `ValueError` in `CosinePackets` and `PathLattice`.
+- **Removed from the binding**, the C++ unchanged, what no call could use: the
+  `py4tsa.std` submodule (`std::exception` and its classes, `std::map`),
+  `GetRe`, `GetIm`, `GetAbs`, `GetAbs2`, `GetPhase`, `Parcor2AR`, and the
+  FrameL structures `FrameH`, `FrAdcData`, `FrFile`, `FrProcData`, `FrSimData`.
+
+### Build, packaging and tests
+
+- Only the double-precision FFTW is linked; the wheels do not carry the float
+  and long-double libraries.
+- A FrameL built with the extension (when none is installed) is fetched at the
+  commit of its tag 8.50.2 and installed in `py4tsa.libs/`, with the libraries
+  auditwheel adds, not at the top of `site-packages`.
+- `numpy` is the only runtime dependency; `pip install "py4tsa[test]"` adds
+  what the tests use (pytest, scipy, PyWavelets). The conda recipe has no
+  Python or numpy pin and no scipy requirement.
+- The source distribution leaves out `.github/` and the example recording
+  `python-wrapper/examples/data/dati.wav`. CI builds it, installs from it and
+  runs the tests.
+- CI runs on Python 3.10 to 3.14. `pytest --max-skipped N`
+  (`python-wrapper/tests/conftest.py`) fails a run with more than N skipped
+  tests; CI and the wheel tests use 32, the tests that need real data or
+  numba.
+- Tests: `python-wrapper/tests/test_19_bindings.py`; `tests/reference.py`
+  holds what `test_07` and `test_08` share.
+- Examples: the outputs are named after the data file and the trigger file is
+  written in `outdir`.
+- Removed, used by nothing: `python-wrapper/setup.py` and `setup.cfg`,
+  `test/test.py`, the top-level `index.rst` and `requirements.txt`,
+  `docs/CMakeLists.txt`, `cmake/FindSphinx.cmake`, `docs/make.bat`, the tracked
+  `test_01` byte-code of Python 3.6.
 
 ## 3.5.0
 
