@@ -10,8 +10,11 @@
 //
 
 #include <MeyerWavelet.hpp>
+#include <FftwPlannerLock.hpp>
 
+#include <algorithm>
 #include <cmath>
+#include <mutex>
 #include <stdexcept>
 #include <string>
 
@@ -42,14 +45,28 @@ namespace tsa {
         const double perHz = 2.0 * N / fs;
         mEdge.push_back(0);
         mEps.push_back(0);
-        for (double b = b0; b < 0.5 * fs; b *= r) {
-            const unsigned int a = static_cast<unsigned int>(std::lround(b * perHz));
-            if (a <= mEdge.back() || a >= N) {
+        // Edge k is b0 2^(k / bandsPerOctave), computed from k: a running
+        // product b *= r drifts by rounding. The edges end where their bin
+        // reaches N, the bin of fs / 2.
+        for (unsigned int k = 0; ; k++) {
+            const double b = b0 * std::pow(2.0, static_cast<double>(k) / bandsPerOctave);
+            const long bin = std::lround(b * perHz);
+            if (bin >= static_cast<long>(N)) {
+                break;
+            }
+            const unsigned int a = static_cast<unsigned int>(bin);
+            if (a <= mEdge.back()) {
                 throw std::invalid_argument("MeyerWavelet: two band edges fall on the same bin; use a longer window");
             }
             mEdge.push_back(a);
             mEps.push_back(static_cast<unsigned int>(std::floor(b * (r - 1.0) / (r + 1.0) * perHz)));
         }
+        if (mEdge.size() == 1) {
+            throw std::invalid_argument("MeyerWavelet: b0 falls on the bin of fs / 2; use a longer window or a lower b0");
+        }
+        // The top band ends at fs / 2 wherever b0 puts its lower edge: the
+        // bell at that edge is cut to what fits in the band.
+        mEps.back() = std::min(mEps.back(), N - mEdge.back());
         mEdge.push_back(N);
         mEps.push_back(0);
         for (std::size_t j = 0; j + 1 < mEdge.size(); j++) {
@@ -73,10 +90,14 @@ namespace tsa {
             throw std::bad_alloc();
         }
         const int n = static_cast<int>(N);
-        mDct2 = fftw_plan_r2r_1d(n, mBuf, mBuf, FFTW_REDFT10, FFTW_ESTIMATE);
-        mIdct2 = fftw_plan_r2r_1d(n, mBuf, mBuf, FFTW_REDFT01, FFTW_ESTIMATE);
-        mFwd = fftw_plan_dft_r2c_1d(n, mBuf, mSpec, FFTW_ESTIMATE);
-        mBwd = fftw_plan_dft_c2r_1d(n, mSpec, mBuf, FFTW_ESTIMATE);
+        {
+            // The planner is not thread-safe: planning takes the library's lock.
+            std::lock_guard<std::mutex> lock(FftwPlannerMutex());
+            mDct2 = fftw_plan_r2r_1d(n, mBuf, mBuf, FFTW_REDFT10, FFTW_ESTIMATE);
+            mIdct2 = fftw_plan_r2r_1d(n, mBuf, mBuf, FFTW_REDFT01, FFTW_ESTIMATE);
+            mFwd = fftw_plan_dft_r2c_1d(n, mBuf, mSpec, FFTW_ESTIMATE);
+            mBwd = fftw_plan_dft_c2r_1d(n, mSpec, mBuf, FFTW_ESTIMATE);
+        }
         if (!mDct2 || !mIdct2 || !mFwd || !mBwd) {
             Release();
             throw std::runtime_error("MeyerWavelet: FFTW could not plan the transforms");
@@ -88,6 +109,7 @@ namespace tsa {
     }
 
     void MeyerWavelet::Release() {
+        std::lock_guard<std::mutex> lock(FftwPlannerMutex());
         if (mDct2) fftw_destroy_plan(mDct2);
         if (mIdct2) fftw_destroy_plan(mIdct2);
         if (mFwd) fftw_destroy_plan(mFwd);

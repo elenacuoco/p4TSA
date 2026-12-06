@@ -11,11 +11,14 @@ Conventions:
 
 - Spectrum: the orthonormal DCT-II of the ``N`` samples; bin ``n`` is the
   frequency ``n fs / (2N)``.
-- Band edges ``b0 r^k`` Hz below ``fs / 2``, ``r = 2^(1 / bandsPerOctave)``,
-  rounded to DCT bins ``a_k``; the bands are ``[0, a_0), [a_0, a_1), ...,
-  [a_last, N)``. ``bandsPerOctave = 1`` is the Meyer wavelet.
+- Band edges ``b0 2^(k / bandsPerOctave)`` Hz, ``k = 0, 1, ...``, rounded to
+  DCT bins ``a_k``, while ``a_k < N`` (an edge on the bin of ``fs / 2`` ends
+  them); the bands are ``[0, a_0), [a_0, a_1), ..., [a_last, N)``.
+  ``bandsPerOctave = 1`` is the Meyer wavelet.
 - The bell at edge ``b`` has half-width ``floor(b (r - 1) / (r + 1) 2N / fs)``
-  bins (``b / 3`` for octaves) and the ``meyer`` cut-off of
+  bins, ``r = 2^(1 / bandsPerOctave)`` (``b / 3`` for octaves); the bell at
+  the last edge is cut to the top band, ``min(., N - a_last)``, which ends at
+  ``fs / 2`` wherever ``b0`` puts its lower edge. Every bell has the ``meyer`` cut-off of
   ``LocalCosineTransform::Ramp``,
   ``r(t) = sin(pi/2 nu((t + 1) / 2))``, ``nu(x) = x^4 (35 - 84x + 70x^2 - 20x^3)``.
   The spectrum is folded at every inner edge as ``LocalCosineTransform::Fold``
@@ -29,9 +32,10 @@ Conventions:
   quadrature ``zq``, ``(z^2 + zq^2) / 2`` does not depend on the phase of a
   sinusoid.
 - The constructor raises ``std::invalid_argument`` (``ValueError`` in Python)
-  when two edges fall on one bin or a band is shorter than its two
-  transitions. An object keeps its own FFTW buffers, so it is not
-  thread-safe: use one object per thread.
+  when two edges fall on one bin, the first edge falls on the bin of 0 or of
+  ``fs / 2``, or a band below the top one is shorter than its two
+  transitions. An object keeps its own FFTW buffers: use one object per
+  thread (objects may be built and destroyed in several threads).
 
 Python:
 

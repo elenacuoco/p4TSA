@@ -16,9 +16,16 @@ LCT = tsa.LocalCosineTransform
 MW = tsa.MeyerWavelet
 TOL = 1e-12
 # (N, fs, b0, bands per octave): octaves, half octaves, the 8 per octave of a
-# 4 s window at 2048 Hz, an odd window.
+# 4 s window at 2048 Hz, an odd window; 4 per octave with an edge on fs / 2
+# (16 2^(24/4) = 1024); first edges whose top band is shorter than a full band,
+# so that the bell at its lower edge is cut.
 CASES = [(1024, 1024.0, 16.0, 1), (1024, 1024.0, 16.0, 2), (8192, 2048.0, 32.0, 1),
-         (8192, 2048.0, 32.0, 8), (1001, 1000.0, 20.0, 1)]
+         (8192, 2048.0, 32.0, 8), (1001, 1000.0, 20.0, 1),
+         (4096, 2048.0, 16.0, 4), (1024, 2048.0, 16.0, 4), (8192, 4096.0, 10.0, 4), (4096, 1000.0, 20.0, 4),
+         (4096, 2048.0, 10.0, 2), (4096, 2048.0, 20.0, 2), (1024, 2048.0, 50.0, 1), (4096, 2048.0, 20.0, 3),
+         (4096, 2048.0, 50.0, 3), (4096, 4096.0, 10.0, 2), (4096, 2048.0, 50.0, 4), (1024, 1000.0, 10.0, 2)]
+# Of these, the top band is cut for (first edge, bands per octave):
+CUT = [(10.0, 2), (20.0, 2), (50.0, 1), (20.0, 3), (50.0, 3), (50.0, 4)]
 
 
 # ------------------------------------------------- numpy reference
@@ -36,11 +43,16 @@ def ref_geometry(n, fs, b0, per_octave):
     r = 2.0 ** (1.0 / per_octave)
     per_hz = 2.0 * n / fs
     edges, eps = [0], [0]
-    b = b0
-    while b < 0.5 * fs:
-        edges.append(int(np.floor(b * per_hz + 0.5)))
+    k = 0
+    while True:
+        b = b0 * 2.0 ** (k / per_octave)            # each edge from k, not a running product
+        a = int(np.floor(b * per_hz + 0.5))
+        if a >= n:                                  # the bin of fs / 2 ends the edges
+            break
+        edges.append(a)
         eps.append(int(np.floor(b * (r - 1) / (r + 1) * per_hz)))
-        b *= r
+        k += 1
+    eps[-1] = min(eps[-1], n - edges[-1])           # the top band's bell is cut to the band
     return edges + [n], eps + [0]
 
 
@@ -120,11 +132,33 @@ def test_inverse_and_energy(n, fs, b0, per_octave):
     np.testing.assert_allclose(m.Inverse(c), x, atol=1e-11)
 
 
-def test_basis_is_orthonormal():
+@pytest.mark.parametrize("fs,b0,per_octave", [(256.0, 8.0, 2), (512.0, 16.0, 4), (512.0, 20.0, 2)])
+def test_basis_is_orthonormal(fs, b0, per_octave):
     n = 256
-    m = MW(n, 256.0, 8.0, 2)
+    m = MW(n, fs, b0, per_octave)
     B = np.array([m.Inverse(np.eye(n)[k]) for k in range(n)])
     np.testing.assert_allclose(B @ B.T, np.eye(n), atol=TOL)
+
+
+def test_edge_on_the_nyquist_bin_ends_the_bands():
+    # 16 2^(24/4) is fs / 2: no edge there, the last one is 16 2^(23/4).
+    m = MW(4096, 2048.0, 16.0, 4)
+    assert m.GetBands() == 25
+    assert m.GetBandHigh(24) == 1024.0
+    assert m.GetBandLow(24) == pytest.approx(16.0 * 2.0 ** (23 / 4), abs=0.25)
+    for j in range(1, 25):                          # the edges are b0 2^(k/4) to the bin
+        assert m.GetBandLow(j) == pytest.approx(16.0 * 2.0 ** ((j - 1) / 4), abs=0.125)
+
+
+@pytest.mark.parametrize("n,fs,b0,per_octave", [c for c in CASES if (c[2], c[3]) in CUT])
+def test_top_band_bell_is_cut_to_the_band(n, fs, b0, per_octave):
+    m = MW(n, fs, b0, per_octave)
+    top = m.GetBands() - 1
+    r = 2.0 ** (1.0 / per_octave)
+    b = b0 * 2.0 ** ((top - 1) / per_octave)        # the last edge
+    full = int(np.floor(b * (r - 1) / (r + 1) * 2 * n / fs))
+    assert m.GetOverlap(top) == m.GetBandLength(top) < full
+    assert m.GetSupportLow(top) == pytest.approx(m.GetBandLow(top) - m.GetBandLength(top) * fs / (2 * n))
 
 
 @pytest.mark.parametrize("n,fs,b0,per_octave", CASES)
