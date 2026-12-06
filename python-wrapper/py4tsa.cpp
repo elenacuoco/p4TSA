@@ -1,54 +1,3 @@
-// File: std/stl_map.cpp
-#include <functional>
-#include <iterator>
-#include <map>
-#include <memory>
-#include <sstream> // __str__
-#include <string>
-#include <utility>
-
-#include <functional>
-#include <pybind11/pybind11.h>
-#include <string>
-
-#ifndef BINDER_PYBIND11_TYPE_CASTER
-	#define BINDER_PYBIND11_TYPE_CASTER
-	PYBIND11_DECLARE_HOLDER_TYPE(T, std::shared_ptr<T>)
-	PYBIND11_DECLARE_HOLDER_TYPE(T, T*)
-	PYBIND11_MAKE_OPAQUE(std::shared_ptr<void>)
-#endif
-
-void bind_std_stl_map(std::function< pybind11::module &(std::string const &namespace_) > &M)
-{
-	{ // std::map file:bits/stl_map.h line:100
-		pybind11::class_<std::map<std::string,std::string>, std::shared_ptr<std::map<std::string,std::string>>> cl(M("std"), "map_std_string_std_string_t", "");
-		cl.def( pybind11::init( [](){ return new std::map<std::string,std::string>(); } ) );
-		cl.def( pybind11::init( [](const struct std::less<std::string > & a0){ return new std::map<std::string,std::string>(a0); } ), "doc" , pybind11::arg("__comp"));
-		cl.def( pybind11::init<const struct std::less<std::string > &, const class std::allocator<struct std::pair<const std::string, std::string > > &>(), pybind11::arg("__comp"), pybind11::arg("__a") );
-
-		cl.def( pybind11::init( [](std::map<std::string,std::string> const &o){ return new std::map<std::string,std::string>(o); } ) );
-		cl.def( pybind11::init<const class std::allocator<struct std::pair<const std::string, std::string > > &>(), pybind11::arg("__a") );
-
-		cl.def( pybind11::init<const class std::map<std::string, std::string > &, const class std::allocator<struct std::pair<const std::string, std::string > > &>(), pybind11::arg("__m"), pybind11::arg("__a") );
-
-		cl.def("assign", (class std::map<std::string, std::string > & (std::map<std::string,std::string>::*)(const class std::map<std::string, std::string > &)) &std::map<std::string, std::string>::operator=, "C++: std::map<std::string, std::string>::operator=(const class std::map<std::string, std::string > &) --> class std::map<std::string, std::string > &", pybind11::return_value_policy::automatic, pybind11::arg(""));
-		cl.def("get_allocator", (class std::allocator<struct std::pair<const std::string, std::string > > (std::map<std::string,std::string>::*)() const) &std::map<std::string, std::string>::get_allocator, "C++: std::map<std::string, std::string>::get_allocator() const --> class std::allocator<struct std::pair<const std::string, std::string > >");
-		cl.def("empty", (bool (std::map<std::string,std::string>::*)() const) &std::map<std::string, std::string>::empty, "C++: std::map<std::string, std::string>::empty() const --> bool");
-		cl.def("size", (unsigned long (std::map<std::string,std::string>::*)() const) &std::map<std::string, std::string>::size, "C++: std::map<std::string, std::string>::size() const --> unsigned long");
-		cl.def("max_size", (unsigned long (std::map<std::string,std::string>::*)() const) &std::map<std::string, std::string>::max_size, "C++: std::map<std::string, std::string>::max_size() const --> unsigned long");
-		cl.def("__getitem__", (std::string & (std::map<std::string,std::string>::*)(const std::string &)) &std::map<std::string, std::string>::operator[], "C++: std::map<std::string, std::string>::operator[](const std::string &) --> std::string &", pybind11::return_value_policy::automatic, pybind11::arg("__k"));
-		cl.def("at", (std::string & (std::map<std::string,std::string>::*)(const std::string &)) &std::map<std::string, std::string>::at, "C++: std::map<std::string, std::string>::at(const std::string &) --> std::string &", pybind11::return_value_policy::automatic, pybind11::arg("__k"));
-		cl.def("insert", (struct std::pair<struct std::_Rb_tree_iterator<struct std::pair<const std::string, std::string > >, bool> (std::map<std::string,std::string>::*)(const struct std::pair<const std::string, std::string > &)) &std::map<std::string, std::string>::insert, "C++: std::map<std::string, std::string>::insert(const struct std::pair<const std::string, std::string > &) --> struct std::pair<struct std::_Rb_tree_iterator<struct std::pair<const std::string, std::string > >, bool>", pybind11::arg("__x"));
-		cl.def("erase", (unsigned long (std::map<std::string,std::string>::*)(const std::string &)) &std::map<std::string, std::string>::erase, "C++: std::map<std::string, std::string>::erase(const std::string &) --> unsigned long", pybind11::arg("__x"));
-		cl.def("swap", (void (std::map<std::string,std::string>::*)(class std::map<std::string, std::string > &)) &std::map<std::string, std::string>::swap, "C++: std::map<std::string, std::string>::swap(class std::map<std::string, std::string > &) --> void", pybind11::arg("__x"));
-		cl.def("clear", (void (std::map<std::string,std::string>::*)()) &std::map<std::string, std::string>::clear, "C++: std::map<std::string, std::string>::clear() --> void");
-		cl.def("key_comp", (struct std::less<std::string > (std::map<std::string,std::string>::*)() const) &std::map<std::string, std::string>::key_comp, "C++: std::map<std::string, std::string>::key_comp() const --> struct std::less<std::string >");
-		cl.def("count", (unsigned long (std::map<std::string,std::string>::*)(const std::string &) const) &std::map<std::string, std::string>::count, "C++: std::map<std::string, std::string>::count(const std::string &) const --> unsigned long", pybind11::arg("__x"));
-		cl.def("equal_range", (struct std::pair<struct std::_Rb_tree_iterator<struct std::pair<const std::string, std::string > >, struct std::_Rb_tree_iterator<struct std::pair<const std::string, std::string > > > (std::map<std::string,std::string>::*)(const std::string &)) &std::map<std::string, std::string>::equal_range, "C++: std::map<std::string, std::string>::equal_range(const std::string &) --> struct std::pair<struct std::_Rb_tree_iterator<struct std::pair<const std::string, std::string > >, struct std::_Rb_tree_iterator<struct std::pair<const std::string, std::string > > >", pybind11::arg("__x"));
-	}
-}
-
-
 // File: tsaTraits.cpp
 #include <complex>
 #include <sstream> // __str__
@@ -166,26 +115,6 @@ void bind_tsaUtilityFunctions(std::function< pybind11::module &(std::string cons
 		cl.def_static("Size", (unsigned int (*)(unsigned int)) &tsa::Square::Size, "C++: tsa::Square::Size(unsigned int) --> unsigned int", pybind11::arg("dim"));
 		cl.def_static("Dimension", (unsigned int (*)(unsigned int)) &tsa::Square::Dimension, "C++: tsa::Square::Dimension(unsigned int) --> unsigned int", pybind11::arg("sz"));
 	}
-	{ // tsa::GetRe file:tsaUtilityFunctions.hpp line:279
-		pybind11::class_<tsa::GetRe, std::shared_ptr<tsa::GetRe>> cl(M("tsa"), "GetRe", "");
-		cl.def( pybind11::init( [](){ return new tsa::GetRe(); } ) );
-	}
-	{ // tsa::GetIm file:tsaUtilityFunctions.hpp line:288
-		pybind11::class_<tsa::GetIm, std::shared_ptr<tsa::GetIm>> cl(M("tsa"), "GetIm", "");
-		cl.def( pybind11::init( [](){ return new tsa::GetIm(); } ) );
-	}
-	{ // tsa::GetAbs file:tsaUtilityFunctions.hpp line:298
-		pybind11::class_<tsa::GetAbs, std::shared_ptr<tsa::GetAbs>> cl(M("tsa"), "GetAbs", "");
-		cl.def( pybind11::init( [](){ return new tsa::GetAbs(); } ) );
-	}
-	{ // tsa::GetAbs2 file:tsaUtilityFunctions.hpp line:308
-		pybind11::class_<tsa::GetAbs2, std::shared_ptr<tsa::GetAbs2>> cl(M("tsa"), "GetAbs2", "");
-		cl.def( pybind11::init( [](){ return new tsa::GetAbs2(); } ) );
-	}
-	{ // tsa::GetPhase file:tsaUtilityFunctions.hpp line:318
-		pybind11::class_<tsa::GetPhase, std::shared_ptr<tsa::GetPhase>> cl(M("tsa"), "GetPhase", "");
-		cl.def( pybind11::init( [](){ return new tsa::GetPhase(); } ) );
-	}
 	// tsa::LogInfo(const std::string &) file:tsaLog.hpp line:76
 	M("tsa").def("LogInfo", [](const std::string & a0) -> void { return tsa::LogInfo(a0); }, "", pybind11::arg("s"));
 
@@ -286,103 +215,6 @@ void bind_LatticeView(std::function< pybind11::module &(std::string const &names
 
 void bind_FrameL(std::function< pybind11::module &(std::string const &namespace_) > &M)
 {
-	{ // FrameH file:FrameL.h line:151
-		pybind11::class_<FrameH, std::shared_ptr<FrameH>> cl(M(""), "FrameH", "");
-		cl.def( pybind11::init( [](){ return new FrameH(); } ) );
-		cl.def_readwrite("run", &FrameH::run);
-		cl.def_readwrite("frame", &FrameH::frame);
-		cl.def_readwrite("dataQuality", &FrameH::dataQuality);
-		cl.def_readwrite("GTimeS", &FrameH::GTimeS);
-		cl.def_readwrite("GTimeN", &FrameH::GTimeN);
-		cl.def_readwrite("ULeapS", &FrameH::ULeapS);
-		cl.def_readwrite("dt", &FrameH::dt);
-	}
-	{ // FrAdcData file:FrameL.h line:287
-		pybind11::class_<FrAdcData, std::shared_ptr<FrAdcData>> cl(M(""), "FrAdcData", "");
-		cl.def( pybind11::init( [](){ return new FrAdcData(); } ) );
-		cl.def_readwrite("channelGroup", &FrAdcData::channelGroup);
-		cl.def_readwrite("channelNumber", &FrAdcData::channelNumber);
-		cl.def_readwrite("nBits", &FrAdcData::nBits);
-		cl.def_readwrite("bias", &FrAdcData::bias);
-		cl.def_readwrite("slope", &FrAdcData::slope);
-		cl.def_readwrite("sampleRate", &FrAdcData::sampleRate);
-		cl.def_readwrite("timeOffset", &FrAdcData::timeOffset);
-		cl.def_readwrite("fShift", &FrAdcData::fShift);
-		cl.def_readwrite("phase", &FrAdcData::phase);
-		cl.def_readwrite("dataValid", &FrAdcData::dataValid);
-	}
-	{ // FrFile file:FrameL.h line:505
-		pybind11::class_<FrFile, std::shared_ptr<FrFile>> cl(M(""), "FrFile", "");
-		cl.def( pybind11::init( [](){ return new FrFile(); } ) );
-		cl.def_readwrite("inMemory", &FrFile::inMemory);
-		cl.def_readwrite("compress", &FrFile::compress);
-		cl.def_readwrite("gzipLevel", &FrFile::gzipLevel);
-		cl.def_readwrite("maxSH", &FrFile::maxSH);
-		cl.def_readwrite("fmType", &FrFile::fmType);
-		cl.def_readwrite("fmLong", &FrFile::fmLong);
-		cl.def_readwrite("endOfFrame", &FrFile::endOfFrame);
-		cl.def_readwrite("fmtVersion", &FrFile::fmtVersion);
-		cl.def_readwrite("run", &FrFile::run);
-		cl.def_readwrite("nFrames", &FrFile::nFrames);
-		cl.def_readwrite("nBytes", &FrFile::nBytes);
-		cl.def_readwrite("nBytesE", &FrFile::nBytesE);
-		cl.def_readwrite("nBytesF", &FrFile::nBytesF);
-		cl.def_readwrite("nBytesR", &FrFile::nBytesR);
-		cl.def_readwrite("error", &FrFile::error);
-		cl.def_readwrite("bufSize", &FrFile::bufSize);
-		cl.def_readwrite("oldLocalTime", &FrFile::oldLocalTime);
-		cl.def_readwrite("length", &FrFile::length);
-		cl.def_readwrite("vectorType", &FrFile::vectorType);
-		cl.def_readwrite("detectorType", &FrFile::detectorType);
-		cl.def_readwrite("type", &FrFile::type);
-		cl.def_readwrite("instance", &FrFile::instance);
-		cl.def_readwrite("instanceH", &FrFile::instanceH);
-		cl.def_readwrite("vectInstance", &FrFile::vectInstance);
-		cl.def_readwrite("nSH", &FrFile::nSH);
-		cl.def_readwrite("nSE", &FrFile::nSE);
-		cl.def_readwrite("noTOCts", &FrFile::noTOCts);
-		cl.def_readwrite("fLength", &FrFile::fLength);
-		cl.def_readwrite("dirPeriod", &FrFile::dirPeriod);
-		cl.def_readwrite("startTime", &FrFile::startTime);
-		cl.def_readwrite("closingTime", &FrFile::closingTime);
-		cl.def_readwrite("currentEndTime", &FrFile::currentEndTime);
-		cl.def_readwrite("convertH", &FrFile::convertH);
-		cl.def_readwrite("aligned", &FrFile::aligned);
-		cl.def_readwrite("chkSumFiFlag", &FrFile::chkSumFiFlag);
-		cl.def_readwrite("chkSumFrFlag", &FrFile::chkSumFrFlag);
-		cl.def_readwrite("chkSumFi", &FrFile::chkSumFi);
-		cl.def_readwrite("chkSumFr", &FrFile::chkSumFr);
-		cl.def_readwrite("chkSumFrHeader", &FrFile::chkSumFrHeader);
-		cl.def_readwrite("chkSumFiRead", &FrFile::chkSumFiRead);
-		cl.def_readwrite("chkSumFrRead", &FrFile::chkSumFrRead);
-		cl.def_readwrite("chkTypeFiRead", &FrFile::chkTypeFiRead);
-		cl.def_readwrite("chkTypeFrRead", &FrFile::chkTypeFrRead);
-		cl.def_readwrite("relocation", &FrFile::relocation);
-		cl.def_readwrite("nRef", &FrFile::nRef);
-		cl.def_readwrite("lastSlope", &FrFile::lastSlope);
-		cl.def_readwrite("lastBias", &FrFile::lastBias);
-	}
-	{ // FrProcData file:FrameL.h line:746
-		pybind11::class_<FrProcData, std::shared_ptr<FrProcData>> cl(M(""), "FrProcData", "");
-		cl.def( pybind11::init( [](){ return new FrProcData(); } ) );
-		cl.def_readwrite("type", &FrProcData::type);
-		cl.def_readwrite("subType", &FrProcData::subType);
-		cl.def_readwrite("timeOffset", &FrProcData::timeOffset);
-		cl.def_readwrite("tRange", &FrProcData::tRange);
-		cl.def_readwrite("fShift", &FrProcData::fShift);
-		cl.def_readwrite("phase", &FrProcData::phase);
-		cl.def_readwrite("fRange", &FrProcData::fRange);
-		cl.def_readwrite("BW", &FrProcData::BW);
-		cl.def_readwrite("nAuxParam", &FrProcData::nAuxParam);
-	}
-	{ // FrSimData file:FrameL.h line:905
-		pybind11::class_<FrSimData, std::shared_ptr<FrSimData>> cl(M(""), "FrSimData", "");
-		cl.def( pybind11::init( [](){ return new FrSimData(); } ) );
-		cl.def_readwrite("sampleRate", &FrSimData::sampleRate);
-		cl.def_readwrite("timeOffset", &FrSimData::timeOffset);
-		cl.def_readwrite("fShift", &FrSimData::fShift);
-		cl.def_readwrite("phase", &FrSimData::phase);
-	}
 	{ // FrVect file: line:41
 		pybind11::class_<FrVect, std::shared_ptr<FrVect>> cl(M(""), "FrVect", "");
 		cl.def( pybind11::init( [](){ return new FrVect(); } ) );
@@ -558,7 +390,6 @@ void bind_AlgoExceptions(std::function< pybind11::module &(std::string const &na
 #include <ARMAFilter.hpp>
 #include <ArBurgEstimator.hpp>
 #include <LatticeView.hpp>
-#include <Parcor2AR.hpp>
 #include <SeqView.hpp>
 #include <boost/numeric/ublas/functional.hpp>
 #include <boost/numeric/ublas/matrix.hpp>
@@ -588,11 +419,6 @@ void bind_AlgoExceptions(std::function< pybind11::module &(std::string const &na
 
 void bind_Parcor2AR(std::function< pybind11::module &(std::string const &namespace_) > &M)
 {
-	{ // tsa::Parcor2AR file:Parcor2AR.hpp line:72
-		pybind11::class_<tsa::Parcor2AR, std::shared_ptr<tsa::Parcor2AR>, tsa::AlgoBase> cl(M("tsa"), "Parcor2AR", "Estimate the AR parameters by the Parcor");
-		cl.def( pybind11::init( [](){ return new tsa::Parcor2AR(); } ) );
-		cl.def("assign", (class tsa::Parcor2AR & (tsa::Parcor2AR::*)(const class tsa::Parcor2AR &)) &tsa::Parcor2AR::operator=, "C++: tsa::Parcor2AR::operator=(const class tsa::Parcor2AR &) --> class tsa::Parcor2AR &", pybind11::return_value_policy::automatic, pybind11::arg(""));
-	}
 	{ // tsa::ArBurgEstimator file:ArBurgEstimator.hpp line:77
 		pybind11::class_<tsa::ArBurgEstimator, std::shared_ptr<tsa::ArBurgEstimator>, tsa::AlgoBase> cl(M("tsa"), "ArBurgEstimator", "Estimate the Parcor and AR parameters on a sequence of data\n\n     ");
 		cl.def( pybind11::init<unsigned int>(), pybind11::arg("ArOrder") );
@@ -1324,7 +1150,6 @@ void bind_SeqViewArrays(std::function< pybind11::module &(std::string const &nam
 		pybind11::arg("channel") = 0);
 }
 
-void bind_std_stl_map(std::function< pybind11::module &(std::string const &namespace_) > &M);
 void bind_tsaTraits(std::function< pybind11::module &(std::string const &namespace_) > &M);
 void bind_tsaUtilityFunctions(std::function< pybind11::module &(std::string const &namespace_) > &M);
 void bind_LatticeView(std::function< pybind11::module &(std::string const &namespace_) > &M);
@@ -1361,14 +1186,12 @@ PYBIND11_MODULE(py4tsa, root_module) {
 	);
 
 	std::vector< std::pair<std::string, std::string> > sub_modules {
-		{"", "std"},
 		{"", "tsa"},
 	};
 	for(auto &p : sub_modules ) modules[p.first.size() ? p.first+"::"+p.second : p.second] = modules[p.first].def_submodule( mangle_namespace_name(p.second).c_str(), ("Bindings for " + p.first + "::" + p.second + " namespace").c_str() );
 
 	//pybind11::class_<std::shared_ptr<void>>(M(""), "_encapsulated_data_");
 
-	bind_std_stl_map(M);
 	bind_tsaTraits(M);
 	bind_tsaUtilityFunctions(M);
 	bind_LatticeView(M);
@@ -1389,7 +1212,6 @@ PYBIND11_MODULE(py4tsa, root_module) {
 
 // Source list file: ./python-wrapper//py4tsa.sources
 // py4tsa.cpp
-// std/stl_map.cpp
 // tsaTraits.cpp
 // tsaUtilityFunctions.cpp
 // LatticeView.cpp
@@ -1403,4 +1225,4 @@ PYBIND11_MODULE(py4tsa, root_module) {
 // FrameIChannel.cpp
 
 // Modules list file: ./python-wrapper//py4tsa.modules
-// std tsa 
+// tsa 
