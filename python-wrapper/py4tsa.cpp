@@ -2654,7 +2654,7 @@ void bind_WaveletThreshold(std::function< pybind11::module &(std::string const &
 		cl.def("GetLength", &tsa::WaveletTransform::GetLength, "The window length the transform works on.");
 		cl.def("IsLocalCosine", &tsa::WaveletTransform::IsLocalCosine, "True for the local cosine basis, WaveletTransform(N, LocalCos, log2 M).");
 		cl.def("GetCosineSegment", &tsa::WaveletTransform::GetCosineSegment, "The local cosine segment length M, 0 for a wavelet transform.");
-		cl.def("WaveletWaveform", [](tsa::WaveletTransform &o) { tsa::Dvector v(o.GetLength()); o.WaveletWaveform(v); pybind11::list out; for (std::size_t i = 0; i < v.size(); i++) out.append(v(i)); return out; }, "The waveform of coefficient 22: the inverse transform, pyramidal or packet, of a unit coefficient at index 22.");
+		cl.def("WaveletWaveform", [](tsa::WaveletTransform &o, unsigned int index) { tsa::Dvector v(o.GetLength()); o.WaveletWaveform(v, index); pybind11::list out; for (std::size_t i = 0; i < v.size(); i++) out.append(v(i)); return out; }, "The waveform of one coefficient: the inverse transform, pyramidal, packet or local cosine, of a unit coefficient at index (22 by default). Raises ValueError when index is not below the window length.", pybind11::arg("index") = 22u);
 
 		cl.def( pybind11::init( [](tsa::WaveletTransform const &o){ return new tsa::WaveletTransform(o); } ) );
 

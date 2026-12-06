@@ -38,6 +38,9 @@ namespace tsa {
             mRemainder(legacy),
             mScaledL(0),
             mScaledLambda(0.0) {
+        if (N == 0) {
+            throw std::invalid_argument("WaveletThreshold: the window needs at least one coefficient");
+        }
     }
     ///
     /// Destructor
@@ -46,187 +49,14 @@ namespace tsa {
     WaveletThreshold::~WaveletThreshold() {
     }
 
+    // The rules are written once (Apply, in the header) for both containers.
     void WaveletThreshold::operator()(SeqViewDouble &WT, enum WaveletThresholding t, enum ThresholdingMode m) {
-        if (mMinFrequency > 0.0) {
-            // the low-frequency cut (SetMinFrequency); off, the code below runs unchanged
-            CutThreshold(WT, t, m);
-            return;
-        }
-        for (unsigned int i = 0; i < mN; i++) {
-            mAbsCoeff[i] = fabs(WT(0, i));
-        }
-        gsl_sort_index(mP.data(), mAbsCoeff.data(), 1, mN);
-        gsl_sort_largest_index(mPAC.data(), 1, mAbsCoeff.data(), 1, mN);
-        mlevel = mPAC[0];
-        mC = fabs(WT(0, mlevel));
-        switch (t) {
-            case dohonojohnston: {
-                for (unsigned int i = 0; i < mN; i++)
-                    mOrd[i] = fabs(WT(0, mP[i]));
-                mMedian = gsl_stats_median_from_sorted_data(mOrd.data(), 1, mN);
-                mSigma = mMedian / 0.6745;
-                mThresh = sqrt(2 * log(mN)) * mSigma;
-                switch (m) {
-                    case hard: {
-                        for (unsigned int i = 0; i < mN; i++) {
-                            if (fabs(WT(0, i)) <= mThresh)
-                                WT(0, i) = 0.0;
-                        }
-                    }
-                        break;
-                    default: {
-                        for (unsigned int i = 0; i < mN; i++) {
-                            if (fabs(WT(0, i)) < mThresh)
-                                WT(0, i) = 0.0;
-                            else {
-                                if (WT(0, i) >= mThresh)
-                                    WT(0, i) = WT(0, i) - mThresh;
-                                if (WT(0, i) <= -mThresh)
-                                    WT(0, i) = WT(0, i) + mThresh;
-                            }
-                        }
-                    }
-                }
-                break;
-                case cuoco:
-                    mThresh = sqrt(2 * log(mN)) * mSigma;
-                switch (m) {
-                    case hard: {
-                        //hard threshold
-                        for (unsigned int i = 0; i < mN; i++) {
-                            if (fabs(WT(0, i)) <= mThresh)
-                                WT(0, i) = 0.0;
-                        }
-
-                    }
-                        break;
-                    default: {
-                        //soft threshold
-                        for (unsigned int i = 0; i < mN; i++) {
-                            if (fabs(WT(0, i)) < mThresh)
-                                WT(0, i) = 0.0;
-                            else {
-                                if (WT(0, i) >= mThresh)
-                                    WT(0, i) = WT(0, i) - mThresh;
-                                if (WT(0, i) <= -mThresh)
-                                    WT(0, i) = WT(0, i) + mThresh;
-                            }
-                        }
-
-                    }
-                }
-                break;
-
-                case block:
-                    BlockThreshold(WT);
-                break;
-
-                default:
-
-                    for (unsigned int i = 0; i < mNcoeff; i++) {
-                        WT(0, mP[i]) = 0.0;
-                    }
-
-                break;
-            }
-        }
+        CheckLength(WT.GetChannels(), WT.GetSize());
+        Apply(WT, t, m);
     }
 
     void WaveletThreshold::operator()(Dmatrix &WT, enum WaveletThresholding t, enum ThresholdingMode m) {
-        if (mMinFrequency > 0.0) {
-            // the low-frequency cut (SetMinFrequency); off, the code below runs unchanged
-            CutThreshold(WT, t, m);
-            return;
-        }
-        for (unsigned int i = 0; i < mN; i++) {
-            mAbsCoeff[i] = fabs(WT(0, i));
-        }
-        gsl_sort_index(mP.data(), mAbsCoeff.data(), 1, mN);
-        gsl_sort_largest_index(mPAC.data(), 1, mAbsCoeff.data(), 1, mN);
-
-        mlevel = mPAC[0];
-
-        mC = fabs(WT(0, mlevel));
-
-
-        switch (t) {
-            case dohonojohnston: {
-                for (unsigned int i = 0; i < mN; i++)
-                    mOrd[i] = fabs(WT(0, mP[i]));
-                mMedian = gsl_stats_median_from_sorted_data(mOrd.data(), 1, mN);
-                mSigma = mMedian / 0.6745;
-                mThresh = sqrt(2 * log(mN)) * mSigma;
-                switch (m) {
-                    case hard: {
-                        for (unsigned int i = 0; i < mN; i++) {
-                            if (fabs(WT(0, i)) <= mThresh)
-                                WT(0, i) = 0.0;
-                        }
-                    }
-                        break;
-
-
-                    default: {
-
-                        for (unsigned int i = 0; i < mN; i++) {
-                            if (fabs(WT(0, i)) < mThresh)
-                                WT(0, i) = 0.0;
-                            else {
-                                if (WT(0, i) >= mThresh)
-                                    WT(0, i) = WT(0, i) - mThresh;
-                                if (WT(0, i) <= -mThresh)
-                                    WT(0, i) = WT(0, i) + mThresh;
-                            }
-                        }
-                    }
-                }
-                break;
-                case cuoco:
-                    mThresh = sqrt(2 * log(mN)) * mSigma;
-                switch (m) {
-                    case hard: {
-                        //hard threshold
-                        for (unsigned int i = 0; i < mN; i++) {
-                            if (fabs(WT(0, i)) <= mThresh)
-                                WT(0, i) = 0.0;
-                        }
-
-
-                    }
-
-                        break;
-                    default: {
-                        //soft threshold
-                        for (unsigned int i = 0; i < mN; i++) {
-                            if (fabs(WT(0, i)) < mThresh)
-                                WT(0, i) = 0.0;
-                            else {
-                                if (WT(0, i) >= mThresh)
-                                    WT(0, i) = WT(0, i) - mThresh;
-                                if (WT(0, i) <= -mThresh)
-                                    WT(0, i) = WT(0, i) + mThresh;
-                            }
-                        }
-
-                    }
-                }
-                break;
-
-                case block:
-                    BlockThreshold(WT);
-                break;
-
-                default:
-
-                    for (unsigned int i = 0; i < mNcoeff; i++) {
-                        WT(0, mP[i]) = 0.0;
-                    }
-
-                break;
-            }
-
-        }
-
-
+        CheckLength(WT.size1(), WT.size2());
+        Apply(WT, t, m);
     }
 }
