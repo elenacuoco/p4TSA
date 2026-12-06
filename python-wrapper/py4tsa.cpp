@@ -1128,7 +1128,6 @@ void bind_DoubleWhitening(std::function< pybind11::module &(std::string const &n
 
 // File: LSLLearning.cpp
 #include <LatticeView.hpp>
-#include <NotchWidrow.hpp>
 #include <SelectionOrderCriteria.hpp>
 #include <SeqView.hpp>
 #include <boost/numeric/ublas/functional.hpp>
@@ -1158,14 +1157,6 @@ void bind_DoubleWhitening(std::function< pybind11::module &(std::string const &n
 
 void bind_LSLLearning(std::function< pybind11::module &(std::string const &namespace_) > &M)
 {
-	{ // tsa::NotchWidrow file:NotchWidrow.hpp line:71
-		pybind11::class_<tsa::NotchWidrow, std::shared_ptr<tsa::NotchWidrow>, tsa::AlgoBase> cl(M("tsa"), "NotchWidrow", "Implement the lines removal using adaptive notch filters, with the Least Mean Squared method, Widrow's like.");
-		cl.def( pybind11::init( [](tsa::NotchWidrow const &o){ return new tsa::NotchWidrow(o); } ) );
-		cl.def("__call__", (void (tsa::NotchWidrow::*)(class tsa::SeqView<double> &, class tsa::SeqView<double> &)) &tsa::NotchWidrow::operator(), "C++: tsa::NotchWidrow::operator()(class tsa::SeqView<double> &, class tsa::SeqView<double> &) --> void", pybind11::arg("InputData"), pybind11::arg("CleanedData"));
-		cl.def("__call__", (void (tsa::NotchWidrow::*)(class tsa::SeqView<double> &, class tsa::SeqView<double> &, class tsa::SeqView<double> &)) &tsa::NotchWidrow::operator(), "C++: tsa::NotchWidrow::operator()(class tsa::SeqView<double> &, class tsa::SeqView<double> &, class tsa::SeqView<double> &) --> void", pybind11::arg("InputData"), pybind11::arg("CleanedData"), pybind11::arg("ReferenceSignal"));
-		cl.def("assign", (class tsa::NotchWidrow & (tsa::NotchWidrow::*)(const class tsa::NotchWidrow &)) &tsa::NotchWidrow::operator=, "Assignement operator\n\n \n The instance to be assigned from\n\n \n a reference to a new object\n\nC++: tsa::NotchWidrow::operator=(const class tsa::NotchWidrow &) --> class tsa::NotchWidrow &", pybind11::return_value_policy::automatic, pybind11::arg("from"));
-		cl.def("Getlstart", (double (tsa::NotchWidrow::*)()) &tsa::NotchWidrow::Getlstart, "C++: tsa::NotchWidrow::Getlstart() --> double");
-	}
 	{ // tsa::SelectionOrderCriteria file:SelectionOrderCriteria.hpp line:78
 		pybind11::class_<tsa::SelectionOrderCriteria, std::shared_ptr<tsa::SelectionOrderCriteria>> cl(M("tsa"), "SelectionOrderCriteria", "A more detailed description of SelectionOrderCriteria\n\n    Produce order selection criteria");
 		cl.def( pybind11::init<unsigned int, unsigned int>(), pybind11::arg("N"), pybind11::arg("Order") );
