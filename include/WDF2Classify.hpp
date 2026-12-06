@@ -17,7 +17,7 @@
 ///   Free Software Foundation, Inc.,
 ///   59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 ///
-/// @file   WavTransientDetection.hpp
+/// @file   WDF2Classify.hpp
 /// @author Elena Cuoco <elena.cuoco@unibo.it>
 /// @date   2005
 ///
@@ -58,8 +58,6 @@
 #include <WaveletTransform.hpp>
 #include <WaveletThreshold.hpp>
 #include <WaveletBases.hpp>
-//#include <DCT.hpp>
-#include <Cs2HammingWindow.hpp>
 #include <BaseView.hpp>
 #include <math.h>
 //@}
@@ -90,7 +88,23 @@ namespace tsa {
     public:
 
         ///
-        /// Constructor
+        /// Constructor.
+        ///
+        /// @param window samples of a window, a power of 2
+        /// @param overlap samples two consecutive windows share, below window:
+        ///        the step from a window to the next is window - overlap
+        /// @param thresh a window gives a trigger when its statistic is at
+        ///        or above it
+        /// @param sigma noise scale of the WaveletThreshold::cuoco rule; the
+        ///        other rules read their own in every window
+        /// @param ncoeff coefficients a trigger carries, the first ncoeff of
+        ///        the winner's layout, at most window; under
+        ///        WaveletThreshold::highest also the number of coefficients
+        ///        kept, the largest ones
+        /// @param WTh the threshold rule, DefaultWaveletThresholding()
+        ///        (WaveletThreshold::block) by default
+        /// @exception std::invalid_argument when window is not a power of 2,
+        ///            overlap is not below window, or ncoeff exceeds window
         ///
         WDF2Classify(unsigned int window, unsigned int overlap, double thresh, double sigma,
                      unsigned int ncoeff, enum WaveletThreshold::WaveletThresholding WTh = DefaultWaveletThresholding());
@@ -120,51 +134,53 @@ namespace tsa {
         ///
         ///@{
 
+        ///
+        /// Add a chunk of data to the buffer.
+        ///
+        /// The clock of the triggers is the start of the first chunk plus the
+        /// samples consumed since. A later chunk that starts (within half a
+        /// sample) where the buffered data end continues the stream and the
+        /// clock runs on. A chunk that starts elsewhere is a new stretch of
+        /// data: with an empty buffer it sets the clock to its own start;
+        /// with samples of the old stretch still buffered it is refused,
+        /// since a window would hold both. A new stretch therefore needs an
+        /// empty buffer (overlap 0 and every window analysed) or a new object.
+        ///
+        /// @exception bad_matrix_size when Data has more than one channel
+        /// @exception std::invalid_argument when Data does not start where
+        ///            the buffered data end and the buffer is not empty; the
+        ///            object is then unchanged
+        ///
         void operator<<(SeqViewDouble& Data) {
-            Dmatrix* in = Data.GetData();
-          
-           
-           
-            if (in->size1() != 1) {
-                LogSevere("TransientDetection: multichannels not implemented resize");
-                throw bad_matrix_size("Wrong Matrix size");
-            }
-            SetData(*in, Data.GetScale());
-            if (mFirstCall) {
-                mStartTime = Data.GetStart();
-                mFirstCall=false;
-               
-            }
-            mSampling = Data.GetSampling();
-           
+            Feed(Data);
         }
 
+        /// The same, and sigma becomes the noise scale of the
+        /// WaveletThreshold::cuoco rule.
         void operator()(SeqViewDouble& Data, double sigma) {
-            Dmatrix* in = Data.GetData();     
-            if (in->size1() != 1) {
-                LogSevere("TransientDetection: multichannels not implemented resize");
-                throw bad_matrix_size("Wrong Matrix size");
-            }
-            SetData(*in, Data.GetScale());
-            if (mFirstCall) {
-                mStartTime = Data.GetStart();
-                mFirstCall=false;
-            }
-            mSampling = Data.GetSampling();
+            Feed(Data);
             mWavThres.SetSigma(sigma);
-
         }
 
-
-
-
-
+        ///
+        /// Analyse the first window of the buffer and move on by one step.
+        ///
+        /// With a full window buffered (WindowReady()) the window is
+        /// analysed, window - overlap samples leave the buffer and the clock
+        /// advances by as much; Ev is filled when the window gives a trigger,
+        /// its mTime the time of the first sample of the window. Without a
+        /// full window nothing happens: no data are consumed and the clock
+        /// stays where it is.
+        ///
+        /// @return 1 when Ev holds a trigger, 0 otherwise
+        ///
         int operator()(EventFullFeatured& Ev) {
             double abov;
             double sigmaWin;
             Dvector Cmax;
             int level;
             std::string Wave;
+            const bool ready = WindowReady();
             unsigned int res = GetDataVector(abov, sigmaWin, Cmax, level, Wave);
 
             if (res == 1) {
@@ -178,14 +194,14 @@ namespace tsa {
                 mEvFF.mWave = Wave;
                 // Noise scale of the winning basis's own per-window MAD
                 // estimate (see WaveletThreshold::operator()), i.e. the same
-                // sigma that produced mSNR above -- carried through so a
-                // downstream SNR recomputation (wdf.processes.wavelet_energy)
-                // can use the convention that actually decided this trigger,
-                // instead of a separate, frozen, time-domain sigma.
+                // sigma that produced mSNR above.
                 mEvFF.mSigma = sigmaWin;
                 Ev = mEvFF;
             }
-            mStartTime += mSampling * static_cast<double> (mStep);
+            if (ready) {
+                // the window analysed has left the buffer: the clock follows
+                mStartTime += mSampling * static_cast<double> (mStep);
+            }
             return res;
         }
 
@@ -198,23 +214,30 @@ namespace tsa {
 
         unsigned int GetDataVector(double& abov, double& sigmaWin, Dvector& Cmax, int& levelR, std::string& Wave);
 
+        /// The last trigger, whole: time, statistic, basis, coefficients,
+        /// sigma and the index of the largest coefficient.
         void GetEvent(EventFullFeatured &Ev) {
-
-            Ev.mTime = mEvFF.mTime;
-            Ev.mSNR = mEvFF.mSNR;
-            Ev.mWave = mEvFF.mWave;
-            Ev.mCoeff = mEvFF.mCoeff;
-            Ev.mSigma = mEvFF.mSigma;
+            Ev = mEvFF;
         }
 
         /**
-         * Get the number of data needed in order to be able to 
-         * call GetData successfully. If the returned value is less or 
-         * equal than zero no data are needed.
+         * The samples buffered beyond one window: buffer size - window.
+         * A value >= 0 means a full window is buffered and the next
+         * operator()(EventFullFeatured&) analyses it; a negative value is
+         * minus the samples still missing. With exactly one window
+         * buffered it is 0: a loop that stops at 0 leaves that window
+         * unanalysed, so loop on GetDataNeeded() >= 0 or on WindowReady().
          *
-         * @return the needed data
+         * @return buffer size - window
          */
         int GetDataNeeded();
+
+        /// Whether a full window is buffered, that is whether the next
+        /// operator()(EventFullFeatured&) analyses a window.
+        bool WindowReady() {
+            return mBuffer.Size() >= mWindow;
+        }
+
 
         /// The candidate bases, comma-separated, in the order they compete.
         std::string GetBases() const;
@@ -369,11 +392,10 @@ namespace tsa {
         unsigned int mStep;
         unsigned int mNCoeff;
         double mThresh;
-        double mSigma;
         FifoBuffer mBuffer;
 
-        double mStartTime;
-        double mSampling;
+        double mStartTime; ///< time of the first sample in the buffer
+        double mSampling;  ///< sampling interval of the last chunk
         bool mFirstCall;
         Dmatrix mBuff;
         EventFullFeatured mEvFF;
@@ -388,12 +410,11 @@ namespace tsa {
         std::vector<std::string> mBaseNames;
         enum WaveletThreshold::WaveletThresholding mT;
         WaveletThreshold mWavThres;
-       // DCT mDct;
-        //Dmatrix mBuffDct;
-        Cs2HammingWindow mWindowing;
         std::vector<WaveletBasis> mSpecs;
 
         void Build();
+        /// Adds a chunk to the buffer and keeps the clock (operator<<).
+        void Feed(SeqViewDouble& Data);
 
     };
 
@@ -415,4 +436,4 @@ namespace tsa {
 }
 //end namespace
 
-#endif //  __WAVTRANSIENTDETECTION_HPP
+#endif //  __WDF2CLASSIFY_HPP

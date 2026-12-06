@@ -6,7 +6,7 @@ import pytest
 
 from py4tsa import tsa
 
-from test_07_cosine_packets import DEFAULT_BASES, FS, TOL, ref_coefficients, view_of
+from reference import DEFAULT_BASES, FS, TOL, ref_coefficients, view_of
 
 W = tsa.WaveletTransform
 RULES = {"universal": tsa.WaveletThreshold.dohonojohnston, "block": tsa.WaveletThreshold.block}

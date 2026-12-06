@@ -13,14 +13,12 @@
 - When adding or changing behavior, update or add tests under [python-wrapper/tests](python-wrapper/tests) when practical.
 
 ## Build and test commands
-- Configure and build the native extension:
-  - `cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$CONDA_PREFIX"`
-  - `cmake --build build -j"$(nproc)"`
-  - `cmake --install build`
+- Build the native extension and install it in the active environment:
+  - `pip install -e . --no-build-isolation`
 - Run the Python regression tests:
   - `pytest python-wrapper/tests/ -v`
 - Smoke-test the installed module:
-  - `python -c "import py4tsa; print(py4tsa.__file__)"`
+  - `python -c "import py4tsa; print(py4tsa.__version__, py4tsa.__file__)"`
 
 ## Review priorities
 - For review-oriented work, focus on correctness, build impact, test coverage, and API stability rather than style-only changes.

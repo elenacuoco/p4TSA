@@ -21,9 +21,9 @@ jobs:
     name: Build wheels (manylinux x86_64)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: pypa/cibuildwheel@v4.2.1
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: wheels
           path: wheelhouse/*.whl
@@ -32,9 +32,9 @@ jobs:
     name: Build sdist
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - run: pipx run build --sdist
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: sdist
           path: dist/*.tar.gz
@@ -46,11 +46,11 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: wheels
           path: wheelhouse
@@ -58,7 +58,7 @@ jobs:
       # --no-index: the wheel just built, never one already on PyPI.
       - name: Install it
         run: |
-          pip install pytest numpy scipy
+          pip install pytest numpy scipy PyWavelets
           pip install --no-index --find-links wheelhouse py4tsa
 
       - name: Show what it links against
@@ -71,7 +71,7 @@ jobs:
       # From outside the checkout, so only the installed wheel is importable.
       - name: Run the tests against it
         working-directory: /tmp
-        run: pytest "$GITHUB_WORKSPACE/python-wrapper/tests" -q
+        run: pytest "$GITHUB_WORKSPACE/python-wrapper/tests" -q -rs --max-skipped=32
 
   # An upload cannot be taken back, so the `pypi` environment holds the run
   # for a human whatever triggered it.
@@ -84,7 +84,7 @@ jobs:
     permissions:
       id-token: write          # trusted publishing; no token is stored here
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: dist
           merge-multiple: true

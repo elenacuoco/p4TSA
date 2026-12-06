@@ -10,9 +10,11 @@
 //
 
 #include <LocalCosine.hpp>
+#include <FftwPlannerLock.hpp>
 
 #include <algorithm>
 #include <cmath>
+#include <mutex>
 #include <stdexcept>
 #include <string>
 
@@ -44,7 +46,9 @@ namespace tsa {
     // FFTW's planner writes into the array it plans on, so the plan is made on
     // the instance's own buffer, before any data are there. FFTW_ESTIMATE
     // makes no measurement, so the plan, and the result, are deterministic.
+    // The planner is not thread-safe: planning takes the library's lock.
     void DCT4::Plan() {
+        std::lock_guard<std::mutex> lock(FftwPlannerMutex());
         mBuf = static_cast<double*>(fftw_malloc(sizeof(double) * mM));
         if (!mBuf) {
             throw std::bad_alloc();
@@ -58,6 +62,7 @@ namespace tsa {
     }
 
     void DCT4::Release() {
+        std::lock_guard<std::mutex> lock(FftwPlannerMutex());
         if (mPlan) {
             fftw_destroy_plan(mPlan);
         }
@@ -99,6 +104,94 @@ namespace tsa {
         fftw_execute(mPlan);
         for (unsigned int i = 0; i < mM; i++) {
             out[i] = mScale * mBuf[i];
+        }
+    }
+
+    // ------------------------------------------------------------ Hilbert transform
+
+    HilbertFFT::HilbertFFT(unsigned int N)
+    :
+    mN(N),
+    mBuf(0),
+    mSpec(0),
+    mFwd(0),
+    mBwd(0) {
+    }
+
+    HilbertFFT::HilbertFFT(const HilbertFFT& from)
+    :
+    mN(from.mN),
+    mBuf(0),
+    mSpec(0),
+    mFwd(0),
+    mBwd(0) {
+    }
+
+    HilbertFFT& HilbertFFT::operator=(const HilbertFFT& from) {
+        if (this != &from) {
+            Release();
+            mN = from.mN;
+        }
+        return *this;
+    }
+
+    HilbertFFT::~HilbertFFT() {
+        Release();
+    }
+
+    // The FFTs are planned on buffers of their own, with FFTW_ESTIMATE (no
+    // measurement: the plans, and the results, are deterministic), under the
+    // library's planner lock.
+    void HilbertFFT::Plan() {
+        std::lock_guard<std::mutex> lock(FftwPlannerMutex());
+        const int n = static_cast<int>(mN);
+        mBuf = static_cast<double*>(fftw_malloc(sizeof(double) * mN));
+        mSpec = static_cast<fftw_complex*>(fftw_malloc(sizeof(fftw_complex) * (mN / 2 + 1)));
+        if (mBuf && mSpec) {
+            mFwd = fftw_plan_dft_r2c_1d(n, mBuf, mSpec, FFTW_ESTIMATE);
+            mBwd = fftw_plan_dft_c2r_1d(n, mSpec, mBuf, FFTW_ESTIMATE);
+        }
+    }
+
+    void HilbertFFT::Release() {
+        std::lock_guard<std::mutex> lock(FftwPlannerMutex());
+        if (mFwd) fftw_destroy_plan(mFwd);
+        if (mBwd) fftw_destroy_plan(mBwd);
+        if (mBuf) fftw_free(mBuf);
+        if (mSpec) fftw_free(mSpec);
+        mFwd = mBwd = 0;
+        mBuf = 0;
+        mSpec = 0;
+    }
+
+    // X(f) -i sgn(f), with the 0 and fs/2 bins set to 0 (the imaginary part
+    // of scipy.signal.hilbert).
+    void HilbertFFT::operator()(double* data) {
+        if (!mFwd || !mBwd) {
+            Release();
+            Plan();
+            if (!mFwd || !mBwd) {
+                Release();
+                throw std::runtime_error("LocalCosineTransform: FFTW could not plan the Hilbert transform");
+            }
+        }
+        for (unsigned int i = 0; i < mN; i++) {
+            mBuf[i] = data[i];
+        }
+        fftw_execute(mFwd);
+        mSpec[0][0] = mSpec[0][1] = 0.0;
+        for (unsigned int k = 1; k <= mN / 2; k++) {
+            if (2 * k == mN) {
+                mSpec[k][0] = mSpec[k][1] = 0.0;
+            } else {
+                const double re = mSpec[k][0];
+                mSpec[k][0] = mSpec[k][1];
+                mSpec[k][1] = -re;
+            }
+        }
+        fftw_execute(mBwd);
+        for (unsigned int i = 0; i < mN; i++) {
+            data[i] = mBuf[i] / mN;
         }
     }
 
@@ -150,7 +243,8 @@ namespace tsa {
     mEdge(edge),
     mBell(bell),
     mDct(M > 0 ? M : 1),
-    mWork(N, 0.0) {
+    mWork(N, 0.0),
+    mHilbert(N) {
         if (!PowerOfTwo(M)) {
             throw std::invalid_argument("LocalCosineTransform: the segment length must be a power of 2");
         }
@@ -214,49 +308,10 @@ namespace tsa {
         InverseSegments(data);
     }
 
-    // Hilbert transform: X(f) -i sgn(f), with the 0 and fs/2 bins set to 0
-    // (the imaginary part of scipy.signal.hilbert), then Forward. The FFTs are
-    // planned here, on buffers of their own, so that the transform keeps no
-    // FFTW state of size N between calls.
+    // The Hilbert transform of the window (HilbertFFT, planned at the first
+    // call), then Forward.
     void LocalCosineTransform::Quadrature(double* data) {
-        const int n = static_cast<int>(mN);
-        double* buf = static_cast<double*>(fftw_malloc(sizeof(double) * mN));
-        fftw_complex* spec = static_cast<fftw_complex*>(fftw_malloc(sizeof(fftw_complex) * (mN / 2 + 1)));
-        fftw_plan fwd = 0;
-        fftw_plan bwd = 0;
-        if (buf && spec) {
-            fwd = fftw_plan_dft_r2c_1d(n, buf, spec, FFTW_ESTIMATE);
-            bwd = fftw_plan_dft_c2r_1d(n, spec, buf, FFTW_ESTIMATE);
-        }
-        if (!fwd || !bwd) {
-            if (fwd) fftw_destroy_plan(fwd);
-            if (bwd) fftw_destroy_plan(bwd);
-            if (buf) fftw_free(buf);
-            if (spec) fftw_free(spec);
-            throw std::runtime_error("LocalCosineTransform: FFTW could not plan the Hilbert transform");
-        }
-        for (unsigned int i = 0; i < mN; i++) {
-            buf[i] = data[i];
-        }
-        fftw_execute(fwd);
-        spec[0][0] = spec[0][1] = 0.0;
-        for (unsigned int k = 1; k <= mN / 2; k++) {
-            if (2 * k == mN) {
-                spec[k][0] = spec[k][1] = 0.0;
-            } else {
-                const double re = spec[k][0];
-                spec[k][0] = spec[k][1];
-                spec[k][1] = -re;
-            }
-        }
-        fftw_execute(bwd);
-        for (unsigned int i = 0; i < mN; i++) {
-            data[i] = buf[i] / mN;
-        }
-        fftw_destroy_plan(fwd);
-        fftw_destroy_plan(bwd);
-        fftw_free(buf);
-        fftw_free(spec);
+        mHilbert(data);
         Forward(data);
     }
 

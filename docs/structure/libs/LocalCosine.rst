@@ -27,7 +27,7 @@ Conventions shared by the three classes:
   transform of the window, taken over the whole window with the FFT
   (``-i sgn f``, the 0 and ``fs / 2`` bins set to 0): in Python,
   ``lc.Quadrature(x)`` equals ``lc.Forward(numpy.imag(scipy.signal.hilbert(x)))``.
-  It plans its FFTs at every call.
+  It plans its FFTs at the first call and keeps them.
 
 .. doxygenclass:: tsa::LocalCosineTransform
   :members:

@@ -18,9 +18,24 @@
 
 namespace tsa {
 
+    namespace {
+        // Checked before anything is allocated: GSL's handler aborts rather
+        // than returning on a length it cannot transform.
+        unsigned int PacketLength(unsigned int N, unsigned int packetDepth) {
+            if (N < 2 || (N & (N - 1)) != 0) {
+                throw std::invalid_argument("WaveletTransform: the window length must be a power of 2");
+            }
+            if (packetDepth >= 8 * sizeof(std::size_t) ||
+                (static_cast<std::size_t>(1) << packetDepth) > N) {
+                throw std::invalid_argument("WaveletTransform: the packet level exceeds log2 of the window length");
+            }
+            return N;
+        }
+    }
+
     WaveletTransform::WaveletTransform(unsigned int N, enum WaveletType wt)
     :
-    WaveletTransform(N, wt, Unchecked()) {
+    WaveletTransform(PacketLength(N, 0), wt, Unchecked()) {
         if (wt == LocalCos) {
             throw std::invalid_argument("WaveletTransform: LocalCos needs a segment length, WaveletTransform(N, LocalCos, log2 M)");
         }
@@ -206,21 +221,6 @@ namespace tsa {
 
     }
 
-    namespace {
-        // Checked before anything is allocated: GSL's handler aborts rather
-        // than returning on a length it cannot transform.
-        unsigned int PacketLength(unsigned int N, unsigned int packetDepth) {
-            if (N < 2 || (N & (N - 1)) != 0) {
-                throw std::invalid_argument("WaveletTransform: the window length must be a power of 2");
-            }
-            if (packetDepth >= 8 * sizeof(std::size_t) ||
-                (static_cast<std::size_t>(1) << packetDepth) > N) {
-                throw std::invalid_argument("WaveletTransform: the packet level exceeds log2 of the window length");
-            }
-            return N;
-        }
-    }
-
     // The packet level shares the mother's filters with the pyramid, so it is
     // built by the pyramid's constructor and only its depth and buffers added.
     WaveletTransform::WaveletTransform(unsigned int N, enum WaveletType wt, unsigned int packetDepth)
@@ -239,12 +239,11 @@ namespace tsa {
     }
 
     // A window of another length: the GSL workspace, the packet buffers and
-    // the local cosine basis follow it; the level must still fit.
+    // the local cosine basis follow it; it must be a power of 2 the level
+    // still fits in, checked before anything changes.
     void WaveletTransform::Resize(unsigned int N) {
+        PacketLength(N, mDepth);
         LogWarning("WaveletTransform: the size of input data is different from the size of the working space. Resizing it");
-        if ((static_cast<std::size_t>(1) << mDepth) > N) {
-            throw std::invalid_argument("WaveletTransform: the packet level exceeds log2 of the window length");
-        }
         std::unique_ptr<LocalCosineTransform> cosine;
         if (mCos) {
             cosine.reset(new LocalCosineTransform(N, mCos->GetSegment()));
@@ -280,6 +279,9 @@ namespace tsa {
     }
 
     void WaveletTransform::Forward(Dmatrix& In) {
+        if (In.size1() == 0) {
+            throw std::invalid_argument("WaveletTransform: no channel to transform");
+        }
         if (In.size1() != 1) {
             LogWarning("WaveletTransform: multichannel yet not implemented. Working on first channel");
         }
@@ -305,7 +307,9 @@ namespace tsa {
     }
 
     void WaveletTransform::Inverse(Dmatrix& In) {
-
+        if (In.size1() == 0) {
+            throw std::invalid_argument("WaveletTransform: no channel to transform");
+        }
         if (In.size1() != 1) {
             LogWarning("WaveletTransform: multichannel yet not implemented. Working on first channel");
         }
@@ -491,13 +495,19 @@ namespace tsa {
         }
     }
 
-    void WaveletTransform::WaveletWaveform(Dvector& V) {
+    void WaveletTransform::WaveletWaveform(Dvector& V, unsigned int index) {
+        if (index >= mN) {
+            throw std::invalid_argument("WaveletTransform: the coefficient index must be below the window length");
+        }
+        if (V.size() != mN) {
+            V.resize(mN, false);
+        }
         double* data = new double[ mN ];
         for (unsigned int i = 0; i < mN; i++) {
             data[ i ] = 0.0;
         }
 
-        data[ 22 ] = 1.0;
+        data[ index ] = 1.0;
         if (mCos) {
             mCos->Inverse(data);
         } else if (mDepth == 0) {

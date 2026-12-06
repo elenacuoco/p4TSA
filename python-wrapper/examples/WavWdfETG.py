@@ -18,7 +18,7 @@ Config.read("WDFConfig.ini")
 print (Config.sections())
 
 filename = Config.get("FileData",'filename')
-fn=filename.strip('../datawav')
+fn=os.path.splitext(os.path.basename(filename))[0]
 print(fn)
 #data fraction for AR estimations in seconds
 DataFraction=Config.getfloat("Whitening",'DataFraction')
@@ -39,21 +39,21 @@ ARorder=Config.getint("Whitening",'ARoder')
 ADE = py4tsa.tsa.ArBurgEstimator(ARorder)
 LV = py4tsa.tsa.LatticeView(ARorder)
 LF = py4tsa.tsa.LatticeFilter(LV)
-LVfile = "./LVparam-%s.txt" %fn
-ARfile = "./ARparam-%s.txt" %fn
+LVfile = "./LVparam-%s.bin" %fn
+ARfile = "./ARparam-%s.bin" %fn
 estimation=Config.getboolean('Whitening',"estimation")
 if estimation==True:
     print('Start whitening parameters estimation')
     ADE(learn)
     ADE.GetLatticeView(LV)
-    LV.Save(LVfile, "txt")
+    LV.Save(LVfile)
     LF.init(LV)
-    ADE.Save(ARfile, "txt")
+    ADE.Save(ARfile)
     print('Saved whitening parameters')
 else:
     print('Load whitening parameter')
-    ADE.Load(ARfile, "txt")
-    LV.Load(LVfile, "txt")
+    ADE.Load(ARfile)
+    LV.Load(LVfile)
     LF.init(LV)
 
 ######### Starts WDF loop
@@ -71,9 +71,8 @@ print ('Estimated sigma= %s' % sigma)
 evP = py4tsa.tsa.EventFullFeatured(Ncoeff)
 evN = py4tsa.tsa.EventFullFeatured(Ncoeff)
 ev = py4tsa.tsa.EventFullFeatured(Ncoeff)
-Cev = py4tsa.tsa.ClusterizedEventFullFeatured(Ncoeff)
 outdir=Config.get('FileData','outdir')
-outfile = outdir + 'WDFTrigger-%s-Win%s-Over%s.csv' % (fn,window,overlap)
+outfile = os.path.join(outdir, 'WDFTrigger-%s-Win%s-Over%s.csv' % (fn,window,overlap))
 
 f = open(outfile, 'a+')
 
@@ -125,27 +124,16 @@ while slice < (snd.shape[0]-chunck):
                 WaveMax = ev.mWave
             EventsNumber += 1
             if np.fabs(ev.mTime - evN.mTime) > deltaT or (np.fabs(ev.mSNR - evN.mSNR) / evN.mSNR) > deltaSNR:
-                Cev.mTime = evP.mTime  # starting time
-                Cev.mTimeMax = TimeMax  # gps of peak
-                Cev.mSNR = SNRmax  # snr of peak
-                Cev.mLenght = np.fabs(evN.mTime - evP.mTime)  # duration
+                # the cluster: peak gps, snr, frequency, start, duration, wavelet, coefficients at peak
+                frequency = ClevelMax * factorF
+                stringa = repr(TimeMax) + ',' + repr(SNRmax) + ',' + repr(frequency) + ',' \
+                          + repr(evP.mTime) + ',' + repr(np.fabs(evN.mTime - evP.mTime)) + ',' + repr(WaveMax)
                 for i in range(0, Ncoeff):
-                    Cev.SetCoeff(i, Cmax[i])  # wavelet coefficient at peak
-
-                Cev.mlevel = ClevelMax  # frequency at peak
-                Cev.mWave = WaveMax  # wavelet at peak
-
-                frequency = Cev.mlevel * factorF
-                stringa = repr(Cev.mTimeMax) + ',' + repr(Cev.mSNR) + ',' + repr(frequency) + ',' \
-                          + repr(Cev.mTime) + ',' + repr(Cev.mLenght) + ',' + repr(Cev.mWave)
-                for i in range(0, Ncoeff):
-                    stringa += ',' + repr(Cev.GetCoeff(i))
+                    stringa += ',' + repr(Cmax[i])
                 stringa += '\n'
                 f.write(stringa)
                 f.flush()
                 ClusterizedEvents += 1
-                del Cev
-                Cev = py4tsa.tsa.ClusterizedEventFullFeatured(Ncoeff)
                 evP.EVcopy(ev)
                 evN.EVcopy(ev)
                 ##new values to identify next peak

@@ -79,8 +79,10 @@ class BlockThreshold(unittest.TestCase):
         self.assertEqual(copy.GetBlockLength(), 3)
         self.assertTrue(kept(view)[22:28].all())
 
-    def test_the_classifier_accepts_the_mode(self):
-        py4tsa.tsa.WDF2Classify(N, 32, 5.0, 1.0, N, py4tsa.tsa.WaveletThreshold.block)
+    def test_the_classifier_takes_the_rule_and_its_parameters(self):
+        search = py4tsa.tsa.WDF2Classify(N, 32, 5.0, 1.0, N, py4tsa.tsa.WaveletThreshold.block)
+        self.assertEqual(search.GetBlockLength(), 6)
+        self.assertAlmostEqual(search.GetBlockLambda(), 4.505)
 
 
 if __name__ == "__main__":

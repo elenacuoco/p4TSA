@@ -35,6 +35,8 @@ namespace tsa {
     mWave("Haar"),
     mSigma(0.0),
     mCoeff(NumCoeff) {
+        // The coefficients start at zero.
+        mCoeff.clear();
 
 
     }

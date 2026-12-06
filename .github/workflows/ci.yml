@@ -24,9 +24,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.11", "3.12"]
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       # Same dependency set as conda-recipe/meta.yaml's host/build
       # requirements -- keep the two in sync if either changes.
@@ -63,15 +63,66 @@ jobs:
         shell: bash -el {0}
         run: python -c "import py4tsa; print('py4tsa OK:', py4tsa.__file__)"
 
+      # 32 tests skip by design: the 30 real-data cases of test_09 (they need
+      # P4TSA_WHITENED_STREAMS) and the 2 numba cases of test_15. More than
+      # that means an optional package of the tests is missing: the run fails.
       - name: Run tests
         shell: bash -el {0}
-        run: pytest python-wrapper/tests/ -v
+        run: pytest python-wrapper/tests/ -v -rs --max-skipped=32
+
+  # What `pip install py4tsa` does where no wheel fits: the source distribution
+  # built, installed and tested.
+  sdist:
+    name: Source distribution (build, install, test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up build environment
+        uses: mamba-org/setup-micromamba@v3
+        with:
+          micromamba-version: latest
+          environment-name: p4tsa-sdist-ci
+          init-shell: bash
+          create-args: >-
+            -c conda-forge
+            python=3.12
+            pip
+            python-build
+            cxx-compiler
+            cmake>=3.28
+            make
+            scikit-build-core>=0.10
+            pybind11>=2.12
+            numpy
+            scipy
+            gsl
+            fftw
+            framel
+            libboost-headers
+            cereal
+            pytest
+            pywavelets
+
+      - name: Build the source distribution
+        shell: bash -el {0}
+        run: python -m build --sdist --no-isolation
+
+      - name: Install from it
+        shell: bash -el {0}
+        run: pip install dist/py4tsa-*.tar.gz --no-build-isolation -v
+
+      # From outside the checkout, so only the installed module is importable.
+      - name: Run the tests against it
+        shell: bash -el {0}
+        working-directory: ${{ runner.temp }}
+        run: pytest "$GITHUB_WORKSPACE/python-wrapper/tests" -q -rs --max-skipped=32
 
   docs:
     name: Docs build check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Set up build environment
         uses: mamba-org/setup-micromamba@v3

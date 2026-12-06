@@ -12,7 +12,10 @@ namespace tsa {
     FifoBuffer::FifoBuffer(const FifoBuffer& from)
     :
     mChannels(from.mChannels) {
-
+        // A copy holds the same points, in the same order.
+        for (std::deque<Dvector*>::const_iterator p = from.mBuffer.begin(); p != from.mBuffer.end(); p++) {
+            mBuffer.push_back(new Dvector(**p));
+        }
     }
 
     FifoBuffer::~FifoBuffer() {
@@ -29,6 +32,9 @@ namespace tsa {
     }
 
     FifoBuffer& FifoBuffer::operator=(const FifoBuffer& from) {
+        if (this == &from) {
+            return *this;
+        }
 
         while (mRepository.size() > 0) {
             delete mRepository.front();
@@ -41,6 +47,11 @@ namespace tsa {
         }
 
         mChannels = from.mChannels;
+
+        // The same points, in the same order.
+        for (std::deque<Dvector*>::const_iterator p = from.mBuffer.begin(); p != from.mBuffer.end(); p++) {
+            mBuffer.push_back(new Dvector(**p));
+        }
 
         return *this;
     }

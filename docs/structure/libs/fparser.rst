@@ -1,5 +1,0 @@
-fparser
-=======
-
-.. doxygenfile:: fparser.hpp
-
