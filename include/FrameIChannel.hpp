@@ -17,11 +17,11 @@
 ///   Free Software Foundation, Inc.,
 ///   59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 ///
-/// @file   FrameIStream.hpp
+/// @file   FrameIChannel.hpp
 /// @author Giancarlo Cella <giancarlo.cella@pi.infn.it>
 /// @date   Sat Nov 13 17:21:06 2004
 ///
-/// @brief  Interface for FrameIStream
+/// @brief  Interface for FrameIChannel
 ///
 #ifndef __FRAMEICHANNEL_HPP
 #define __FRAMEICHANNEL_HPP
@@ -100,6 +100,10 @@ namespace tsa {
         ///
         ~FrameIChannel();
 
+        /// No copy: the object owns the open frame file and the last vector read.
+        FrameIChannel(const FrameIChannel&) = delete;
+        FrameIChannel& operator=(const FrameIChannel&) = delete;
+
         ///
         /// @name Operations
         ///
@@ -126,10 +130,17 @@ namespace tsa {
         bool GetData(SeqViewDouble& rSeqView, double tStart, double dLength);
 
         /// Get a slice of data the current data length, starting 
-        /// from the current start time.
+        /// from the current start time. With auto-increment (the default) the
+        /// start time then moves on by the data length, also when the read fails.
         ///
         /// @param rSeqView the view to fill with data
         ///
+        /// @return true when all the data was there: the view has one row.
+        /// false when frames are missing inside the slice: the view has two
+        /// rows, row 0 the data (zero where missing) and row 1 the availability
+        /// mask (1 where the data is there, 0 where it is missing).
+        ///
+        /// @exception std::runtime_error no data at all for the slice
         ///
         bool GetData(SeqViewDouble& rSeqView);
 
