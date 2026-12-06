@@ -1,5 +1,44 @@
 # Changelog
 
+## Unreleased
+
+### Removed
+
+The classes nothing in the library nor in wdflow uses, each in its own
+commit so that it can be restored with `git revert`; the list, with the
+commits, is in `docs/structure/removed.rst`.
+
+- The window classes (`BaseWindow`, `BartlettWindow`, `BisquareWindow`,
+  `Cs2HammingWindow`, `Cs2HannWindow`, `KaiserWindow`, `TukeyHannWindow`,
+  `TukeyWindow`, `WelchWindow`) and `WindowFactory` / `GetWindowList`, with
+  the unused `Cs2HammingWindow` member of `WDF2Classify` and `WDF2Reconstruct`.
+- `ButterworthFilter`.
+- The function parser (`fparser.hpp/.cpp`, `fpoptimizer.cpp`, `fpconfig.hpp`,
+  `fptypes.hpp`, the committed `.os` objects) and `ParseParameterString`.
+- The `Tag` functions of `tsaSerialize`.
+- `ARMAfit`, `MYWE`, `Arma2Psd`, `Arma2TF`, `ARMAView`, `VArma2TF`.
+- `AR2`, `AR2Parcor`, `ArDurbinEstimator`.
+- `BLInterpolation`, `Cholesky`.
+- `ClusterizedEventFullFeatured`; `EventDescription` (`Event`, `EventFull`,
+  `ClusterizedEvent`, `ClusterizedEventFull`).
+- The FFT classes: `ComplexFFT`, `RealFFT`, `InverseRealFFT`, `DST`, `IDCT`,
+  `DCT`, `BaseFFT` (with `FFTPlanningMode` and `FFTsize`).
+- `FrameIStream` with `DataException` and the channel descriptors
+  (`ChannelDescriptor`, `ADC_Channel`, `PROC_Channel`, `SIM_Channel`,
+  `SER_Channel`, `FRAMEH_Channel`), and the Python binding of
+  `std::vector<std::string>` (`py4tsa.std.vector_std_string_t`) only they used.
+- The adaptive filters: `LeastSquaresLattice`, `LSLfilter`, `LSLLearning`,
+  `RLSCanceler`, `NotchWidrow`, `SelectionOrderCriteria`.
+- `TF2Psd`, `TFView`, `ViewUtil`, `Util`, `WavReconstruction`.
+
+### Changed
+
+- README and documentation describe p4TSA as the C++ core of the Wavelet
+  Detection Filter; double whitening is listed as one of the whitening tools.
+  The README's stale "Changelog 2.2.0" section is gone.
+- `python-wrapper/examples/WavWdfETG.py` writes each cluster from plain
+  variables instead of a `ClusterizedEventFullFeatured`.
+
 ## 3.5.0
 
 ### Added

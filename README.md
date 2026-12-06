@@ -1,4 +1,4 @@
- # p4TSA — package for Time Series Analysis
+# p4TSA — the C++ core of the Wavelet Detection Filter
 
 [![PyPI](https://img.shields.io/pypi/v/py4tsa.svg)](https://pypi.org/project/py4tsa/)
 [![docs](https://img.shields.io/badge/docs-latest-brightgreen.svg?style=flat)](http://p4tsa.readthedocs.io/en/latest/?badge=latest)
@@ -7,30 +7,60 @@
 
 Contact: info@elenacuoco.com — https://www.elenacuoco.com
 
-`p4TSA` is a spin-off of the C++ *Noise Analysis Package* (NAP). The core is
-written in C++ and is exposed to Python through a [pybind11](https://pybind11.readthedocs.io)
-binding. The Python interface is called **py4TSA** (you can still pronounce it
-*pi'za*) and is imported as `py4tsa`.
+`p4TSA` is the C++ core of the Wavelet Detection Filter (WDF), the search for
+transient gravitational-wave signals in the strain of a detector. It is
+exposed to Python through a [pybind11](https://pybind11.readthedocs.io)
+binding, **py4TSA**, imported as `py4tsa`.
 
-> **The module used to be called `pytsa`.** That name on PyPI belongs to an
-> unrelated project, so change any `import pytsa` to `import py4tsa`.
+## What it contains
 
-## What is this for?
+- **Wavelet and local-cosine bases** (`WaveletTransform`, `WaveletBases`):
+  pyramidal transforms, uniform wavelet-packet levels, orthonormal local
+  cosine bases (`LocalCosineTransform`), cosine packets with the
+  Coifman-Wickerhauser best-basis search (`CosinePackets`) and the Meyer
+  wavelet basis (`MeyerWavelet`).
+- **The WDF thresholding and classification** (`WaveletThreshold`,
+  `WDF2Classify`, `WDF2Reconstruct`, `EventFullFeatured`): every window is
+  transformed in each candidate basis, thresholded on its own noise scale,
+  and the basis with the largest thresholded energy gives the trigger; a
+  trigger's window can be reconstructed in the time domain.
+- **The autoregressive noise model and whitening**: the Burg fit of the AR
+  coefficients (`ArBurgEstimator`), the lattice filter that whitens with them
+  (`LatticeView`, `LatticeFilter`), zero-phase whitening by forward-backward
+  filtering (`DoubleWhitening`) and the ARMA filter (`ARMAFilter`).
+- **The coherent path search**: the lattice of paths of tiles through the
+  local cosine maps of several segment lengths (`PathLattice`, `LogGammaQ`)
+  and the running sigma of every row of a map (`RowSigma`).
+- **Frame reading**: one channel of a LIGO/Virgo frame file (`FrameIChannel`)
+  into a `SeqView`, the time series container of the library.
 
-`p4TSA` is a minimal package of ad-hoc functions to work with time series. It
-includes:
+The search pipeline that drives it is
+[**wdflow**](https://github.com/elenacuoco/wdflow), which imports this library
+through `py4tsa`. `wdflow` and the older `wdf` package share the module name
+`wdf`, so do not install them side by side.
 
-- Whitening in the time domain
-- Double whitening (equivalent to dividing by the Power Spectral Density) in the
-  time domain
-- Wavelet decomposition: pyramidal transforms, uniform wavelet-packet levels
-  and orthonormal local cosine bases
-- Cosine packets with the Coifman-Wickerhauser best-basis search
-- Paths of tiles through the local cosine maps of several segment lengths
-  (`PathLattice`), with the running row sigma of the maps (`RowSigma`)
-- Wavelet Detection Filter
+## Use
 
-## The WDF basis competition
+Whitening with the AR model: fit the coefficients on a stretch of data, then
+filter with the lattice they define.
+
+```python
+import numpy as np
+from py4tsa import tsa
+
+fs, p = 2048.0, 200
+x = np.random.default_rng(0).normal(size=8 * int(fs))
+data = tsa.SeqView_double_t(0.0, 1.0 / fs, len(x))
+for i, v in enumerate(x):
+    data.FillPoint(0, i, float(v))
+
+burg = tsa.ArBurgEstimator(p)
+burg(data)                         # fit the AR(p) model
+lv = tsa.LatticeView(p)
+burg.GetLatticeView(lv)
+white = tsa.SeqView_double_t()
+tsa.LatticeFilter(lv)(data, white)  # whitened data; burg.GetAR(0) is its sigma
+```
 
 `WDF2Classify` transforms every window in each candidate basis, thresholds
 the coefficients on the window's own noise scale and keeps the candidate with
@@ -114,18 +144,6 @@ c = mw.Analyse(x)                            # band by band, each band in time o
 x_back = mw.Inverse(c)                       # Quadrature(x): the Hilbert transform's c
 ```
 
-## The pipeline that uses it
-
-`p4TSA` is the C++ core. The search pipeline that drives it —
-trigger generation and the downstream trigger analysis — is
-[**wdflow**](https://github.com/elenacuoco/wdflow), which imports this library
-through `py4tsa`. `wdflow` supersedes the earlier `wdf` package.
-
-> The two share the top-level module name `wdf`, so **they cannot be installed
-> side by side**: whichever `wdf` sits directly in `site-packages` shadows the
-> other, including an editable install of `wdflow`. If `import wdf` resolves
-> somewhere unexpected, `pip uninstall wdf` removes the legacy package.
-
 ## How to cite
 
 **Use of this code in published work requires citation of the following.**
@@ -187,129 +205,35 @@ above; use conda there.
 
 ## Installation with conda
 
-### Option A — install a pre-built package
-
-If a built package has been published to a conda channel, install it directly
-(replace `<channel>` with the channel it was uploaded to):
-
-```bash
-conda install -c conda-forge -c <channel> py4tsa
-```
-
-The importable module is `py4tsa`:
-
-```bash
-python -c "import py4tsa; print('py4TSA ready')"
-```
-
-### Option B — build from source with conda-build
-
 The repository ships a conda recipe under `conda-recipe/`. The native
-dependencies live on **conda-forge**, which must be enabled with strict channel
-priority, otherwise conda resolves against `defaults` (where `framel`,
-`libframel` and `libboost-headers` do not exist).
-
-The build follows the Python of the environment you activate, so `py4tsa` always
-matches the interpreter you use — no fixed pin, no version mismatch at install
-time.
+dependencies are on conda-forge, which must be enabled with strict channel
+priority. The package is built for the Python of the active environment:
 
 ```bash
-# 1. install conda-build in the base environment
 conda install -n base conda-build
-
-# 2. enable conda-forge with strict priority (once)
 conda config --add channels conda-forge
 conda config --set channel_priority strict
 
-# 3. activate the environment you want to use py4tsa in (or create it),
-#    then build FOR that environment's Python:
 conda activate <your-env>
 PYVER=$(python -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')")
 conda build conda-recipe/ -c conda-forge --python=$PYVER
-
-# 4. install into the same environment
 conda install -c conda-forge --use-local py4tsa
 ```
 
-> `--python=$PYVER` compiles the package exactly for the active environment's
-> Python. If that environment uses a pre-release Python, conda-forge may not yet
-> provide builds of the dependencies — in that case use an environment with a
-> stable Python.
+## Building from source with pip
 
-
-## Build and install the `py4tsa` Python module
-
-The C++ sources are compiled with CMake into a Python extension module named
-`py4tsa`. Build and install it for the currently active Python environment with:
+`pip` compiles the C++ core, so the native libraries and the headers must be
+present, for example from conda-forge:
 
 ```bash
-conda install -c conda-forge cmake make compilers pybind11 gsl fftw framel libboost-headers cereal
-
-cmake -S . -B build \
-  -DCMAKE_BUILD_TYPE=Release \
-  -DCMAKE_INSTALL_PREFIX="$CONDA_PREFIX"
-
-cmake --build build -j"$(nproc)"
-cmake --install build
-```
-
-CMake may install the compiled extension in the environment prefix. Move it to
-the active Python `site-packages` directory if necessary:
-
-```bash
-PYTHON_SITE=$(python -c "import sysconfig; print(sysconfig.get_paths()['platlib'])")
-mv "$CONDA_PREFIX"/py4tsa*.so "$PYTHON_SITE"/
-```
-
-Verify the installation with:
-
-```bash
+conda install -c conda-forge cxx-compiler cmake pybind11 scikit-build-core gsl fftw framel libboost-headers cereal
+pip install .                          # or: pip install -e . --no-build-isolation
 python -c "import py4tsa; print(py4tsa.__file__)"
 ```
 
-### Reinstalling after changing the C++ sources
-
-A rebuild does not by itself change what `import py4tsa` loads. Repeat the build
-and install, and check that the module Python resolves is the one just built:
-
-```bash
-cmake --build build -j"$(nproc)"
-cmake --install build
-
-PYTHON_SITE=$(python -c "import sysconfig; print(sysconfig.get_paths()['platlib'])")
-mv "$CONDA_PREFIX"/py4tsa*.so "$PYTHON_SITE"/
-
-md5sum build/py4tsa*.so "$PYTHON_SITE"/py4tsa*.so
-```
-
-The two checksums must match. If they differ, the interpreter is still loading
-the previous build and any change to the C++ will appear not to have taken
-effect -- a failure that looks like a bug in the code rather than in the
-install.
-
-A `.so` placed in `site-packages` this way takes precedence over an editable
-install (`pip install -e .`), which resolves the module through a `.pth` file
-instead. Having both means the copied file wins and rebuilds stop taking effect
-silently, so pick one: either move the file after each build, as above, or use
-the editable install and delete the copy in `site-packages`.
-
-## Installation with pip
-
-`pip` builds the C++ extension from source, so the native libraries and the
-Boost headers must already be present in the environment. The simplest way to
-provide them is a conda environment:
-
-```bash
-conda install -c conda-forge gsl fftw framel libboost-headers cereal
-pip install .
-```
-
-To build a wheel instead of installing in place:
-
-```bash
-pip install build
-python -m build --wheel        # -> dist/py4tsa-3.5.0-*.whl
-```
+After a change to the C++ sources, run the install again; with an editable
+install, check that `py4tsa.__file__` is the module just built and that no
+older `py4tsa*.so` sits in `site-packages` in front of it.
 
 ## Running the tests
 
@@ -324,39 +248,6 @@ is installed. The real-data regression digests of the block rule run when
 skipped otherwise.
 
 Runs on every push/PR via [GitHub Actions](https://github.com/elenacuoco/p4TSA/blob/master/.github/workflows/ci.yml) (Python 3.10-3.12).
-
-## Changelog
-
-### 2.2.0 (2026-08-03)
-
-- **Contact info updated**: `elena.cuoco@unibo.it` replacing the retired `ego-gw.it` address
-  everywhere it appeared (source headers, README, docs); Giancarlo Cella dropped as a docs team
-  contact.
-- **Missing docs page added** for `ExtraWaveletFamilies.hpp` (Coiflet/Symlet bases below) —
-  it had doxygen comments but no Sphinx page since it was introduced.
-- **CI Node.js 20 deprecation cleared**: `actions/checkout` v4→v5, `mamba-org/setup-micromamba`
-  v1→v3 (both now Node 24-native).
-- **`test_02_persistence.py` no longer depends on `wdf`**: builds its `SeqView` fixture with
-  py4tsa's own `SeqView_double_t`/`FillPoint` instead of `wdf.structures.array2SeqView`, which
-  isn't installed in this repo's CI.
-- **WDF trigger SNR statistic fixed**: `EventFullFeatured::mSigma` now exposes the winning
-  wavelet basis's own per-window sigma across the C++/Python boundary (was previously
-  recomputed downstream from a separate, staler sigma convention). The candidate wavelet-basis
-  list dropped the 3 biorthogonal B-spline bases (not L2-energy-preserving, let them win basis
-  selection spuriously even on pure noise).
-- **Candidate wavelet-basis list redesigned and trimmed** (`WDF2Classify`/`WDF2Reconstruct`,
-  19 → 10 bases): dropped redundant plain/centered Daubechies duplicates (same filter taps, just
-  phase-shifted), added Coiflet (order 1, 2) and Symlet (order 4, 8) — genuinely new basis
-  shapes, plugged into GSL's own extensible `gsl_wavelet_type` mechanism (no new external
-  wavelet library, no GSL patching). See `include/ExtraWaveletFamilies.hpp`.
-- **`eternity` (1999-2003 vendored XML persistence) removed entirely**, replaced with
-  [Cereal](https://uscilab.github.io/cereal/) (header-only, actively maintained; new
-  `cereal` conda-forge dependency). See `include/CerealPersistence.hpp`.
-- **Legacy pre-packaging-build files removed**: `bind.sh`, `install_dependencies.sh`,
-  `install_full_dependencies.sh`, `python-wrapper/CMakeLists.txt` (an orphaned separate build
-  script from before this repo's CMake packaging build, unused by it).
-- **CI moved from Travis to GitHub Actions** (`.github/workflows/ci.yml`) — Travis's free tier
-  for open source was retired years ago, and its old config predated the current build system.
 
 ## Contributing
 
