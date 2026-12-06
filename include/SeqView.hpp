@@ -12,6 +12,8 @@
 /// @brief  Define Sequence view
 
 
+#include <stdexcept>
+
 #include <BaseView.hpp>
 #include <FrameL.h> 
 
@@ -19,6 +21,17 @@ namespace tsa {
 
     ///
     /// @brief Time view: container for time series.
+    ///
+    /// The value of a sample is the stored datum times the scale of the view
+    /// (GetScale). The scale is applied lazily: operator(), asVector, get and
+    /// ApplyScale multiply the stored data by it and set it back to one;
+    /// GetY and GetData give the stored data as they are, to be multiplied
+    /// by GetScale(). The algorithms that take a view (ArBurgEstimator,
+    /// LatticeFilter, DoubleWhitening, ARMAFilter) work on the values and
+    /// give their output with scale one.
+    ///
+    /// operator(), asVector, GetY and FillPoint throw std::out_of_range when
+    /// the channel or the index is not in the view.
     ///
 
     template<class T>
@@ -74,7 +87,9 @@ namespace tsa {
          *	
          * @param from The instance that must be copied
          **/
-        SeqView(const SeqView& from) {
+        SeqView(const SeqView& from)
+        :
+        BaseView(from) {
             mScale = from.mScale;
             mData = from.mData;
             mStart = from.mStart;
@@ -105,6 +120,7 @@ namespace tsa {
         /// @return a reference to a new object
 
         SeqView& operator=(const SeqView& from) {
+            BaseView::operator=(from);
             mScale = from.mScale;
             mData = from.mData;
             mStart = from.mStart;
@@ -199,6 +215,7 @@ namespace tsa {
         ///
 
         numericType& operator()(unsigned int f) {
+            CheckIndex(0, f);
             if (mScale != 1.0) Rescale();
             return mData(0, f);
         };
@@ -213,15 +230,14 @@ namespace tsa {
         ///
 
         numericType get(double x) {
-            if (mScale != 1.0) Rescale();
-            unsigned int i = (unsigned int) ((x - mStart) / mSampling);
-            if (i >= mData.size2()) i = mData.size2() - 1;
-            return mData(0, i);
+            return get(0, x);
         };
 
 
         /// Get a value in a channel at a given value 
-        /// of the time or frequency
+        /// of the time or frequency: the sample that holds x. An x past the
+        /// end of the view gives the last sample; an x before its start, or
+        /// a channel the view does not have, throws std::out_of_range.
         ///
         /// @param c the channel
         /// @param f the time/frequency value
@@ -230,9 +246,13 @@ namespace tsa {
         ///
 
         numericType get(unsigned int c, double x) {
+            if (c >= mData.size1() || mData.size2() == 0 || !(x >= mStart)) {
+                throw std::out_of_range("SeqView::get: channel or x out of the view");
+            }
             if (mScale != 1.0) Rescale();
-            unsigned int i = (unsigned int) ((x - mStart) / mSampling);
-            if (i >= mData.size2()) i = mData.size2() - 1;
+            const double k = (x - mStart) / mSampling;
+            unsigned int i = mData.size2() - 1;
+            if (k < double(mData.size2())) i = (unsigned int) k;
             return mData(c, i);
         };
 
@@ -248,6 +268,7 @@ namespace tsa {
         ///
 
         numericType& operator()(unsigned int channel, unsigned int f) {
+            CheckIndex(channel, f);
             if (mScale != 1.0) Rescale();
             return mData(channel, f);
         };
@@ -262,6 +283,7 @@ namespace tsa {
         ///
 
         numericType& asVector(unsigned int channel, unsigned int f) {
+            CheckIndex(channel, f);
             if (mScale != 1.0) Rescale();
             return mData(channel, f);
         };
@@ -358,8 +380,10 @@ namespace tsa {
             return mStart + mSampling*k;
         };
 
-        numericType& GetY(unsigned int channel, unsigned int f) {
+        /// The stored datum, without the scale (see the class description).
 
+        numericType& GetY(unsigned int channel, unsigned int f) {
+            CheckIndex(channel, f);
             return mData(channel, f);
         };
 
@@ -406,6 +430,13 @@ namespace tsa {
             return mScale = scale;
         };
 
+        /// Multiplies the stored data by the scale and sets the scale to one:
+        /// what an algorithm calls before it reads GetData().
+
+        void ApplyScale() {
+            if (mScale != 1.0) Rescale();
+        };
+
         double SetStart(double start) {
             return mStart = start;
         };
@@ -423,6 +454,7 @@ namespace tsa {
             }
         };
         void FillPoint(unsigned int i, unsigned int j, numericType v) {
+            CheckIndex(i, j);
             mScale = 1.0;
 
             mData(i, j) = v;
@@ -440,6 +472,10 @@ namespace tsa {
             mStart = frv->GTime;
             mSampling = *(frv->dx);
         };
+
+        /// Fills the view with slope * datum + offset for every datum of the
+        /// vector, the slope being the scale the view has when called. The
+        /// scale is one afterwards: the slope is in the stored data.
 
         void SetDataF(FrVect* frv, double offset) {
             if ((mData.size1() != 1) || (mData.size2() != frv->nData)) {
@@ -520,12 +556,21 @@ namespace tsa {
                     throw std::runtime_error("FdChannel::Channel::PushFrVect - unknown type");
             }
 
+            mScale = 1.0;
 
         };
 
         //@}
 
     protected:
+        /// Throws std::out_of_range when (channel, f) is not a sample of the view.
+
+        void CheckIndex(unsigned int channel, unsigned int f) const {
+            if (channel >= mData.size1() || f >= mData.size2()) {
+                throw std::out_of_range("SeqView: channel or index out of range");
+            }
+        };
+
         /// Rescale the data, setting the auxiliary scale to one.
         ///
         ///
