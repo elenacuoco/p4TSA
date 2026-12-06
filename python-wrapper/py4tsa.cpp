@@ -1021,7 +1021,6 @@ void bind_AlgoExceptions(std::function< pybind11::module &(std::string const &na
 #include <ARMAView.hpp>
 #include <ArBurgEstimator.hpp>
 #include <ArDurbinEstimator.hpp>
-#include <Arma2TF.hpp>
 #include <LatticeView.hpp>
 #include <Parcor2AR.hpp>
 #include <SeqView.hpp>
@@ -1087,13 +1086,6 @@ void bind_Parcor2AR(std::function< pybind11::module &(std::string const &namespa
 		cl.def("GetArOrder", (unsigned int (tsa::ArDurbinEstimator::*)()) &tsa::ArDurbinEstimator::GetArOrder, "C++: tsa::ArDurbinEstimator::GetArOrder() --> unsigned int");
 		cl.def("SetArOrder", (void (tsa::ArDurbinEstimator::*)(unsigned int)) &tsa::ArDurbinEstimator::SetArOrder, "C++: tsa::ArDurbinEstimator::SetArOrder(unsigned int) --> void", pybind11::arg("P"));
 		cl.def("assign", (class tsa::ArDurbinEstimator & (tsa::ArDurbinEstimator::*)(const class tsa::ArDurbinEstimator &)) &tsa::ArDurbinEstimator::operator=, "C++: tsa::ArDurbinEstimator::operator=(const class tsa::ArDurbinEstimator &) --> class tsa::ArDurbinEstimator &", pybind11::return_value_policy::automatic, pybind11::arg(""));
-	}
-	{ // tsa::Arma2TF file:Arma2TF.hpp line:75
-		pybind11::class_<tsa::Arma2TF, std::shared_ptr<tsa::Arma2TF>, tsa::AlgoBase> cl(M("tsa"), "Arma2TF", "Estimate the Transfer function using the ARMA parametrization\n\n     ");
-		cl.def( pybind11::init( [](){ return new tsa::Arma2TF(); } ) );
-		cl.def( pybind11::init( [](tsa::Arma2TF const &o){ return new tsa::Arma2TF(o); } ) );
-		cl.def("assign", (class tsa::Arma2TF & (tsa::Arma2TF::*)(const class tsa::Arma2TF &)) &tsa::Arma2TF::operator=, "Assignement operator\n\n \n The instance to be assigned from\n\n \n a reference to a new object\n\nC++: tsa::Arma2TF::operator=(const class tsa::Arma2TF &) --> class tsa::Arma2TF &", pybind11::return_value_policy::automatic, pybind11::arg("from"));
-		cl.def("__call__", (void (tsa::Arma2TF::*)(class tsa::ARMAView &, class tsa::SeqView<class std::complex<double> > &)) &tsa::Arma2TF::operator(), "Brief documentation for the execute method.\n\n Start of the long documentation for execute method.\n\n \n A precondition\n \n\n A postcondition\n \n\n An exception\n\n \n parameter\n\n \n a returned value\n\nC++: tsa::Arma2TF::operator()(class tsa::ARMAView &, class tsa::SeqView<class std::complex<double> > &) --> void", pybind11::arg("arma"), pybind11::arg("TF"));
 	}
 	{ // tsa::AR2 file:AR2.hpp line:70
 		pybind11::class_<tsa::AR2, std::shared_ptr<tsa::AR2>, tsa::AlgoBase> cl(M("tsa"), "AR2", "");
