@@ -1128,7 +1128,6 @@ void bind_DoubleWhitening(std::function< pybind11::module &(std::string const &n
 
 // File: LSLLearning.cpp
 #include <LSLLearning.hpp>
-#include <LSLfilter.hpp>
 #include <LatticeView.hpp>
 #include <NotchWidrow.hpp>
 #include <RLSCanceler.hpp>
@@ -1184,31 +1183,6 @@ void bind_LSLLearning(std::function< pybind11::module &(std::string const &names
 		cl.def("Load", (void (tsa::LSLLearning::*)(const char *, const char *)) &tsa::LSLLearning::Load, "C++: tsa::LSLLearning::Load(const char *, const char *) --> void", pybind11::arg("filename"), pybind11::arg("fmt"));
 		cl.def("Save", [](tsa::LSLLearning &o, const char * a0) -> void { return o.Save(a0); }, "", pybind11::arg("filename"));
 		cl.def("Save", (void (tsa::LSLLearning::*)(const char *, const char *)) &tsa::LSLLearning::Save, "C++: tsa::LSLLearning::Save(const char *, const char *) --> void", pybind11::arg("filename"), pybind11::arg("fmt"));
-	}
-	{ // tsa::LSLfilter file:LSLfilter.hpp line:76
-		pybind11::class_<tsa::LSLfilter, std::shared_ptr<tsa::LSLfilter>, tsa::AlgoBase> cl(M("tsa"), "LSLfilter", "Algorithm for the filter phase of the Adaptive Least Squares Lattice");
-		cl.def( pybind11::init( [](class tsa::LSLLearning & a0){ return new tsa::LSLfilter(a0); } ), "doc" , pybind11::arg("LSL"));
-		cl.def( pybind11::init( [](class tsa::LSLLearning & a0, double const & a1){ return new tsa::LSLfilter(a0, a1); } ), "doc" , pybind11::arg("LSL"), pybind11::arg("lambda"));
-		cl.def( pybind11::init( [](class tsa::LSLLearning & a0, double const & a1, unsigned int const & a2){ return new tsa::LSLfilter(a0, a1, a2); } ), "doc" , pybind11::arg("LSL"), pybind11::arg("lambda"), pybind11::arg("size"));
-		cl.def( pybind11::init<class tsa::LSLLearning &, double, unsigned int, bool>(), pybind11::arg("LSL"), pybind11::arg("lambda"), pybind11::arg("size"), pybind11::arg("Norm") );
-
-		cl.def( pybind11::init( [](tsa::LSLfilter const &o){ return new tsa::LSLfilter(o); } ) );
-		cl.def("Load", [](tsa::LSLfilter &o, const char * a0) -> void { return o.Load(a0); }, "", pybind11::arg("filename"));
-		cl.def("Load", (void (tsa::LSLfilter::*)(const char *, const char *)) &tsa::LSLfilter::Load, "C++: tsa::LSLfilter::Load(const char *, const char *) --> void", pybind11::arg("filename"), pybind11::arg("fmt"));
-		cl.def("Save", [](tsa::LSLfilter &o, const char * a0) -> void { return o.Save(a0); }, "", pybind11::arg("filename"));
-		cl.def("Save", (void (tsa::LSLfilter::*)(const char *, const char *)) &tsa::LSLfilter::Save, "C++: tsa::LSLfilter::Save(const char *, const char *) --> void", pybind11::arg("filename"), pybind11::arg("fmt"));
-		cl.def("__lshift__", (void (tsa::LSLfilter::*)(class tsa::SeqView<double> &)) &tsa::LSLfilter::operator<<, "Declaration of execute operation\n\n \n Matrix containing Time Series\n \n\n Matrix containing the WhitenedData\n \n\n to be used only when data are contiguos (offline analysis)\n\nC++: tsa::LSLfilter::operator<<(class tsa::SeqView<double> &) --> void", pybind11::arg("Data"));
-		cl.def("__rshift__", (void (tsa::LSLfilter::*)(class tsa::SeqView<double> &)) &tsa::LSLfilter::operator>>, "C++: tsa::LSLfilter::operator>>(class tsa::SeqView<double> &) --> void", pybind11::arg("outdata"));
-		cl.def("__call__", (void (tsa::LSLfilter::*)(class tsa::SeqView<double> &, class tsa::SeqView<double> &)) &tsa::LSLfilter::operator(), "for online process\n\nC++: tsa::LSLfilter::operator()(class tsa::SeqView<double> &, class tsa::SeqView<double> &) --> void", pybind11::arg("Data"), pybind11::arg("outdata"));
-		cl.def("GetDataNeeded", (int (tsa::LSLfilter::*)()) &tsa::LSLfilter::GetDataNeeded, "Get the number of data needed in order to be able to \n call GetData successfully. If the returned value is less or \n equal than zero no data are needed.\n\n \n the needed data\n\nC++: tsa::LSLfilter::GetDataNeeded() --> int");
-		cl.def("GetOrder", (unsigned int (tsa::LSLfilter::*)()) &tsa::LSLfilter::GetOrder, "C++: tsa::LSLfilter::GetOrder() --> unsigned int");
-		cl.def("GetParcorForward", (double (tsa::LSLfilter::*)(unsigned int)) &tsa::LSLfilter::GetParcorForward, "C++: tsa::LSLfilter::GetParcorForward(unsigned int) --> double", pybind11::arg("j"));
-		cl.def("GetParcorBackward", (double (tsa::LSLfilter::*)(unsigned int)) &tsa::LSLfilter::GetParcorBackward, "C++: tsa::LSLfilter::GetParcorBackward(unsigned int) --> double", pybind11::arg("j"));
-		cl.def("GetEpf", (double (tsa::LSLfilter::*)(unsigned int)) &tsa::LSLfilter::GetEpf, "C++: tsa::LSLfilter::GetEpf(unsigned int) --> double", pybind11::arg("j"));
-		cl.def("GetErrorForward", (double (tsa::LSLfilter::*)(unsigned int)) &tsa::LSLfilter::GetErrorForward, "C++: tsa::LSLfilter::GetErrorForward(unsigned int) --> double", pybind11::arg("j"));
-		cl.def("GetErrorBackward", (double (tsa::LSLfilter::*)(unsigned int)) &tsa::LSLfilter::GetErrorBackward, "C++: tsa::LSLfilter::GetErrorBackward(unsigned int) --> double", pybind11::arg("j"));
-		cl.def("GetSigma", (double (tsa::LSLfilter::*)(unsigned int)) &tsa::LSLfilter::GetSigma, "C++: tsa::LSLfilter::GetSigma(unsigned int) --> double", pybind11::arg("j"));
-		cl.def("assign", (class tsa::LSLfilter & (tsa::LSLfilter::*)(const class tsa::LSLfilter &)) &tsa::LSLfilter::operator=, "C++: tsa::LSLfilter::operator=(const class tsa::LSLfilter &) --> class tsa::LSLfilter &", pybind11::return_value_policy::automatic, pybind11::arg(""));
 	}
 	{ // tsa::NotchWidrow file:NotchWidrow.hpp line:71
 		pybind11::class_<tsa::NotchWidrow, std::shared_ptr<tsa::NotchWidrow>, tsa::AlgoBase> cl(M("tsa"), "NotchWidrow", "Implement the lines removal using adaptive notch filters, with the Least Mean Squared method, Widrow's like.");
