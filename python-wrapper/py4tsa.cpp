@@ -1407,7 +1407,6 @@ void bind_DoubleWhitening(std::function< pybind11::module &(std::string const &n
 #include <LeastSquaresLattice.hpp>
 #include <NotchWidrow.hpp>
 #include <RLSCanceler.hpp>
-#include <RealFFT.hpp>
 #include <SelectionOrderCriteria.hpp>
 #include <SeqView.hpp>
 #include <boost/numeric/ublas/functional.hpp>
@@ -1434,25 +1433,6 @@ void bind_DoubleWhitening(std::function< pybind11::module &(std::string const &n
 	PYBIND11_DECLARE_HOLDER_TYPE(T, T*)
 	PYBIND11_MAKE_OPAQUE(std::shared_ptr<void>)
 #endif
-
-// tsa::RealFFT file:RealFFT.hpp line:74
-struct PyCallBack_tsa_RealFFT : public tsa::RealFFT {
-	using tsa::RealFFT::RealFFT;
-
-	void MakePlan() throw() override {
-		pybind11::gil_scoped_acquire gil;
-		pybind11::function overload = pybind11::get_overload(static_cast<const tsa::RealFFT *>(this), "MakePlan");
-		if (overload) {
-			auto o = overload.operator()<pybind11::return_value_policy::reference>();
-			if (pybind11::detail::cast_is_temporary_value_reference<void>::value) {
-				static pybind11::detail::override_caster_t<void> caster;
-				return pybind11::detail::cast_ref<void>(std::move(o), caster);
-			}
-			else return pybind11::detail::cast_safe<void>(std::move(o));
-		}
-		return RealFFT::MakePlan();
-	}
-};
 
 void bind_LSLLearning(std::function< pybind11::module &(std::string const &namespace_) > &M)
 {
@@ -1517,19 +1497,6 @@ void bind_LSLLearning(std::function< pybind11::module &(std::string const &names
 		cl.def("__call__", (void (tsa::NotchWidrow::*)(class tsa::SeqView<double> &, class tsa::SeqView<double> &, class tsa::SeqView<double> &)) &tsa::NotchWidrow::operator(), "C++: tsa::NotchWidrow::operator()(class tsa::SeqView<double> &, class tsa::SeqView<double> &, class tsa::SeqView<double> &) --> void", pybind11::arg("InputData"), pybind11::arg("CleanedData"), pybind11::arg("ReferenceSignal"));
 		cl.def("assign", (class tsa::NotchWidrow & (tsa::NotchWidrow::*)(const class tsa::NotchWidrow &)) &tsa::NotchWidrow::operator=, "Assignement operator\n\n \n The instance to be assigned from\n\n \n a reference to a new object\n\nC++: tsa::NotchWidrow::operator=(const class tsa::NotchWidrow &) --> class tsa::NotchWidrow &", pybind11::return_value_policy::automatic, pybind11::arg("from"));
 		cl.def("Getlstart", (double (tsa::NotchWidrow::*)()) &tsa::NotchWidrow::Getlstart, "C++: tsa::NotchWidrow::Getlstart() --> double");
-	}
-	{ // tsa::RealFFT file:RealFFT.hpp line:74
-		pybind11::class_<tsa::RealFFT, std::shared_ptr<tsa::RealFFT>, PyCallBack_tsa_RealFFT, tsa::BaseFFT> cl(M("tsa"), "RealFFT", "Multichannel real to complex FFT.\n\n This is the implementation of the FFT of a real multichannel buffer");
-		cl.def( pybind11::init( [](){ return new tsa::RealFFT(); }, [](){ return new PyCallBack_tsa_RealFFT(); } ), "doc");
-		cl.def( pybind11::init( [](int const & a0){ return new tsa::RealFFT(a0); }, [](int const & a0){ return new PyCallBack_tsa_RealFFT(a0); } ), "doc");
-		cl.def( pybind11::init( [](int const & a0, enum tsa::FFTPlanningMode const & a1){ return new tsa::RealFFT(a0, a1); }, [](int const & a0, enum tsa::FFTPlanningMode const & a1){ return new PyCallBack_tsa_RealFFT(a0, a1); } ), "doc");
-		cl.def( pybind11::init<int, enum tsa::FFTPlanningMode, bool>(), pybind11::arg("size"), pybind11::arg("mode"), pybind11::arg("PreserveInput") );
-
-		cl.def( pybind11::init( [](PyCallBack_tsa_RealFFT const &o){ return new PyCallBack_tsa_RealFFT(o); } ) );
-		cl.def( pybind11::init( [](tsa::RealFFT const &o){ return new tsa::RealFFT(o); } ) );
-		cl.def("__call__", (void (tsa::RealFFT::*)(class tsa::SeqView<double> &, class tsa::SeqView<class std::complex<double> > &)) &tsa::RealFFT::operator(), "Apply the transformation on the data\n\n \n a reference to the buffer containing the input data\n \n\n a reference to the buffer containing the input data\n\n \n a reference to this instance of the class\n\nC++: tsa::RealFFT::operator()(class tsa::SeqView<double> &, class tsa::SeqView<class std::complex<double> > &) --> void", pybind11::arg("in"), pybind11::arg("out"));
-		cl.def("MakePlan", (void (tsa::RealFFT::*)()) &tsa::RealFFT::MakePlan, "Make a new plan, with the current parameters.\n\n \n std::runtime_error The new plan cannot be created\n\nC++: tsa::RealFFT::MakePlan() --> void");
-		cl.def("assign", (class tsa::RealFFT & (tsa::RealFFT::*)(const class tsa::RealFFT &)) &tsa::RealFFT::operator=, "C++: tsa::RealFFT::operator=(const class tsa::RealFFT &) --> class tsa::RealFFT &", pybind11::return_value_policy::automatic, pybind11::arg(""));
 	}
 	{ // tsa::RLSCanceler file:RLSCanceler.hpp line:71
 		pybind11::class_<tsa::RLSCanceler, std::shared_ptr<tsa::RLSCanceler>, tsa::AlgoBase> cl(M("tsa"), "RLSCanceler", "");

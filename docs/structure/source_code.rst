@@ -27,7 +27,6 @@ Documentation
      libs/LSLLearning.rst
      libs/NotchWidrow.rst
      libs/Parcor2AR.rst
-     libs/RealFFT.rst
      libs/RLSCanceler.rst
      libs/SelectionOrderCriteria.rst
      libs/TF2Psd.rst
