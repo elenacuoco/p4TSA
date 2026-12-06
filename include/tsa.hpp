@@ -16,7 +16,6 @@
 #include <BaseFFT.hpp>
 #include <CreateDvector.hpp>
 #include <DCT.hpp>
-#include <IDCT.hpp>
 #include <DoubleWhitening.hpp>
 #include <EventFullFeatured.hpp>
 #include <LatticeFilter.hpp>

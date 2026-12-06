@@ -16,7 +16,6 @@ Documentation
      libs/BaseFFT.rst
      libs/CreateDvector.rst
      libs/DCT.rst
-     libs/IDCT.rst
      libs/DoubleWhitening.rst
      libs/EventFullFeatured.rst
      libs/LatticeFilter.rst
