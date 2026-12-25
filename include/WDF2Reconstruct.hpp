@@ -80,15 +80,19 @@ namespace tsa {
     ///
     /// @brief Time domain detection of transients based on wavelet transform
     ///
-    /// The basis competition of WDF2Classify, with its statistic halved
-    /// (sqrt(E) / (2 sigma)), and the inversion of a trigger to the time
+    /// The basis competition of WDF2Classify, with the statistic
+    /// sqrt(E) / (d sigma), d = 2 by default (SetStatisticDivisor), and the
+    /// inversion of a trigger to the time
     /// domain. The candidates, the threshold rule and its settings are those
     /// of WDF2Classify: the same default list (DefaultWaveletBases()), the
     /// same default rule (DefaultWaveletThresholding()), the same
-    /// SetMinFrequency, SetBlock and SetBlockRemainder, the same clock, and
+    /// SetMinFrequency, SetBlock, SetBlockRemainder, SetUniversalFactor,
+    /// SetTieBreak and SetClockTolerance, the same clock, and
     /// the same names through SetBases, pyramids,
-    /// packet levels (a mother, "P" and a depth, as "Sym8P6") and local
-    /// cosine bases ("LocalCos" and a segment length, as "LocalCos128").
+    /// packet levels (a mother, "P" and a depth, as "Sym8P6"), local
+    /// cosine bases ("LocalCos" and a segment length, as "LocalCos128"),
+    /// chirping local cosine bases (as "ChirpCos64U1") and Meyer wavelet
+    /// bases (as "Meyer8"); see WaveletBases.hpp.
     /// Every candidate is orthonormal, so Reconstruct inverts any trigger
     /// exactly; no candidate is refused for want of an inverse. With the same
     /// list, threshold rule and parameters, the winner and the coefficients
@@ -349,6 +353,75 @@ namespace tsa {
             return mWavThres.GetBlockLambda();
         }
 
+        /// The factor of the universal threshold of the dohonojohnston and
+        /// cuoco rules in every candidate (see
+        /// WaveletThreshold::SetUniversalFactor): the threshold is
+        /// factor sqrt(2 ln N) sigma, 1 by default. Other rules ignore it.
+        ///
+        /// @exception std::invalid_argument if factor is not positive and
+        ///            finite
+        void SetUniversalFactor(double factor) {
+            mWavThres.SetUniversalFactor(factor);
+        }
+
+        /// The factor of the universal threshold in force.
+        double GetUniversalFactor() const {
+            return mWavThres.GetUniversalFactor();
+        }
+
+        /// Which candidate wins when two have the same window statistic:
+        /// "later" (the default), the one later in the list of SetBases, or
+        /// "earlier".
+        ///
+        /// @exception std::invalid_argument on any other name
+        void SetTieBreak(const std::string& winner) {
+            if (winner != "later" && winner != "earlier") {
+                throw std::invalid_argument("WDF2Reconstruct: the tie break is \"later\" or \"earlier\", not \"" + winner + "\"");
+            }
+            mTieLater = (winner == "later");
+        }
+
+        /// The candidate that wins a tie, "later" or "earlier".
+        std::string GetTieBreak() const {
+            return mTieLater ? "later" : "earlier";
+        }
+
+        /// The clock tolerance, in samples: a chunk whose start is within it
+        /// of the end of the buffered data continues them, any other starts
+        /// a new stretch of data. 0.5 by default.
+        ///
+        /// @exception std::invalid_argument if samples is negative or not
+        ///            finite
+        void SetClockTolerance(double samples) {
+            if (!(samples >= 0.0) || !std::isfinite(samples)) {
+                throw std::invalid_argument("WDF2Reconstruct: the clock tolerance must be finite and not negative");
+            }
+            mClockTolerance = samples;
+        }
+
+        /// The clock tolerance in force, in samples.
+        double GetClockTolerance() const {
+            return mClockTolerance;
+        }
+
+        /// The divisor d of the window statistic sqrt(E) / (d sigma), E the
+        /// energy of the thresholded coefficients. 2 by default; with 1 the
+        /// statistic is the one of WDF2Classify.
+        ///
+        /// @exception std::invalid_argument if divisor is not positive and
+        ///            finite
+        void SetStatisticDivisor(double divisor) {
+            if (!(divisor > 0.0) || !std::isfinite(divisor)) {
+                throw std::invalid_argument("WDF2Reconstruct: the divisor of the statistic must be positive and finite");
+            }
+            mStatisticDivisor = divisor;
+        }
+
+        /// The divisor of the window statistic in force.
+        double GetStatisticDivisor() const {
+            return mStatisticDivisor;
+        }
+
         ///
         /// The time-domain waveform of a trigger: its coefficients (mCoeff,
         /// the first ncoeff of the winner's layout, zero beyond) inverted with
@@ -395,6 +468,9 @@ namespace tsa {
         enum WaveletThreshold::WaveletThresholding mT;
         WaveletThreshold mWavThres;
         std::vector<WaveletBasis> mSpecs; ///< the candidates, in competition order
+        bool mTieLater = true;          ///< a tie goes to the later candidate (SetTieBreak)
+        double mClockTolerance = 0.5;   ///< clock tolerance in samples (SetClockTolerance)
+        double mStatisticDivisor = 2.0; ///< divisor of the window statistic (SetStatisticDivisor)
 
         /// The transform of the last Reconstruct whose mWave named no
         /// candidate, kept for the next call.

@@ -257,13 +257,33 @@ namespace tsa {
             return mBlockLength > 0 ? mBlockLength : BlockLengthOf(mN);
         }
 
+        ///
+        /// The factor of the universal threshold of @c dohonojohnston and
+        /// @c cuoco: the threshold is factor sqrt(2 ln N) sigma. 1, the
+        /// default, is the universal threshold. The other rules ignore it.
+        ///
+        /// @exception std::invalid_argument if factor is not positive and
+        ///            finite
+        ///
+        void SetUniversalFactor(double factor) {
+            if (!(factor > 0.0) || !std::isfinite(factor)) {
+                throw std::invalid_argument("WaveletThreshold: the factor of the universal threshold must be positive and finite");
+            }
+            mUniversalFactor = factor;
+        }
+
+        /// The factor of the universal threshold in force.
+        double GetUniversalFactor() const {
+            return mUniversalFactor;
+        }
+
         double GetBlockLambda() {
             return mBlockLambda;
         }
 
         ///
         /// How a block shorter than L is judged (see BlockRemainder);
-        /// legacy, the default, is the rule as it was, bit for bit. The
+        /// legacy is the default. The
         /// string form takes "legacy", "merge" or "scaled".
         ///
         /// @exception std::invalid_argument on an unknown name
@@ -431,11 +451,11 @@ namespace tsa {
                         mOrd[i] = fabs(WT(0, mP[i]));
                     mMedian = gsl_stats_median_from_sorted_data(mOrd.data(), 1, mN);
                     mSigma = mMedian / 0.6745;
-                    mThresh = sqrt(2 * log(mN)) * mSigma;
+                    mThresh = mUniversalFactor * sqrt(2 * log(mN)) * mSigma;
                     Universal(WT, m);
                     break;
                 case cuoco:
-                    mThresh = sqrt(2 * log(mN)) * mSigma;
+                    mThresh = mUniversalFactor * sqrt(2 * log(mN)) * mSigma;
                     Universal(WT, m);
                     break;
                 case block:
@@ -611,7 +631,7 @@ namespace tsa {
             switch (t) {
                 case dohonojohnston:
                 case cuoco: {
-                    mThresh = sqrt(2 * log(static_cast<double>(nk))) * mSigma;
+                    mThresh = mUniversalFactor * sqrt(2 * log(static_cast<double>(nk))) * mSigma;
                     for (unsigned int i = 0; i < mN; i++) {
                         const double a = fabs(WT(0, i));
                         if (m == hard) {
@@ -662,6 +682,7 @@ namespace tsa {
         std::vector<double> mScaledThr; ///< scaled thresholds by length, in sigma^2
         unsigned int mScaledL;          ///< L the cache was built for, 0 for none
         double mScaledLambda;           ///< lambda the cache was built for
+        double mUniversalFactor;        ///< factor of the universal threshold, 1 by default
 
 
     };

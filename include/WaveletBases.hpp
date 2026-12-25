@@ -28,7 +28,8 @@
 ///   segment M (WaveletTransform's LocalCos: Coifman-Meyer bell of half-width
 ///   M / 2, periodic window edges), with the layout of packet depth log2 M;
 /// - "ChirpCos" followed by a segment length M, as for LocalCos, then "U" or
-///   "D" and an integer rate r >= 1, as "ChirpCos64U1", for the orthonormal
+///   "D" and a rate r > 0, an integer or a decimal number ("ChirpCos64U1",
+///   "ChirpCos64U0.5"; at most 9 digits), for the orthonormal
 ///   chirping local cosine basis: the window through ChirpRotation(window, M,
 ///   r) for U (rising frequency) or -r for D (falling), then through the
 ///   local cosine basis of segment M. One atom sweeps r rows of that basis
@@ -73,16 +74,15 @@ namespace tsa {
     /// comma-separated in competition order: Haar, DaubC4, DaubC8, Sym4,
     /// DaubC16, Sym8, Coif3, DaubC24, Sym12, Coif5, ten pyramids ordered by
     /// filter length, shortest first, Daubechies before Symlet at equal
-    /// length. A tie of the window statistic goes to the later candidate.
+    /// length. A tie of the window statistic goes to the later candidate
+    /// unless SetTieBreak says otherwise.
     ///
     const char* DefaultWaveletBases();
 
     ///
     /// The default threshold rule of WDF2Classify and WDF2Reconstruct, the
     /// one place it is defined: WaveletThreshold::block. The other rules
-    /// stay selectable through the constructors' WTh argument;
-    /// WaveletThreshold::cuoco was WDF2Reconstruct's default up to release
-    /// 3.3.0.
+    /// stay selectable through the constructors' WTh argument.
     ///
     constexpr enum WaveletThreshold::WaveletThresholding DefaultWaveletThresholding() {
         return WaveletThreshold::block;
@@ -99,8 +99,10 @@ namespace tsa {
     /// Parse one candidate name for a window of the given length.
     ///
     /// @exception std::invalid_argument on an unknown name, packet depth 0,
-    ///            a depth above log2 of the window, or a LocalCos segment
-    ///            that is not a power of 2 from 2 to the window
+    ///            a depth above log2 of the window, a LocalCos or ChirpCos
+    ///            segment that is not a power of 2 from 2 to the window, a
+    ///            ChirpCos rate that is not a number above 0, or a Meyer edge
+    ///            that is not a power of 2 from 2 to half the window
     ///
     WaveletBasis ParseWaveletBasis(const std::string& name, unsigned int window);
 

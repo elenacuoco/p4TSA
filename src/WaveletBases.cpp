@@ -73,6 +73,8 @@ namespace tsa {
         // The local cosine prefix; the name never ends in P<digits>, so it
         // never reads as a packet level.
         const char kLocalCos[] = "LocalCos";
+        // The chirping local cosine and the Meyer prefixes; no mother starts
+        // with either.
         const char kChirpCos[] = "ChirpCos";
         const char kMeyer[] = "Meyer";
     }
@@ -83,6 +85,26 @@ namespace tsa {
 
     const char* LegacyWaveletBases() {
         return kLegacyBases;
+    }
+
+    // The rate of a ChirpCos name: digits, or digits, a point and digits, at
+    // most 9 digits in all, no leading zero but the one of "0.", read without
+    // the locale. False when the text is not one, or the rate is 0.
+    static bool ParseRate(const std::string& s, double& rate) {
+        const std::size_t point = s.find('.');
+        const std::string whole = s.substr(0, point);
+        const std::string fraction = point == std::string::npos ? std::string() : s.substr(point + 1);
+        if (whole.empty() || (point != std::string::npos && fraction.empty()) ||
+            whole.size() + fraction.size() > 9 || (whole[0] == '0' && whole.size() > 1) ||
+            (whole + fraction).find_first_not_of("0123456789") != std::string::npos) {
+            return false;
+        }
+        double scale = 1.0;
+        for (std::size_t i = 0; i < fraction.size(); i++) {
+            scale *= 10.0;
+        }
+        rate = static_cast<double>(std::stoul(whole + fraction)) / scale;
+        return rate > 0.0;
     }
 
     // ChirpCos<M>U<r> and ChirpCos<M>D<r>: the chirping local cosine basis of
@@ -96,9 +118,10 @@ namespace tsa {
             return !s.empty() && s.size() <= 9 && s[0] != '0' &&
                    s.find_first_not_of("0123456789") == std::string::npos;
         };
-        if (!digits(segment) || !digits(rows)) {
+        double rate = 0.0;
+        if (!digits(segment) || !ParseRate(rows, rate)) {
             throw std::invalid_argument("unknown basis " + name +
-                                        " (ChirpCos takes a segment length, U or D and a rate, as ChirpCos64U1)");
+                                        " (ChirpCos takes a segment length, U or D and a rate above 0, as ChirpCos64U1 or ChirpCos64U0.5)");
         }
         const unsigned long M = std::stoul(segment);
         if (M < 2 || (M & (M - 1)) != 0 || M > window) {
@@ -109,7 +132,6 @@ namespace tsa {
         while ((1ul << depth) < M) {
             ++depth;
         }
-        const double rate = static_cast<double>(std::stoul(rows));
         WaveletBasis basis{name, WaveletTransform::ChirpCos, depth};
         basis.chirp = body[split] == 'U' ? rate : -rate;
         return basis;
@@ -184,8 +206,8 @@ namespace tsa {
     void CheckWaveletBlocks(const std::vector<WaveletBasis>& bases, unsigned int window,
                             unsigned int blockLength) {
         // Every band (a packet level's) or row (a local cosine's: one DCT-IV
-        // bin over the window / M segments) must hold one full block of L,
-        // the length lambda is calibrated for: window / 2^D >= L.
+        // bin over the window / M segments) must hold one full block of L:
+        // window / 2^D >= L.
         for (const auto& b : bases) {
             if (b.depth > 0 && (window >> b.depth) < blockLength) {
                 throw std::invalid_argument("the bands (rows) of basis " + b.name +

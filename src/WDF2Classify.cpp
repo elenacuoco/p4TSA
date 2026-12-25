@@ -84,6 +84,8 @@ namespace tsa {
             mT(from.mT),
             mWavThres(from.mWavThres),
             mSpecs(from.mSpecs) {
+        mTieLater = from.mTieLater;
+        mClockTolerance = from.mClockTolerance;
         Build();
     }
 
@@ -105,13 +107,15 @@ namespace tsa {
         mT = from.mT;
         mWavThres = from.mWavThres;
         mSpecs = from.mSpecs;
+        mTieLater = from.mTieLater;
+        mClockTolerance = from.mClockTolerance;
         Build();
         return *this;
     }
 
     // The clock: mStartTime is the time of the first sample in the buffer. The
     // first chunk sets it. A later chunk that starts where the buffered data
-    // end, within half a sample, leaves it running; one that does not is a new
+    // end, within the clock tolerance (half a sample by default), leaves it running; one that does not is a new
     // stretch of data: it sets the clock when the buffer is empty, and is
     // refused, before anything changes, when samples of the old stretch are
     // still buffered (a window would hold both).
@@ -122,7 +126,7 @@ namespace tsa {
             throw bad_matrix_size("Wrong Matrix size");
         }
         const double expected = mStartTime + mSampling * static_cast<double> (mBuffer.Size());
-        if (mFirstCall || !(std::fabs(Data.GetStart() - expected) <= 0.5 * mSampling)) {
+        if (mFirstCall || !(std::fabs(Data.GetStart() - expected) <= mClockTolerance * mSampling)) {
             if (!mFirstCall && mBuffer.Size() > 0) {
                 throw std::invalid_argument("WDF2Classify: the data start at " + std::to_string(Data.GetStart())
                                             + ", the buffered data end at " + std::to_string(expected)
@@ -228,7 +232,7 @@ namespace tsa {
             }
             varB = (sigmaB > 0) ? (sqrt(varB ) / sigmaB) : 0.0;
 
-            if (varB >= varmax) {
+            if (mTieLater ? varB >= varmax : varB > varmax) {
                 varmax = varB;
                 for (unsigned int i = 0; i < mNCoeff; i++) {
                     cmax[i] = mBuff(0, i);

@@ -257,8 +257,8 @@ namespace tsa {
         ///
         /// Every window is transformed in each candidate and the one whose
         /// thresholded coefficients have the largest norm on their own noise
-        /// scale wins; on a tie the later candidate wins, so the order is part
-        /// of the definition. A name is an orthonormal mother (Haar, DaubC4 to
+        /// scale wins; on a tie the later candidate wins (see SetTieBreak), so
+        /// the order is part of the definition. A name is an orthonormal mother (Haar, DaubC4 to
         /// DaubC20, Sym4, Sym8, Coif1, Coif2, or a long one: DaubC24, DaubC32,
         /// DaubC40, Sym10, Sym12, Sym16, Sym20, Coif3, Coif4, Coif5) for its
         /// pyramidal transform, or
@@ -381,6 +381,57 @@ namespace tsa {
             return mWavThres.GetBlockLambda();
         }
 
+        /// The factor of the universal threshold of the dohonojohnston and
+        /// cuoco rules in every candidate (see
+        /// WaveletThreshold::SetUniversalFactor): the threshold is
+        /// factor sqrt(2 ln N) sigma, 1 by default. Other rules ignore it.
+        ///
+        /// @exception std::invalid_argument if factor is not positive and
+        ///            finite
+        void SetUniversalFactor(double factor) {
+            mWavThres.SetUniversalFactor(factor);
+        }
+
+        /// The factor of the universal threshold in force.
+        double GetUniversalFactor() const {
+            return mWavThres.GetUniversalFactor();
+        }
+
+        /// Which candidate wins when two have the same window statistic:
+        /// "later" (the default), the one later in the list of SetBases, or
+        /// "earlier".
+        ///
+        /// @exception std::invalid_argument on any other name
+        void SetTieBreak(const std::string& winner) {
+            if (winner != "later" && winner != "earlier") {
+                throw std::invalid_argument("WDF2Classify: the tie break is \"later\" or \"earlier\", not \"" + winner + "\"");
+            }
+            mTieLater = (winner == "later");
+        }
+
+        /// The candidate that wins a tie, "later" or "earlier".
+        std::string GetTieBreak() const {
+            return mTieLater ? "later" : "earlier";
+        }
+
+        /// The clock tolerance, in samples: a chunk whose start is within it
+        /// of the end of the buffered data continues them, any other starts
+        /// a new stretch of data. 0.5 by default.
+        ///
+        /// @exception std::invalid_argument if samples is negative or not
+        ///            finite
+        void SetClockTolerance(double samples) {
+            if (!(samples >= 0.0) || !std::isfinite(samples)) {
+                throw std::invalid_argument("WDF2Classify: the clock tolerance must be finite and not negative");
+            }
+            mClockTolerance = samples;
+        }
+
+        /// The clock tolerance in force, in samples.
+        double GetClockTolerance() const {
+            return mClockTolerance;
+        }
+
 
 
         //@}
@@ -413,6 +464,8 @@ namespace tsa {
         enum WaveletThreshold::WaveletThresholding mT;
         WaveletThreshold mWavThres;
         std::vector<WaveletBasis> mSpecs;
+        bool mTieLater = true;          ///< a tie goes to the later candidate (SetTieBreak)
+        double mClockTolerance = 0.5;   ///< clock tolerance in samples (SetClockTolerance)
 
         void Build();
         /// Adds a chunk to the buffer and keeps the clock (operator<<).
