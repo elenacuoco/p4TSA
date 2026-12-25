@@ -13,6 +13,10 @@
 - `SetTieBreak` and `SetClockTolerance` in `WDF2Classify` and `WDF2Reconstruct`.
 - `WDF2Reconstruct.SetStatisticDivisor`.
 
+### Changed
+
+- `WaveletThreshold`: the median of the coefficients is selected, not read from a full sort; the same values to the bit.
+
 ### Removed
 
 - The real-data cases of the tests; `--max-skipped` is 2.

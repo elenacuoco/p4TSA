@@ -441,15 +441,13 @@ namespace tsa {
             for (unsigned int i = 0; i < mN; i++) {
                 mAbsCoeff[i] = fabs(WT(0, i));
             }
-            gsl_sort_index(mP.data(), mAbsCoeff.data(), 1, mN);
             gsl_sort_largest_index(mPAC.data(), 1, mAbsCoeff.data(), 1, mN);
             mlevel = mPAC[0];
             mC = fabs(WT(0, mlevel));
             switch (t) {
                 case dohonojohnston:
-                    for (unsigned int i = 0; i < mN; i++)
-                        mOrd[i] = fabs(WT(0, mP[i]));
-                    mMedian = gsl_stats_median_from_sorted_data(mOrd.data(), 1, mN);
+                    mOrd = mAbsCoeff;
+                    mMedian = Median(mOrd, mN);
                     mSigma = mMedian / 0.6745;
                     mThresh = mUniversalFactor * sqrt(2 * log(mN)) * mSigma;
                     Universal(WT, m);
@@ -463,6 +461,7 @@ namespace tsa {
                     break;
                 default: {
                     // highest: the mNcoeff largest stay, the others are zeroed (0: no limit)
+                    gsl_sort_index(mP.data(), mAbsCoeff.data(), 1, mN);
                     const unsigned int drop = (mNcoeff > 0 && mNcoeff < mN) ? mN - mNcoeff : 0;
                     for (unsigned int i = 0; i < drop; i++) {
                         WT(0, mP[i]) = 0.0;
@@ -470,6 +469,28 @@ namespace tsa {
                     break;
                 }
             }
+        }
+
+        ///
+        /// The median of the first n > 0 values, the mean of the two middle
+        /// ones when n is even: the value gsl_stats_median_from_sorted_data
+        /// gives on the sorted values, without sorting them. The values are
+        /// reordered. Values that are not all numbers have no order to select
+        /// in and are sorted by GSL.
+        ///
+        static double Median(std::vector<double>& values, unsigned int n) {
+            const std::vector<double>::iterator first = values.begin(), last = first + n;
+            if (std::any_of(first, last, [](double v) { return std::isnan(v); })) {
+                std::vector<size_t> order(n);
+                gsl_sort_index(order.data(), values.data(), 1, n);
+                return (values[order[(n - 1) / 2]] + values[order[n / 2]]) / 2.0;
+            }
+            const std::vector<double>::iterator upper = first + n / 2;
+            std::nth_element(first, upper, last);
+            if (n % 2 == 1) {
+                return *upper;
+            }
+            return (*std::max_element(first, upper) + *upper) / 2.0;
         }
 
         ///
@@ -512,9 +533,8 @@ namespace tsa {
         ///
         template <class Coefficients>
         void BlockThreshold(Coefficients& WT) {
-            for (unsigned int i = 0; i < mN; i++)
-                mOrd[i] = fabs(WT(0, mP[i]));
-            mMedian = gsl_stats_median_from_sorted_data(mOrd.data(), 1, mN);
+            mOrd = mAbsCoeff;
+            mMedian = Median(mOrd, mN);
             mSigma = mMedian / 0.6745;
             BlockRuns(WT);
         }
@@ -624,8 +644,7 @@ namespace tsa {
                 return;
             }
             if (t == dohonojohnston || t == block) {
-                std::sort(mOrd.begin(), mOrd.begin() + nk);
-                mMedian = gsl_stats_median_from_sorted_data(mOrd.data(), 1, nk);
+                mMedian = Median(mOrd, nk);
                 mSigma = mMedian / 0.6745;
             }
             switch (t) {
