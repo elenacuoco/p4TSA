@@ -40,9 +40,6 @@ tsa.LatticeFilter(lv)(data, white)     # whitened data
 
 wdf = tsa.WDF2Classify(n, 0, 5.0, 1.0, n, tsa.WaveletThreshold.block)
 wdf.SetBases(wdf.GetBases() + ",Sym8P6,LocalCos128")
-wdf.SetMinFrequency(16.0, fs)
-wdf.SetBlockRemainder("merge")
-wdf.SetBlock(0, 4.505)
 ```
 
 The [documentation](https://p4tsa.readthedocs.io/en/latest/) has a short

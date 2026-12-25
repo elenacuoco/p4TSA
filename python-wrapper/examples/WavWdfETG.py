@@ -1,8 +1,7 @@
 '''
 @author Elena Cuoco
-Wavelet Detection scripts offline
-It finds the triggers in a data set,clusterized and save the results.md in ascii files
-produced only clusterized triggers.  it is tuned for ML classifiers
+WDF example: whitens a WAV file with a lattice filter, runs WDF2Classify on it
+and writes the triggers, clustered in time, to a CSV file.
 '''
 
 from scipy.io import wavfile

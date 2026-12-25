@@ -36,6 +36,10 @@ Conventions:
   ``fs / 2``, or a band below the top one is shorter than its two
   transitions. An object keeps its own FFTW buffers: use one object per
   thread (objects may be built and destroyed in several threads).
+- ``WaveletTransform(N, Meyer, log2 K)`` is ``MeyerWavelet(N, 2N, K, 1)``, the
+  candidate basis ``Meyer<K>``: the first band edge at the DCT bin ``K``, a
+  power of 2 from 2 to ``N / 2``, and one band per octave above it. The bands
+  above ``K`` are the runs ``[2^k, 2^(k+1))`` of the pyramidal layout.
 
 Python:
 

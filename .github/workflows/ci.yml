@@ -63,12 +63,11 @@ jobs:
         shell: bash -el {0}
         run: python -c "import py4tsa; print('py4tsa OK:', py4tsa.__file__)"
 
-      # 22 tests skip by design: the 20 real-data cases of test_09 (they need
-      # P4TSA_WHITENED_STREAMS) and the 2 numba cases of test_15. More than
-      # that means an optional package of the tests is missing: the run fails.
+      # 2 tests skip by design: the numba cases of test_15. More than that
+      # means an optional package of the tests is missing: the run fails.
       - name: Run tests
         shell: bash -el {0}
-        run: pytest python-wrapper/tests/ -v -rs --max-skipped=22
+        run: pytest python-wrapper/tests/ -v -rs --max-skipped=2
 
   # What `pip install py4tsa` does where no wheel fits: the source distribution
   # built, installed and tested.
@@ -116,7 +115,7 @@ jobs:
       - name: Run the tests against it
         shell: bash -el {0}
         working-directory: ${{ runner.temp }}
-        run: pytest "$GITHUB_WORKSPACE/python-wrapper/tests" -q -rs --max-skipped=22
+        run: pytest "$GITHUB_WORKSPACE/python-wrapper/tests" -q -rs --max-skipped=2
 
   docs:
     name: Docs build check

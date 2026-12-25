@@ -74,8 +74,8 @@ def check(c, cq, per, good, pool):
 @pytest.mark.parametrize("pool", [False, True])
 @pytest.mark.parametrize("mask", ["none", "all", "partial", "whole-chunk"])
 def test_row_sigma_equals_the_reference(m, pool, mask):
-    # 64 s of data, chunks as the path search sets them (norm_s = 8 s here,
-    # norm_tiles = 512): several chunks for M = 16, one for M = 1024.
+    # 64 s of data, chunks of 8 s and of at least 512 columns: several chunks
+    # for M = 16, one for M = 1024.
     n_samples = 64 * int(FS)
     c, cq = maps(m, n_samples, m)
     n = c.shape[1]

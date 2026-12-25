@@ -167,8 +167,9 @@ namespace tsa {
     public:
         /// @param N window length, even; nothing is allocated before the first use
         /// @param M segment length the rate is counted on
-        /// @param rate rows per segment, of either sign
-        /// @exception std::invalid_argument when N is odd or less than 4, or M is 0
+        /// @param rate rows per segment, of either sign, finite
+        /// @exception std::invalid_argument when N is odd or less than 4, M is 0,
+        ///            or rate is not finite
         ChirpRotation(unsigned int N, unsigned int M, double rate);
         /// A copy has the parameters and plans its own transforms when first used.
         ChirpRotation(const ChirpRotation& from);
@@ -223,8 +224,7 @@ namespace tsa {
     /// (k + 1/2) fs / (2M), its N / M coefficients in time order, segment j
     /// covering samples [j M, (j + 1) M). That is the layout of a uniform
     /// wavelet-packet level of depth D = log2 M (2^D rows of N / 2^D), so the
-    /// thresholds, the block rule and the trigger geometry of a packet level
-    /// apply unchanged. ForwardSegments writes the same coefficients
+    /// thresholds and the block rule of a packet level apply unchanged. ForwardSegments writes the same coefficients
     /// segment-major (index j M + k).
     ///
     class LocalCosineTransform {

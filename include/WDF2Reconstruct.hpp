@@ -31,6 +31,7 @@
 /// @name System includes
 ///
 //@{
+#include <cmath>
 #include <string>
 #include <vector>
 #include <utility>
@@ -282,7 +283,7 @@ namespace tsa {
         /// the default, keeps every coefficient.
         ///
         /// @param fHz minimum frequency in Hz, <= 0 for none
-        /// @param fs  sampling rate of the searched stream in Hz
+        /// @param fs  sampling rate of the data in Hz
         /// @exception std::invalid_argument when fs <= 0 with fHz > 0, or
         ///            fHz >= fs / 2
         void SetMinFrequency(double fHz, double fs) {

@@ -11,7 +11,7 @@ The native dependencies come from conda-forge:
 conda install -c conda-forge cxx-compiler cmake make scikit-build-core \
   pybind11 numpy scipy gsl fftw framel libboost-headers cereal pytest pywavelets
 pip install -e . --no-build-isolation
-pytest python-wrapper/tests/ -v -rs --max-skipped=22
+pytest python-wrapper/tests/ -v -rs --max-skipped=2
 ```
 
 `--max-skipped N` fails the run when more than N tests are skipped.

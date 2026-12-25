@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from py4tsa.tsa import (EventFullFeatured, MeyerWavelet, SeqView_double_t, WaveletThreshold, WaveletTransform,
-                        WDF2Classify)
+                        WDF2Classify, WDF2Reconstruct)
 
 N, FS = 512, 2048.0
 RULE = WaveletThreshold.WaveletThresholding.dohonojohnston
@@ -55,6 +55,32 @@ def test_copy_keeps_the_basis():
     x = np.random.default_rng(5).standard_normal(N)
     assert c.IsMeyer() and c.GetMeyerEdge() == 8
     assert np.array_equal(forward(c, x), forward(w, x))
+
+
+def test_assign_and_resize():
+    w = WaveletTransform(N, MEYER, 3)
+    a = WaveletTransform(N, WaveletTransform.WaveletType.Haar); a.assign(w)
+    x = np.random.default_rng(6).standard_normal(N)
+    assert a.IsMeyer() and a.GetMeyerEdge() == 8
+    assert np.array_equal(forward(a, x), forward(w, x))
+    # a window of another length keeps the first edge in bins
+    y = np.random.default_rng(7).standard_normal(2 * N)
+    ref = MeyerWavelet(2 * N, FS, 8 * FS / (4 * N))
+    assert np.abs(forward(w, y) - np.array(ref.Analyse(y))).max() < 1e-12
+    assert w.GetLength() == 2 * N and w.GetMeyerEdge() == 8
+    assert np.abs(inverse(w, forward(w, y)) - y).max() < 1e-12
+    with pytest.raises(ValueError):
+        forward(w, np.zeros(8))
+
+
+def test_reconstruct_inverts_a_trigger():
+    x = np.random.default_rng(9).standard_normal(8 * N)
+    c = WDF2Classify(N, 0, -1.0, 1.0, N, RULE); c.SetBases("Meyer8"); ev = EventFullFeatured(N)
+    c(SeqView_double_t.from_array(0.0, 1.0 / FS, x), 1.0)
+    assert c(ev) == 1 and ev.mWave == "Meyer8"
+    coeff = np.array([ev.GetCoeff(i) for i in range(N)])
+    out = np.array(WDF2Reconstruct(N, 0, -1.0, 1.0, N, RULE).Reconstruct(ev)).ravel()
+    assert np.abs(out - inverse(WaveletTransform(N, MEYER, 3), coeff)).max() < 1e-12
 
 
 def test_rejected_arguments():

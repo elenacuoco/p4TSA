@@ -248,7 +248,9 @@ namespace tsa {
         }
         if (wt == LocalCos || wt == ChirpCos) {
             if (packetDepth == 0) {
-                throw std::invalid_argument("WaveletTransform: LocalCos needs a segment length 2^packetDepth of at least 2");
+                throw std::invalid_argument(wt == ChirpCos
+                    ? "WaveletTransform: ChirpCos needs a segment length 2^packetDepth of at least 2"
+                    : "WaveletTransform: LocalCos needs a segment length 2^packetDepth of at least 2");
             }
             mCos.reset(new LocalCosineTransform(mN, 1u << packetDepth));
             if (wt == ChirpCos) {

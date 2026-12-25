@@ -337,7 +337,7 @@ def test_a_truncated_trace_is_resumed_with_more_room(n_idx):
 
 
 def test_second_direction_on_the_same_arrays():
-    # The path search runs both directions on the same G, Gm, P, as run() does.
+    # Both directions run one after the other on the same G, Gm, P.
     V, valid, lay = lattice(2048, (128, 64, 32, 16), 4, 3.0)
     nrow, ncol, off, voff = lay
     pl = tsa.PathLattice(2048, list(nrow))

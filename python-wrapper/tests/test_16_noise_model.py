@@ -93,11 +93,11 @@ class TestSeqView(unittest.TestCase):
         self.assertRaises(IndexError, v.get, 1, 10.0)
 
     def test_copies_keep_the_name(self):
-        v = tsa.SeqView_double_t(0.0, 1.0, 4, "H1:STRAIN")
-        self.assertEqual(tsa.SeqView_double_t(v).GetName(), "H1:STRAIN")
+        v = tsa.SeqView_double_t(0.0, 1.0, 4, "CHANNEL")
+        self.assertEqual(tsa.SeqView_double_t(v).GetName(), "CHANNEL")
         w = tsa.SeqView_double_t()
         w.assign(v)
-        self.assertEqual(w.GetName(), "H1:STRAIN")
+        self.assertEqual(w.GetName(), "CHANNEL")
 
     def test_scale(self):
         # The value is the stored datum times the scale: GetY gives the datum,

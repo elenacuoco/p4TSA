@@ -5,13 +5,13 @@ build-backend = "scikit_build_core.build"
 [project]
 name = "py4tsa"
 version = "4.0.0"
-description = "Time-domain whitening, wavelets and the Wavelet Detection Filter for gravitational-wave data: the Python interface to the C++ p4TSA"
+description = "Time-domain whitening, wavelet transforms and the Wavelet Detection Filter: the Python interface to the C++ p4TSA"
 readme = "README.md"
 # The range the wheels are built for.
 requires-python = ">=3.10"
 license = { text = "GPL-3.0-or-later" }
 authors = [{ name = "Elena Cuoco", email = "info@elenacuoco.com" }]
-keywords = ["gravitational-waves", "time-series", "whitening", "wavelet", "virgo"]
+keywords = ["gravitational-waves", "time-series", "whitening", "wavelet"]
 classifiers = [
   "Development Status :: 5 - Production/Stable",
   "Intended Audience :: Science/Research",
@@ -52,10 +52,10 @@ sdist.exclude = [".github/", "python-wrapper/examples/data/dati.wav"]
 build = "cp310-manylinux_x86_64 cp311-manylinux_x86_64 cp312-manylinux_x86_64 cp313-manylinux_x86_64 cp314-manylinux_x86_64"
 manylinux-x86_64-image = "manylinux_2_28"
 build-verbosity = 1
-# Run against the repaired wheel rather than the build tree. 22 tests skip by
+# Run against the repaired wheel rather than the build tree. 2 tests skip by
 # design (see .github/workflows/ci.yml); more than that fails the build.
 test-extras = ["test"]
-test-command = "pytest {project}/python-wrapper/tests -q -rs --max-skipped=22"
+test-command = "pytest {project}/python-wrapper/tests -q -rs --max-skipped=2"
 
 [tool.cibuildwheel.linux]
 # Build dependencies of the C++ core. cereal-devel comes from EPEL.

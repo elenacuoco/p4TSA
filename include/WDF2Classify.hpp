@@ -31,6 +31,7 @@
 /// @name System includes
 ///
 //@{
+#include <cmath>
 #include <string>
 #include <vector>
 #include <utility>
@@ -273,16 +274,18 @@ namespace tsa {
         /// M / 2, periodic window edges, DCT-IV per segment), written
         /// frequency-major so that it has the layout of the packet level of
         /// depth log2 M: row k is DCT-IV bin k, centre (k + 1/2) fs / (2M),
-        /// over the N / M segments in time order. No LocalCos is in the
-        /// default list.
+        /// over the N / M segments in time order. "ChirpCos", a segment
+        /// length, "U" or "D" and a rate above 0 (as "ChirpCos64U1") is the
+        /// chirping local cosine basis, with the layout of LocalCos, and
+        /// "Meyer" followed by its first band edge in DCT bins (as "Meyer8")
+        /// the Meyer wavelet basis, with the layout of the pyramid (see
+        /// WaveletBases.hpp). None of the three is in the default list.
         ///
         /// Under the block rule the blocks of a packet basis are cut band by
         /// band (see WaveletThreshold::SetLayout), so a packet depth D is
         /// accepted only while each band of window / 2^D coefficients holds
-        /// one full block of L = round(ln window): for a window of 512, L = 6
-        /// and D is at most 6. The same holds for the rows of LocalCos M,
-        /// D = log2 M: M <= 64 at a window of 512, M <= 128 at 1024 (L = 7),
-        /// M <= 256 at 2048 (L = 8).
+        /// one full block of L = round(ln window). The same holds for the rows of
+        /// LocalCos M and ChirpCos M, D = log2 M.
         ///
         /// The default list is DefaultWaveletBases();
         /// SetBases(LegacyWaveletBases()) restores the competition of
@@ -302,13 +305,12 @@ namespace tsa {
         /// frequency edge is <= fHz, read on its own layout (pyramid levels,
         /// packet bands, LocalCos rows; see WaveletThreshold::SetMinFrequency):
         /// they are out of the window's sigma, out of the block rule and out
-        /// of EnWDF, and the trigger's coefficients hold zero there. At
-        /// window 1024 and fs 2048, fHz 16 drops pyramid indices 0-15 and
-        /// LocalCos128 rows 0-1. fHz <= 0, the default, keeps every
-        /// coefficient and leaves the classifier bit for bit as without it.
+        /// of EnWDF, and the trigger's coefficients hold zero there. For ChirpCos the rows are those
+        /// after the rotation; for Meyer see WaveletThreshold::SetMinFrequency.
+        /// fHz <= 0, the default, keeps every coefficient.
         ///
         /// @param fHz minimum frequency in Hz, <= 0 for none
-        /// @param fs  sampling rate of the searched stream in Hz
+        /// @param fs  sampling rate of the data in Hz
         /// @exception std::invalid_argument when fs <= 0 with fHz > 0, or
         ///            fHz >= fs / 2
         void SetMinFrequency(double fHz, double fs) {
@@ -322,7 +324,7 @@ namespace tsa {
 
         /// How the block rule judges a block shorter than L = round(ln
         /// window), in every candidate (see WaveletThreshold::BlockRemainder):
-        /// "legacy" (the default, bit for bit as before) like a full block
+        /// "legacy" (the default) like a full block
         /// against lambda n sigma^2; "merge" joins the remainder of a run to
         /// the block before it (7 + 1 = one block of 8); "scaled" judges a
         /// block of n < L at a full block's false-alarm probability,
@@ -346,8 +348,8 @@ namespace tsa {
         /// The block rule's parameters in every candidate (see
         /// WaveletThreshold::SetBlock): the block length L in coefficients,
         /// 0 for round(ln window), Cai's choice and the default, and the
-        /// energy threshold lambda in units of L sigma^2, 4.505 by default
-        /// (calibrated for L of about 7). Under the block rule every band
+        /// energy threshold lambda in units of L sigma^2, 4.505 by default.
+        /// Under the block rule every band
         /// (row) of the current candidates must still hold one full block of
         /// the new length, the check SetBases makes.
         ///

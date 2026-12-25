@@ -91,9 +91,8 @@ namespace tsa {
         /// @c dohonojohnston keeps each coefficient on its own against the
         /// universal threshold sqrt(2 ln N) sigma, with sigma read from the
         /// median of the window's own coefficients; @c cuoco applies the same
-        /// threshold with the sigma given from outside (WDF2Reconstruct's
-        /// default up to release 3.3.0, and the fixed rule of
-        /// WavReconstruction); @c highest keeps the ncoeff largest
+        /// threshold with the sigma given from outside (SetSigma, or the
+        /// constructor's sigma); @c highest keeps the ncoeff largest
         /// coefficients of the window (the constructor's ncoeff; all of them
         /// when ncoeff is N or more) and zeroes the others, without a sigma.
         ///
@@ -107,13 +106,12 @@ namespace tsa {
         ///
         /// The sigma of @c dohonojohnston and @c block is median |c| / 0.6745
         /// over the window's coefficients, which assumes noise in every one of
-        /// them. A window with a stretch of exactly zero samples (gated or
-        /// padded data) has as many coefficients at or near zero: the median
-        /// falls with them and sigma is underestimated, by about 2, 6 and 15
-        /// for unit white noise with 30, 45 and 49 % of the window zeroed. The
-        /// thresholds fall with sigma and a statistic divided by sigma rises
-        /// (WDF2Classify's SNR: 34, 132 and 334 for those windows of 1024).
-        /// With more than half of the coefficients exactly zero sigma is 0,
+        /// them. A window with a stretch of exactly zero samples has as many
+        /// coefficients at or near zero: the median falls with them and
+        /// sigma is underestimated, by about 2, 6 and 15 for unit white noise
+        /// with 30, 45 and 49 % of the window zeroed. The thresholds fall
+        /// with sigma and a statistic divided by sigma rises by the same
+        /// factor. With more than half of the coefficients exactly zero sigma is 0,
         /// the thresholds are 0 and every non-zero coefficient is kept. The
         /// rules do not detect such windows: leaving them out is the caller's.
         ///
@@ -134,8 +132,7 @@ namespace tsa {
         /// low by an amount that grows with the number of coefficients the
         /// signal is spread over.
         ///
-        /// A detection statistic and a parameter estimate are both read off
-        /// the amplitude, so @c hard is the default.
+        /// @c hard is the default.
         ///
         enum ThresholdingMode {
             hard,
@@ -244,8 +241,7 @@ namespace tsa {
         ///
         /// The block rule's parameters: the block length in coefficients,
         /// 0 for the natural logarithm of N, Cai's choice, and the energy
-        /// threshold in units of L sigma^2, whose calibrated value for that
-        /// length is 4.505.
+        /// threshold lambda in units of L sigma^2, 4.505 by default.
         ///
         /// @exception std::invalid_argument if lambda is not positive
         ///
@@ -341,19 +337,26 @@ namespace tsa {
         /// pyramid index 0 reaches fs / 2N, index 1 fs / N and the level
         /// [2^k, 2^(k+1)) reaches 2^k fs / N; for packet depth D (and the
         /// local cosine of segment M = 2^D, whose rows have the same
-        /// layout) band f reaches (f + 1) fs / 2^(D+1). At N 1024, fs 2048
-        /// and fHz 16 this drops pyramid indices 0-15, packet depth 6 band 0
-        /// (16 Hz wide) and LocalCos128 rows 0-1 (8 Hz wide).
+        /// layout) band f reaches (f + 1) fs / 2^(D+1).
+        ///
+        /// The cut reads the layout, not the transform. For the chirping
+        /// local cosine basis (WaveletTransform's ChirpCos) the rows are
+        /// those after the rotation, so the edge is the frequency after the
+        /// rotation, not the one of the atom in the window. For the Meyer
+        /// basis (WaveletTransform's Meyer, read with the pyramid's layout)
+        /// the indices below its first band edge K are one band, [0, K), in
+        /// time order: the cut is a frequency cut only for fHz at or above
+        /// K fs / (2N), and below it drops samples of that band by time.
         ///
         /// A dropped coefficient is zeroed before thresholding, so it is out
         /// of sigma (the median of |coefficient| is taken over the kept
         /// ones), out of the block rule, out of the largest coefficient
-        /// (GetLevel, GetCm) and out of any energy read afterwards (WDF's
-        /// EnWDF). The universal threshold of dohonojohnston and cuoco
+        /// (GetLevel, GetCm) and out of any energy read afterwards. The
+        /// universal threshold of dohonojohnston and cuoco
         /// counts the kept coefficients, sqrt(2 ln n_kept).
         ///
-        /// fHz <= 0 switches the cut off (the default): the coefficients go
-        /// through the original code path, bit for bit.
+        /// fHz <= 0 switches the cut off (the default): the rules then run
+        /// exactly as without it.
         ///
         /// @exception std::invalid_argument when fs <= 0 with fHz > 0, or
         ///            when fHz is at or above fs / 2 (nothing would be kept)
@@ -504,7 +507,7 @@ namespace tsa {
         /// Under @c merge a remainder shorter than L is joined to the block
         /// before it; under @c scaled a block of n < L is judged against
         /// Qinv_{chi2_n}(Q_{chi2_L}(lambda L)) sigma^2 (see BlockRemainder).
-        /// Under @c legacy the loop is the original one, bit for bit.
+        /// Under @c legacy a block shorter than L is judged like a full one.
         ///
         template <class Coefficients>
         void BlockRuns(Coefficients& WT) {

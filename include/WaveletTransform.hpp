@@ -148,13 +148,15 @@ namespace tsa {
             DaubC24,
             DaubC32,
             DaubC40,
-            // Not a wavelet: the orthonormal local cosine basis of segment
-            // length M = 2^packetDepth (see the packet constructor), appended
-            // so the values above keep their numbers.
+            /// Not a wavelet: the orthonormal local cosine basis of segment
+            /// length M = 2^packetDepth (see the packet constructor), appended
+            /// so the values above keep their numbers.
             LocalCos,
+            /// The local cosine basis after ChirpRotation (see the constructor
+            /// that takes a chirp rate).
             ChirpCos,
-            // The orthonormal Meyer wavelet basis (MeyerWavelet, one band per
-            // octave) whose first band edge is the DCT bin 2^packetDepth.
+            /// The orthonormal Meyer wavelet basis (MeyerWavelet, one band per
+            /// octave) whose first band edge is the DCT bin 2^packetDepth.
             Meyer
         };
 
@@ -164,7 +166,8 @@ namespace tsa {
         /// @param N window length, a power of 2, at least 2
         /// @param wt mother wavelet
         /// @exception std::invalid_argument when N is not a power of 2, and
-        ///            for LocalCos, which needs a segment length (the packet
+        ///            for LocalCos and ChirpCos, which need a segment length,
+        ///            and Meyer, which needs its first band edge (the packet
         ///            constructor)
         ///
         WaveletTransform(unsigned int N, enum WaveletType wt);
@@ -189,11 +192,8 @@ namespace tsa {
         /// j 2^D only up to the delay of the filters, which adds up along
         /// the D steps and differs from band to band. For the nearly
         /// symmetric Symlets and Coiflets it stays within a couple of
-        /// coefficients; for the Daubechies it grows with the filter length:
-        /// at N 1024 and D 4 (64 coefficients per band) the largest
-        /// coefficient of an impulse is 15 coefficients late in band 0, 10
-        /// early in band 5 and 13 late in band 15 for DaubC40, within 3 for
-        /// DaubC8, within 2 for Sym8 and on the spot for Haar. The filters
+        /// coefficients; for the Daubechies it grows with the filter length,
+        /// and is zero for Haar. The filters
         /// are periodized, so a displaced coefficient may wrap round the
         /// window.
         ///
@@ -218,19 +218,28 @@ namespace tsa {
         /// N / 2^D, so GetPacketDepth() gives the threshold its layout as it
         /// does for a packet level. packetDepth must be at least 1.
         ///
+        /// With `wt` equal to ChirpCos the transform is the one of LocalCos
+        /// with a rotation of rate 0, the identity, in front; the constructor
+        /// below takes the rate.
+        ///
+        /// With `wt` equal to Meyer, packetDepth is log2 of the first band
+        /// edge K in DCT bins (K fs / (2N) Hz), from 1 to log2(N) - 1: the
+        /// transform is MeyerWavelet with one band per octave above K. Its
+        /// bands above K are the pyramid's runs [2^k, 2^(k+1)), so
+        /// GetPacketDepth() is 0 and a threshold reads the coefficients with
+        /// the pyramid's layout; the K coefficients below index K are one
+        /// band, [0, K), in time order, not the pyramid's coarse levels.
+        ///
         /// @param N window length, a power of 2
-        /// @param wt mother wavelet, or LocalCos
+        /// @param wt mother wavelet, LocalCos, ChirpCos or Meyer
         /// @param packetDepth 0 for the pyramid, else the packet level, at
-        ///        most log2(N); for LocalCos log2 of the segment length
+        ///        most log2(N); for LocalCos and ChirpCos log2 of the segment
+        ///        length; for Meyer log2 of the first band edge
         /// @exception std::invalid_argument when N is not a power of 2,
-        ///            packetDepth exceeds log2(N), or is 0 for LocalCos
+        ///            packetDepth exceeds log2(N), is 0 for LocalCos, ChirpCos
+        ///            or Meyer, or is log2(N) for Meyer
         ///
         WaveletTransform(unsigned int N, enum WaveletType wt, unsigned int packetDepth);
-        // With `wt` equal to Meyer, packetDepth is log2 of the first band edge
-        // K in DCT bins (K fs / (2N) Hz), from 1 to log2(N) - 1: the transform
-        // is MeyerWavelet with one band per octave above K. Its bands above K
-        // are the pyramid's runs [2^k, 2^(k+1)), so GetPacketDepth() is 0 and
-        // the threshold reads the coefficients with the pyramid's layout.
 
         ///
         /// The chirping local cosine basis: with `wt` equal to ChirpCos the
@@ -306,8 +315,8 @@ namespace tsa {
 
         ///
         /// The waveform of one coefficient: the inverse transform, pyramidal,
-        /// packet or local cosine as the transform is, of a unit coefficient
-        /// at index.
+        /// packet, local cosine, chirping local cosine or Meyer as the
+        /// transform is, of a unit coefficient at index.
         ///
         /// @param V filled with the mN samples of the waveform (resized to mN)
         /// @param index the coefficient, below the window length; 22 by default

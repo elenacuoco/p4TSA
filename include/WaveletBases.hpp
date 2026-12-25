@@ -36,8 +36,7 @@
 ///   the coefficients have the layout of LocalCos, row k being the frequency
 ///   after the rotation;
 /// - "Meyer" followed by its first band edge K in DCT bins, a power of 2 from
-///   2 to half the window, as "Meyer8" (K fs / (2 window) Hz: 16 Hz for a
-///   window of 512 at 2048 Hz), for the orthonormal Meyer wavelet basis
+///   2 to half the window, as "Meyer8" (K fs / (2 window) Hz), for the orthonormal Meyer wavelet basis
 ///   (MeyerWavelet, one band per octave above K); above K its coefficients
 ///   have the layout of the pyramid.
 ///
@@ -112,7 +111,7 @@ namespace tsa {
     /// @param names the list
     /// @param window the window length
     /// @param blockLength when non-zero, the block rule's length L: every
-    ///        packet band or local cosine row (window / 2^depth
+    ///        packet band or (chirping) local cosine row (window / 2^depth
     ///        coefficients) must hold one full block of L
     /// @exception std::invalid_argument on an invalid name, a repeated
     ///            name, an empty list, or a band shorter than blockLength

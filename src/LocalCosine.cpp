@@ -215,6 +215,9 @@ namespace tsa {
         if (M == 0) {
             throw std::invalid_argument("ChirpRotation: the segment length must be positive");
         }
+        if (!std::isfinite(rate)) {
+            throw std::invalid_argument("ChirpRotation: the rate must be finite");
+        }
     }
 
     ChirpRotation::ChirpRotation(const ChirpRotation& from)

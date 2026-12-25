@@ -7,7 +7,7 @@ orthonormal DCT-IV they use (``DCT4``) and the orthonormal rotation that turns
 a linear chirp into a constant frequency (``ChirpRotation``), declared in
 ``LocalCosine.hpp``.
 
-Conventions shared by the three classes:
+Conventions:
 
 - Segment edges sit between samples: edge ``a`` separates sample ``a - 1``
   from sample ``a``. A bell of half-width ``eps`` acts on the ``2 eps``
