@@ -3,8 +3,7 @@ title: "p4TSA: package for Time Series Analysis"
 message: >-
   Use of this software in published work requires citation of the references
   listed below: the method paper for the Wavelet Detection Filter, and the
-  papers describing the autoregressive time-domain whitening that the
-  conditioning stage implements.
+  papers describing the autoregressive time-domain whitening.
 type: software
 authors:
   - family-names: Cuoco

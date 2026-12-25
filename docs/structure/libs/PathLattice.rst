@@ -62,9 +62,9 @@ raises ``TypeError`` rather than working on a copy.
     nrow, ncol, off, voff = pl.Layout()
     G, Gm = np.zeros(pl.GetSize(), np.float32), np.zeros(pl.GetSize(), np.float32)
     P, visited = np.zeros(pl.GetSize(), np.int8), np.zeros(pl.GetSize(), np.uint8)
-    out_idx, out_start = np.empty(4000000, np.int64), np.empty(2000002, np.int64)
+    out_idx, out_start = np.empty(max_tiles, np.int64), np.empty(max_paths + 1, np.int64)
     for sgn in (1, -1):
-        pl.Accumulate(V, G, Gm, P, valid, sgn, 4.8, 1.0, 9.6, 2)   # penalty, switch_cost, drop, rmax
+        pl.Accumulate(V, G, Gm, P, valid, sgn, penalty, switch_cost, drop, rmax)
         cand = pl.Ends(G, Gm, g_floor)
         cand = cand[np.argsort(-G[cand], kind="stable")]
         visited[:] = 0

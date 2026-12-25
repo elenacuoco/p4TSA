@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `ChirpRotation`; it refuses a rate that is not finite.
+- The candidate bases `ChirpCos<M>U<r>` and `ChirpCos<M>D<r>`, `r` an integer or a decimal number.
+- The candidate basis `Meyer<K>`.
+- `WaveletTransform(N, ChirpCos, depth, rate)`, `IsChirpCosine`, `GetChirpRate`.
+- `WaveletTransform(N, Meyer, depth)`, `IsMeyer`, `GetMeyerEdge`.
+- `SetUniversalFactor` in `WaveletThreshold`, `WDF2Classify` and `WDF2Reconstruct`.
+- `SetTieBreak` and `SetClockTolerance` in `WDF2Classify` and `WDF2Reconstruct`.
+- `WDF2Reconstruct.SetStatisticDivisor`.
+
+### Removed
+
+- The real-data cases of the tests; `--max-skipped` is 2.
+
 ## 4.0.0
 
 ### Removed

@@ -85,6 +85,9 @@ namespace tsa {
             mT(from.mT),
             mWavThres(from.mWavThres),
             mSpecs(from.mSpecs) {
+        mTieLater = from.mTieLater;
+        mClockTolerance = from.mClockTolerance;
+        mStatisticDivisor = from.mStatisticDivisor;
         Build();
     }
 
@@ -106,6 +109,9 @@ namespace tsa {
         mT = from.mT;
         mWavThres = from.mWavThres;
         mSpecs = from.mSpecs;
+        mTieLater = from.mTieLater;
+        mClockTolerance = from.mClockTolerance;
+        mStatisticDivisor = from.mStatisticDivisor;
         mInverse.reset();
         mInverseName.clear();
         Build();
@@ -114,7 +120,7 @@ namespace tsa {
 
     // The clock: mStartTime is the time of the first sample in the buffer. The
     // first chunk sets it. A later chunk that starts where the buffered data
-    // end, within half a sample, leaves it running; one that does not is a new
+    // end, within the clock tolerance (half a sample by default), leaves it running; one that does not is a new
     // stretch of data: it sets the clock when the buffer is empty, and is
     // refused, before anything changes, when samples of the old stretch are
     // still buffered (a window would hold both).
@@ -125,7 +131,7 @@ namespace tsa {
             throw bad_matrix_size("Wrong Matrix size");
         }
         const double expected = mStartTime + mSampling * static_cast<double> (mBuffer.Size());
-        if (mFirstCall || !(std::fabs(Data.GetStart() - expected) <= 0.5 * mSampling)) {
+        if (mFirstCall || !(std::fabs(Data.GetStart() - expected) <= mClockTolerance * mSampling)) {
             if (!mFirstCall && mBuffer.Size() > 0) {
                 throw std::invalid_argument("WDF2Reconstruct: the data start at " + std::to_string(Data.GetStart())
                                             + ", the buffered data end at " + std::to_string(expected)
@@ -242,9 +248,8 @@ namespace tsa {
             return 0;
         }
 
-        // Try every candidate orthonormal basis; formula matches this
-        // class's original convention (no /mWindow, extra factor of 2 in
-        // the denominator -- kept as-is, differs from WDF2Classify's).
+        // Try every candidate orthonormal basis; the statistic is
+        // sqrt(E) / (d sigma), d the divisor of SetStatisticDivisor.
         for (std::size_t b = 0; b < mBases.size(); ++b) {
             for (unsigned int i = 0; i < mWindow; i++) {
                 mBuff(0, i) = mBuffer(0, i);
@@ -261,9 +266,9 @@ namespace tsa {
             for (unsigned int i = 0; i < mWindow; i++) {
                 varB += (mBuff(0, i) * mBuff(0, i));
             }
-            varB = (sigmaB > 0) ? (sqrt(varB) / (2.0 * sigmaB)) : 0.0;
+            varB = (sigmaB > 0) ? (sqrt(varB) / (mStatisticDivisor * sigmaB)) : 0.0;
 
-            if (varB >= varmax) {
+            if (mTieLater ? varB >= varmax : varB > varmax) {
                 varmax = varB;
                 for (unsigned int i = 0; i < mNCoeff; i++) {
                     cmax[i] = mBuff(0, i);

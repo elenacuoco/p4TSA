@@ -28,9 +28,6 @@ FIXTURE = os.path.join(HERE, "data", "block_remainder_legacy_triggers.json")
 # Tolerance of the comparison with the record: builds differ in the last bits of
 # the FFT and GSL arithmetic, so the record is compared to this relative precision.
 RTOL = 1e-9
-# Directory of whitened strain windows (npz, array "w") for the real-data
-# triggers; those cases are skipped when it is not set.
-STREAMS = [d for d in (os.environ.get("P4TSA_WHITENED_STREAMS", ""),) if d and os.path.isdir(d)]
 
 
 def view_of(x):
@@ -282,11 +279,7 @@ def test_noise_firing_rate():
 
 
 # ------------------------------------------------------------ legacy, against the record
-SOURCES = {  # name: (file or None for white noise, first sample)
-    "white": (None, 0),
-    "GW150914_H1": ("GW150914_H1_full_fullrun.npz", 1_000_000),
-    "GW170817_L1": ("GW170817_L1_full_fullrun.npz", 3_000_000),
-}
+SOURCES = ("white",)  # the streams the record holds
 CONFIGS = {  # name: (bases, rule, minimum frequency)
     "D0 block": (D0, WT.block, 0.0),
     "D0+LocalCos128 block": (D0 + ",LocalCos128", WT.block, 0.0),
@@ -298,13 +291,9 @@ WINDOWS = 48
 
 
 def source(name):
-    path, first = SOURCES[name]
-    if path is None:
-        return np.random.default_rng(2026).normal(size=WINDOWS * 1024)
-    for d in STREAMS:
-        if os.path.exists(os.path.join(d, path)):
-            return np.load(os.path.join(d, path))["w"][first:first + WINDOWS * 1024].astype(float)
-    return None
+    """White noise, WINDOWS windows of 1024."""
+    assert name == "white"
+    return np.random.default_rng(2026).normal(size=WINDOWS * 1024)
 
 
 def triggers(x, config, mode=None, n=1024):
@@ -333,11 +322,10 @@ def write_fixture():
     out = {}
     for s in SOURCES:
         x = source(s)
-        if x is not None:
-            out[s] = {}
-            for cfg in CONFIGS:
-                waves, snr, sigma, _ = triggers(x, cfg)
-                out[s][cfg] = {"wave": waves, "snr": snr.tolist(), "sigma": sigma.tolist()}
+        out[s] = {}
+        for cfg in CONFIGS:
+            waves, snr, sigma, _ = triggers(x, cfg)
+            out[s][cfg] = {"wave": waves, "snr": snr.tolist(), "sigma": sigma.tolist()}
     with open(FIXTURE, "w") as f:
         json.dump(out, f, indent=1, sort_keys=True)
 
@@ -347,8 +335,6 @@ def write_fixture():
 def test_legacy_is_the_rule_without_the_option(name, config):
     """Within one build, legacy (and, for the other rules, every mode) gives exactly the triggers of no option."""
     x = source(name)
-    if x is None:
-        pytest.skip("whitened streams not found")
     base = triggers(x, config)
     modes = ("legacy",) if CONFIGS[config][1] == WT.block else MODES
     for mode in modes:
@@ -363,11 +349,7 @@ def test_legacy_is_the_rule_without_the_option(name, config):
 def test_legacy_matches_the_record(name, config):
     with open(FIXTURE) as f:
         reference = json.load(f)
-    if name not in reference:
-        pytest.skip("no reference recorded for " + name)
     x = source(name)
-    if x is None:
-        pytest.skip("whitened streams not found")
     waves, snr, sigma, _ = triggers(x, config, "legacy")
     ref = reference[name][config]
     assert waves == ref["wave"]

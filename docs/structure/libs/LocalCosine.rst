@@ -2,10 +2,12 @@ LocalCosine
 ========================================
 
 Orthonormal local cosine bases (``LocalCosineTransform``), the cosine-packet
-tree with the Coifman-Wickerhauser best-basis search (``CosinePackets``) and
-the orthonormal DCT-IV they use (``DCT4``), declared in ``LocalCosine.hpp``.
+tree with the Coifman-Wickerhauser best-basis search (``CosinePackets``), the
+orthonormal DCT-IV they use (``DCT4``) and the orthonormal rotation that turns
+a linear chirp into a constant frequency (``ChirpRotation``), declared in
+``LocalCosine.hpp``.
 
-Conventions shared by the three classes:
+Conventions:
 
 - Segment edges sit between samples: edge ``a`` separates sample ``a - 1``
   from sample ``a``. A bell of half-width ``eps`` acts on the ``2 eps``
@@ -28,6 +30,17 @@ Conventions shared by the three classes:
   (``-i sgn f``, the 0 and ``fs / 2`` bins set to 0): in Python,
   ``lc.Quadrature(x)`` equals ``lc.Forward(numpy.imag(scipy.signal.hilbert(x)))``.
   It plans its FFTs at the first call and keeps them.
+- ``ChirpRotation(N, M, rate)`` turns a linear chirp of ``rate fs^2 / (2 M^2)``
+  Hz/s into a constant frequency: ``rate``, of either sign, is counted in rows
+  of the local cosine basis of segment ``M`` per segment, and is the same over
+  the whole window. ``N`` is even, at least 4. The rotation is periodic over
+  the window: a frequency it moves past 0 or ``fs / 2`` wraps round.
+- ``WaveletTransform(N, ChirpCos, log2 M, rate)`` is the rotation followed by
+  the local cosine basis of segment ``M``, with the layout of ``LocalCos``.
+  The candidate basis ``ChirpCos<M>U<r>`` is this transform with rate ``r``,
+  ``ChirpCos<M>D<r>`` with rate ``-r``, ``r`` a number above 0. Row ``k`` of
+  the coefficients is the frequency after the rotation; the low-frequency cut
+  of ``WaveletThreshold`` acts on these rows.
 
 .. doxygenclass:: tsa::LocalCosineTransform
   :members:
@@ -36,4 +49,7 @@ Conventions shared by the three classes:
   :members:
 
 .. doxygenclass:: tsa::DCT4
+  :members:
+
+.. doxygenclass:: tsa::ChirpRotation
   :members:

@@ -1,8 +1,7 @@
 '''
 @author Elena Cuoco
-Wavelet Detection scripts offline
-It finds the triggers in a data set,clusterized and save the results.md in ascii files
-produced only clusterized triggers.  it is tuned for ML classifiers
+Whitening example: fits an AR model (Burg) on the first seconds of a WAV file
+and saves the AR and lattice parameters, or loads them back.
 '''
 
 from scipy.io import wavfile

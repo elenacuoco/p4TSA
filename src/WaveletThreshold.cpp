@@ -37,7 +37,8 @@ namespace tsa {
             mFs(0.0),
             mRemainder(legacy),
             mScaledL(0),
-            mScaledLambda(0.0) {
+            mScaledLambda(0.0),
+            mUniversalFactor(1.0) {
         if (N == 0) {
             throw std::invalid_argument("WaveletThreshold: the window needs at least one coefficient");
         }

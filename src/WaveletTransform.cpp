@@ -16,6 +16,8 @@
 #include <stdexcept>
 #include <utility>
 
+#include <algorithm>
+
 namespace tsa {
 
     namespace {
@@ -36,8 +38,14 @@ namespace tsa {
     WaveletTransform::WaveletTransform(unsigned int N, enum WaveletType wt)
     :
     WaveletTransform(PacketLength(N, 0), wt, Unchecked()) {
+        if (wt == ChirpCos) {
+            throw std::invalid_argument("WaveletTransform: ChirpCos needs a segment length and a rate, WaveletTransform(N, ChirpCos, log2 M, rate)");
+        }
         if (wt == LocalCos) {
             throw std::invalid_argument("WaveletTransform: LocalCos needs a segment length, WaveletTransform(N, LocalCos, log2 M)");
+        }
+        if (wt == Meyer) {
+            throw std::invalid_argument("WaveletTransform: Meyer needs its first band edge, WaveletTransform(N, Meyer, log2 K)");
         }
     }
 
@@ -227,14 +235,42 @@ namespace tsa {
     :
     WaveletTransform(PacketLength(N, packetDepth), wt, Unchecked()) {
         mDepth = packetDepth;
-        if (wt == LocalCos) {
+        if (wt == Meyer) {
+            // The window in bins of its own DCT-II: fs = 2N makes bin n the
+            // frequency n, so the first edge K is given in bins.
+            if (packetDepth == 0 || (1u << packetDepth) >= mN) {
+                throw std::invalid_argument("WaveletTransform: Meyer needs a first band edge 2^packetDepth from 2 to N / 2");
+            }
+            mDepth = 0;
+            mMeyer.reset(new MeyerWavelet(mN, 2.0 * mN, static_cast<double>(1u << packetDepth), 1));
+            mScratch.assign(mN, 0.0);
+            return;
+        }
+        if (wt == LocalCos || wt == ChirpCos) {
             if (packetDepth == 0) {
-                throw std::invalid_argument("WaveletTransform: LocalCos needs a segment length 2^packetDepth of at least 2");
+                throw std::invalid_argument(wt == ChirpCos
+                    ? "WaveletTransform: ChirpCos needs a segment length 2^packetDepth of at least 2"
+                    : "WaveletTransform: LocalCos needs a segment length 2^packetDepth of at least 2");
             }
             mCos.reset(new LocalCosineTransform(mN, 1u << packetDepth));
+            if (wt == ChirpCos) {
+                mChirp.reset(new ChirpRotation(mN, 1u << packetDepth, 0.0));
+            }
         } else {
             mScratch.assign(mN, 0.0);
             mOrder.assign(mN, 0.0);
+        }
+    }
+
+    // The chirping local cosine basis: the local cosine one with the rotation
+    // of the given rate in front.
+    WaveletTransform::WaveletTransform(unsigned int N, enum WaveletType wt, unsigned int packetDepth, double chirpRate)
+    :
+    WaveletTransform(N, wt, packetDepth) {
+        if (wt == ChirpCos) {
+            mChirp.reset(new ChirpRotation(mN, 1u << packetDepth, chirpRate));
+        } else if (chirpRate != 0.0) {
+            throw std::invalid_argument("WaveletTransform: only ChirpCos takes a chirp rate");
         }
     }
 
@@ -245,13 +281,34 @@ namespace tsa {
         PacketLength(N, mDepth);
         LogWarning("WaveletTransform: the size of input data is different from the size of the working space. Resizing it");
         std::unique_ptr<LocalCosineTransform> cosine;
+        std::unique_ptr<ChirpRotation> chirp;
+        if (mMeyer) {
+            const unsigned int edge = mMeyer->GetBandStart(1);
+            if (edge >= N) {
+                throw std::invalid_argument("WaveletTransform: the window is too short for the Meyer first band edge");
+            }
+            std::unique_ptr<MeyerWavelet> meyer(new MeyerWavelet(N, 2.0 * N, static_cast<double>(edge), 1));
+            gsl_wavelet_workspace* w = gsl_wavelet_workspace_alloc(N);
+            gsl_wavelet_workspace_free(mWork);
+            mWork = w;
+            mN = N;
+            mMeyer = std::move(meyer);
+            mScratch.assign(mN, 0.0);
+            return;
+        }
         if (mCos) {
             cosine.reset(new LocalCosineTransform(N, mCos->GetSegment()));
+        }
+        if (mChirp) {
+            chirp.reset(new ChirpRotation(N, mChirp->GetSegment(), mChirp->GetRate()));
         }
         gsl_wavelet_workspace* work = gsl_wavelet_workspace_alloc(N);
         gsl_wavelet_workspace_free(mWork);
         mWork = work;
         mN = N;
+        if (mChirp) {
+            mChirp = std::move(chirp);
+        }
         if (mCos) {
             mCos = std::move(cosine);
         } else if (mDepth > 0) {
@@ -293,7 +350,13 @@ namespace tsa {
             data[ i ] = In(0, i);
         }
 
-        if (mCos) {
+        if (mChirp) {
+            mChirp->Forward(data);
+        }
+        if (mMeyer) {
+            mMeyer->Analyse(data, mScratch.data());
+            std::copy(mScratch.begin(), mScratch.end(), data);
+        } else if (mCos) {
             mCos->Forward(data);
         } else if (mDepth == 0) {
             gsl_wavelet_transform_forward(mW, data, 1, mN, mWork);
@@ -321,8 +384,14 @@ namespace tsa {
             data[ i ] = In(0, i);
         }
 
-        if (mCos) {
+        if (mMeyer) {
+            mMeyer->Inverse(data, mScratch.data());
+            std::copy(mScratch.begin(), mScratch.end(), data);
+        } else if (mCos) {
             mCos->Inverse(data);
+            if (mChirp) {
+                mChirp->Inverse(data);
+            }
         } else if (mDepth == 0) {
             gsl_wavelet_transform_inverse(mW, data, 1, mN, mWork);
         } else {
@@ -439,6 +508,12 @@ namespace tsa {
         if (from.mCos) {
             mCos.reset(new LocalCosineTransform(*from.mCos));
         }
+        if (from.mChirp) {
+            mChirp.reset(new ChirpRotation(*from.mChirp));
+        }
+        if (from.mMeyer) {
+            mMeyer.reset(new MeyerWavelet(mN, 2.0 * mN, static_cast<double>(from.mMeyer->GetBandStart(1)), 1));
+        }
     }
 
 
@@ -461,6 +536,8 @@ namespace tsa {
             std::swap(mScratch, copy.mScratch);
             std::swap(mOrder, copy.mOrder);
             std::swap(mCos, copy.mCos);
+            std::swap(mChirp, copy.mChirp);
+            std::swap(mMeyer, copy.mMeyer);
         }
         return * this;
     }
@@ -468,6 +545,13 @@ namespace tsa {
     ///
 
     void WaveletTransform::WaveletPrint() {
+        if (mMeyer) {
+            printf("Meyer wavelet: first band edge at DCT bin %u, one band per octave\n", mMeyer->GetBandStart(1));
+            return;
+        }
+        if (mChirp) {
+            printf("Chirp rotation: %g rows per segment, then\n", mChirp->GetRate());
+        }
         if (mCos) {
             printf("Local cosine: segment %u, bell half-width %u, periodic edges, DCT-IV\n",
                    mCos->GetSegment(), mCos->GetOverlap());
@@ -508,8 +592,14 @@ namespace tsa {
         }
 
         data[ index ] = 1.0;
-        if (mCos) {
+        if (mMeyer) {
+            mMeyer->Inverse(data, mScratch.data());
+            std::copy(mScratch.begin(), mScratch.end(), data);
+        } else if (mCos) {
             mCos->Inverse(data);
+            if (mChirp) {
+                mChirp->Inverse(data);
+            }
         } else if (mDepth == 0) {
             gsl_wavelet_transform_inverse(mW, data, 1, mN, mWork);
         } else {
