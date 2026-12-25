@@ -684,6 +684,11 @@ void bind_WaveletThreshold(std::function< pybind11::module &(std::string const &
 		pybind11::class_<tsa::WaveletTransform, std::shared_ptr<tsa::WaveletTransform>> cl(M("tsa"), "WaveletTransform", "Compute the wavelet transform");
 		cl.def( pybind11::init<unsigned int, enum tsa::WaveletTransform::WaveletType>(), pybind11::arg("N"), pybind11::arg("wt") );
 		cl.def( pybind11::init<unsigned int, enum tsa::WaveletTransform::WaveletType, unsigned int>(), "One uniform level of the wavelet-packet tree, bands in frequency order; packetDepth 0 is the pyramid.", pybind11::arg("N"), pybind11::arg("wt"), pybind11::arg("packetDepth") );
+		cl.def( pybind11::init<unsigned int, enum tsa::WaveletTransform::WaveletType, unsigned int, double>(), "The chirping local cosine basis: WaveletTransform(N, ChirpCos, log2 M, rate), the rotation ChirpRotation(N, M, rate) followed by the local cosine basis of segment M; rate in rows per segment, of either sign.", pybind11::arg("N"), pybind11::arg("wt"), pybind11::arg("packetDepth"), pybind11::arg("chirpRate") );
+		cl.def("IsMeyer", &tsa::WaveletTransform::IsMeyer, "True for the Meyer wavelet basis, WaveletTransform(N, Meyer, log2 K).");
+		cl.def("GetMeyerEdge", &tsa::WaveletTransform::GetMeyerEdge, "The first band edge of the Meyer basis in DCT bins; 0 for any other transform.");
+		cl.def("IsChirpCosine", &tsa::WaveletTransform::IsChirpCosine, "True for the chirping local cosine basis, WaveletTransform(N, ChirpCos, log2 M, rate).");
+		cl.def("GetChirpRate", &tsa::WaveletTransform::GetChirpRate, "The chirp rate of ChirpCos, rows per segment; 0 for any other transform.");
 		cl.def("GetPacketDepth", &tsa::WaveletTransform::GetPacketDepth, "The packet level of the transform, 0 for the pyramid.");
 		cl.def("GetLength", &tsa::WaveletTransform::GetLength, "The window length the transform works on.");
 		cl.def("IsLocalCosine", &tsa::WaveletTransform::IsLocalCosine, "True for the local cosine basis, WaveletTransform(N, LocalCos, log2 M).");
@@ -750,6 +755,8 @@ void bind_WaveletThreshold(std::function< pybind11::module &(std::string const &
 			.value("DaubC32", tsa::WaveletTransform::DaubC32)
 			.value("DaubC40", tsa::WaveletTransform::DaubC40)
 			.value("LocalCos", tsa::WaveletTransform::LocalCos)
+			.value("ChirpCos", tsa::WaveletTransform::ChirpCos)
+			.value("Meyer", tsa::WaveletTransform::Meyer)
 			.export_values();
 
 		cl.def("assign", (class tsa::WaveletTransform & (tsa::WaveletTransform::*)(const class tsa::WaveletTransform &)) &tsa::WaveletTransform::operator=, "Assignement operator\n\n \n The instance to be assigned from\n\n \n a reference to a new object\n\nC++: tsa::WaveletTransform::operator=(const class tsa::WaveletTransform &) --> class tsa::WaveletTransform &", pybind11::return_value_policy::automatic, pybind11::arg("from"));
@@ -789,6 +796,15 @@ void bind_WaveletThreshold(std::function< pybind11::module &(std::string const &
 			return out;
 		};
 
+		pybind11::class_<tsa::ChirpRotation, std::shared_ptr<tsa::ChirpRotation>> cr(M("tsa"), "ChirpRotation",
+			"Orthonormal rotation of a window of N real samples that turns a linear chirp of `rate` rows of the local cosine basis of segment M per segment into a constant frequency: the window to its analytic signal at half the rate by an isometry, times exp(-i 2 pi rate (n - n0)^2 / M^2), and back; periodic over the window; rate 0 is the identity.");
+		cr.def(pybind11::init<unsigned int, unsigned int, double>(), pybind11::arg("N"), pybind11::arg("M"), pybind11::arg("rate"));
+		cr.def(pybind11::init([](tsa::ChirpRotation const &o){ return new tsa::ChirpRotation(o); }));
+		cr.def("Forward", [values, array](tsa::ChirpRotation &o, Array x) { auto v = values(x, o.GetLength(), "Forward"); o.Forward(v.data()); return array(v); }, "The rotated window.", pybind11::arg("x"));
+		cr.def("Inverse", [values, array](tsa::ChirpRotation &o, Array x) { auto v = values(x, o.GetLength(), "Inverse"); o.Inverse(v.data()); return array(v); }, "The window from its rotated form.", pybind11::arg("x"));
+		cr.def("GetLength", &tsa::ChirpRotation::GetLength, "The window length N.");
+		cr.def("GetSegment", &tsa::ChirpRotation::GetSegment, "The segment length M the rate is counted on.");
+		cr.def("GetRate", &tsa::ChirpRotation::GetRate, "The rate, rows per segment.");
 		pybind11::class_<tsa::LocalCosineTransform, std::shared_ptr<tsa::LocalCosineTransform>> cl(M("tsa"), "LocalCosineTransform",
 			"Orthonormal local cosine basis of segment length M on a window of N: a bell of half-width overlap folds the samples about every segment edge, then an orthonormal DCT-IV per segment. Forward/Inverse are frequency-major (index k N/M + j: bin k of segment j, the layout of packet depth log2 M); ForwardSegments/InverseSegments are segment-major (index j M + k).");
 		pybind11::enum_<tsa::LocalCosineTransform::Edge>(cl, "Edge", pybind11::arithmetic(), "Window edges: periodic (bells wrap round) or free (no bell at 0 and N).")

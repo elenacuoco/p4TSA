@@ -44,6 +44,7 @@
 //@{
 #include <ExtraWaveletFamilies.hpp>
 #include <LocalCosine.hpp>
+#include <MeyerWavelet.hpp>
 //@}
 
 ///
@@ -150,7 +151,11 @@ namespace tsa {
             // Not a wavelet: the orthonormal local cosine basis of segment
             // length M = 2^packetDepth (see the packet constructor), appended
             // so the values above keep their numbers.
-            LocalCos
+            LocalCos,
+            ChirpCos,
+            // The orthonormal Meyer wavelet basis (MeyerWavelet, one band per
+            // octave) whose first band edge is the DCT bin 2^packetDepth.
+            Meyer
         };
 
         ///
@@ -221,6 +226,30 @@ namespace tsa {
         ///            packetDepth exceeds log2(N), or is 0 for LocalCos
         ///
         WaveletTransform(unsigned int N, enum WaveletType wt, unsigned int packetDepth);
+        // With `wt` equal to Meyer, packetDepth is log2 of the first band edge
+        // K in DCT bins (K fs / (2N) Hz), from 1 to log2(N) - 1: the transform
+        // is MeyerWavelet with one band per octave above K. Its bands above K
+        // are the pyramid's runs [2^k, 2^(k+1)), so GetPacketDepth() is 0 and
+        // the threshold reads the coefficients with the pyramid's layout.
+
+        ///
+        /// The chirping local cosine basis: with `wt` equal to ChirpCos the
+        /// window goes through ChirpRotation(N, M, chirpRate) and then through
+        /// the local cosine basis of segment length M = 2^packetDepth, as for
+        /// LocalCos. The basis is orthonormal and its coefficients have the
+        /// layout of LocalCos; row k is the frequency after the rotation, an
+        /// atom of the basis sweeping chirpRate rows per segment in the window.
+        /// With any other `wt` chirpRate must be 0 and the transform is the
+        /// one of the constructor above.
+        ///
+        /// @param N window length, a power of 2
+        /// @param wt mother wavelet, LocalCos or ChirpCos
+        /// @param packetDepth as above; for ChirpCos log2 of the segment length
+        /// @param chirpRate rows per segment, of either sign
+        /// @exception std::invalid_argument as above, or when chirpRate is not
+        ///            0 for a `wt` other than ChirpCos
+        ///
+        WaveletTransform(unsigned int N, enum WaveletType wt, unsigned int packetDepth, double chirpRate);
 
         ///
         /// Copy constructor: a transform of the same length, mother and
@@ -316,6 +345,36 @@ namespace tsa {
             return mCos ? mCos->GetSegment() : 0u;
         }
 
+        ///
+        /// True for the chirping local cosine basis (wt ChirpCos).
+        ///
+        bool IsChirpCosine() const {
+            return static_cast<bool>(mChirp);
+        }
+
+        ///
+        /// The chirp rate of ChirpCos, rows per segment; 0 for any other
+        /// transform.
+        ///
+        double GetChirpRate() const {
+            return mChirp ? mChirp->GetRate() : 0.0;
+        }
+
+        ///
+        /// True for the Meyer wavelet basis (wt Meyer).
+        ///
+        bool IsMeyer() const {
+            return static_cast<bool>(mMeyer);
+        }
+
+        ///
+        /// The first band edge of the Meyer basis, in DCT bins (bin n is the
+        /// frequency n fs / (2N)); 0 for any other transform.
+        ///
+        unsigned int GetMeyerEdge() const {
+            return mMeyer ? mMeyer->GetBandStart(1) : 0u;
+        }
+
         //@}
 
         ///
@@ -345,7 +404,9 @@ namespace tsa {
         enum WaveletType mType; ///< mother, from which a copy is rebuilt
         std::vector<double> mScratch; ///< one band of the packet step
         std::vector<double> mOrder; ///< the tree in natural order
-        std::unique_ptr<LocalCosineTransform> mCos; ///< set for LocalCos only
+        std::unique_ptr<LocalCosineTransform> mCos; ///< set for LocalCos and ChirpCos
+        std::unique_ptr<ChirpRotation> mChirp;      ///< set for ChirpCos only, applied before mCos
+        std::unique_ptr<MeyerWavelet> mMeyer;       ///< set for Meyer only
     };
 
     ///

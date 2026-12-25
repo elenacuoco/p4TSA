@@ -26,7 +26,20 @@
 /// - "LocalCos" followed by a segment length M, a power of 2 from 2 to the
 ///   window, as "LocalCos128", for the orthonormal local cosine basis of
 ///   segment M (WaveletTransform's LocalCos: Coifman-Meyer bell of half-width
-///   M / 2, periodic window edges), with the layout of packet depth log2 M.
+///   M / 2, periodic window edges), with the layout of packet depth log2 M;
+/// - "ChirpCos" followed by a segment length M, as for LocalCos, then "U" or
+///   "D" and an integer rate r >= 1, as "ChirpCos64U1", for the orthonormal
+///   chirping local cosine basis: the window through ChirpRotation(window, M,
+///   r) for U (rising frequency) or -r for D (falling), then through the
+///   local cosine basis of segment M. One atom sweeps r rows of that basis
+///   per segment, r fs^2 / (2 M^2) Hz/s, the same rate over the whole window;
+///   the coefficients have the layout of LocalCos, row k being the frequency
+///   after the rotation;
+/// - "Meyer" followed by its first band edge K in DCT bins, a power of 2 from
+///   2 to half the window, as "Meyer8" (K fs / (2 window) Hz: 16 Hz for a
+///   window of 512 at 2048 Hz), for the orthonormal Meyer wavelet basis
+///   (MeyerWavelet, one band per octave above K); above K its coefficients
+///   have the layout of the pyramid.
 ///
 /// Every candidate is orthonormal and exactly invertible with the
 /// WaveletTransform that MakeWaveletTransform builds from it.
@@ -45,12 +58,15 @@ namespace tsa {
 
     ///
     /// One candidate of the basis competition: its name, its mother (or
-    /// LocalCos) and its packet depth, 0 for the pyramidal transform.
+    /// LocalCos, ChirpCos, Meyer) and its packet depth, 0 for the pyramidal
+    /// transform.
     ///
     struct WaveletBasis {
         std::string name;                       ///< the candidate name, as in SetBases
-        enum WaveletTransform::WaveletType type; ///< the mother, or LocalCos
-        unsigned int depth;                     ///< packet depth (log2 M for LocalCos), 0 for the pyramid
+        enum WaveletTransform::WaveletType type; ///< the mother, or LocalCos, ChirpCos, Meyer
+        unsigned int depth;                     ///< packet depth (log2 M for LocalCos and ChirpCos), 0 for the pyramid
+        double chirp = 0.0;                     ///< chirp rate of ChirpCos, rows per segment; 0 otherwise
+        unsigned int edge = 0;                  ///< first band edge of Meyer, DCT bins; 0 otherwise
     };
 
     ///

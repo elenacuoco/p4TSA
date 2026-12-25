@@ -195,6 +195,157 @@ namespace tsa {
         }
     }
 
+    // ------------------------------------------------------------ chirp rotation
+
+    ChirpRotation::ChirpRotation(unsigned int N, unsigned int M, double rate)
+    :
+    mN(N),
+    mM(M),
+    mRate(rate),
+    mBuf(0),
+    mSpec(0),
+    mHalf(0),
+    mFwd(0),
+    mBwd(0),
+    mHalfBwd(0),
+    mHalfFwd(0) {
+        if (N < 4 || N % 2 != 0) {
+            throw std::invalid_argument("ChirpRotation: the window length must be even and at least 4");
+        }
+        if (M == 0) {
+            throw std::invalid_argument("ChirpRotation: the segment length must be positive");
+        }
+    }
+
+    ChirpRotation::ChirpRotation(const ChirpRotation& from)
+    :
+    mN(from.mN),
+    mM(from.mM),
+    mRate(from.mRate),
+    mBuf(0),
+    mSpec(0),
+    mHalf(0),
+    mFwd(0),
+    mBwd(0),
+    mHalfBwd(0),
+    mHalfFwd(0) {
+    }
+
+    ChirpRotation& ChirpRotation::operator=(const ChirpRotation& from) {
+        if (this != &from) {
+            Release();
+            mN = from.mN;
+            mM = from.mM;
+            mRate = from.mRate;
+        }
+        return *this;
+    }
+
+    ChirpRotation::~ChirpRotation() {
+        Release();
+    }
+
+    // The FFTs are planned as HilbertFFT's are: on buffers of their own, with
+    // FFTW_ESTIMATE, under the library's planner lock. The phase is tabulated
+    // with its argument reduced modulo 1 turn first.
+    void ChirpRotation::Plan() {
+        const unsigned int h = mN / 2;
+        mCosPhase.assign(h, 1.0);
+        mSinPhase.assign(h, 0.0);
+        const double n0 = 0.5 * (static_cast<double>(h) - 1.0);
+        const double m2 = static_cast<double>(mM) * static_cast<double>(mM);
+        for (unsigned int n = 0; n < h; n++) {
+            const double d = static_cast<double>(n) - n0;
+            double turns = mRate * d * d / m2;
+            turns -= std::floor(turns);
+            mCosPhase[n] = std::cos(2.0 * kPi * turns);
+            mSinPhase[n] = std::sin(2.0 * kPi * turns);
+        }
+        std::lock_guard<std::mutex> lock(FftwPlannerMutex());
+        mBuf = static_cast<double*>(fftw_malloc(sizeof(double) * mN));
+        mSpec = static_cast<fftw_complex*>(fftw_malloc(sizeof(fftw_complex) * (h + 1)));
+        mHalf = static_cast<fftw_complex*>(fftw_malloc(sizeof(fftw_complex) * h));
+        if (mBuf && mSpec && mHalf) {
+            mFwd = fftw_plan_dft_r2c_1d(static_cast<int>(mN), mBuf, mSpec, FFTW_ESTIMATE);
+            mBwd = fftw_plan_dft_c2r_1d(static_cast<int>(mN), mSpec, mBuf, FFTW_ESTIMATE);
+            mHalfBwd = fftw_plan_dft_1d(static_cast<int>(h), mHalf, mHalf, FFTW_BACKWARD, FFTW_ESTIMATE);
+            mHalfFwd = fftw_plan_dft_1d(static_cast<int>(h), mHalf, mHalf, FFTW_FORWARD, FFTW_ESTIMATE);
+        }
+    }
+
+    void ChirpRotation::Release() {
+        std::lock_guard<std::mutex> lock(FftwPlannerMutex());
+        if (mFwd) fftw_destroy_plan(mFwd);
+        if (mBwd) fftw_destroy_plan(mBwd);
+        if (mHalfBwd) fftw_destroy_plan(mHalfBwd);
+        if (mHalfFwd) fftw_destroy_plan(mHalfFwd);
+        if (mBuf) fftw_free(mBuf);
+        if (mSpec) fftw_free(mSpec);
+        if (mHalf) fftw_free(mHalf);
+        mFwd = mBwd = mHalfBwd = mHalfFwd = 0;
+        mBuf = 0;
+        mSpec = 0;
+        mHalf = 0;
+    }
+
+    // x -> X (r2c) -> Z, N / 2 values of the same norm as x -> z (orthonormal
+    // inverse DFT) -> z exp(-i sign phase) -> Z' (orthonormal DFT) -> X' -> x'.
+    // The scales of the two unnormalised N / 2 transforms (1 / (N / 2) in all)
+    // and of the pair r2c, c2r (1 / N) are applied where the values are packed.
+    void ChirpRotation::Rotate(double* data, double sign) {
+        if (!mFwd || !mBwd || !mHalfBwd || !mHalfFwd) {
+            Release();
+            Plan();
+            if (!mFwd || !mBwd || !mHalfBwd || !mHalfFwd) {
+                Release();
+                throw std::runtime_error("ChirpRotation: FFTW could not plan the transforms");
+            }
+        }
+        const unsigned int h = mN / 2;
+        const double root2 = std::sqrt(2.0);
+        for (unsigned int i = 0; i < mN; i++) {
+            mBuf[i] = data[i];
+        }
+        fftw_execute(mFwd);
+        mHalf[0][0] = mSpec[0][0];
+        mHalf[0][1] = mSpec[h][0];
+        for (unsigned int k = 1; k < h; k++) {
+            mHalf[k][0] = root2 * mSpec[k][0];
+            mHalf[k][1] = root2 * mSpec[k][1];
+        }
+        fftw_execute(mHalfBwd);
+        for (unsigned int n = 0; n < h; n++) {
+            const double c = mCosPhase[n];
+            const double s = -sign * mSinPhase[n];
+            const double re = mHalf[n][0];
+            const double im = mHalf[n][1];
+            mHalf[n][0] = re * c - im * s;
+            mHalf[n][1] = re * s + im * c;
+        }
+        fftw_execute(mHalfFwd);
+        const double scale = 1.0 / static_cast<double>(h);
+        mSpec[0][0] = scale * mHalf[0][0];
+        mSpec[0][1] = 0.0;
+        mSpec[h][0] = scale * mHalf[0][1];
+        mSpec[h][1] = 0.0;
+        for (unsigned int k = 1; k < h; k++) {
+            mSpec[k][0] = scale * mHalf[k][0] / root2;
+            mSpec[k][1] = scale * mHalf[k][1] / root2;
+        }
+        fftw_execute(mBwd);
+        for (unsigned int i = 0; i < mN; i++) {
+            data[i] = mBuf[i] / mN;
+        }
+    }
+
+    void ChirpRotation::Forward(double* data) {
+        Rotate(data, 1.0);
+    }
+
+    void ChirpRotation::Inverse(double* data) {
+        Rotate(data, -1.0);
+    }
+
     // ------------------------------------------------------------ local cosine
 
     std::vector<double> LocalCosineTransform::Ramp(unsigned int eps, enum Bell bell) {

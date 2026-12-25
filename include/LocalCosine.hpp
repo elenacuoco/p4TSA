@@ -141,6 +141,81 @@ namespace tsa {
     };
 
     ///
+    /// An orthonormal rotation of a window of N real samples that turns a
+    /// linear chirp into a constant frequency, so that a local cosine basis
+    /// applied after it is an orthonormal basis of chirping atoms.
+    ///
+    /// The window is taken to its analytic signal at half the sampling rate
+    /// by an isometry: the real FFT X[0..N/2] is packed into N / 2 complex
+    /// values (X[0] + i X[N/2] in slot 0, sqrt(2) X[k] in slot k), an
+    /// orthonormal inverse DFT gives N / 2 complex samples z[n], these are
+    /// multiplied by the unit-modulus phase
+    ///     exp(-i 2 pi rate (n - n0)^2 / M^2),   n0 = (N/2 - 1) / 2,
+    /// and the same steps run backwards give N real samples again. Every
+    /// step keeps the norm, so the map is orthonormal on R^N and its inverse
+    /// is the same map with the conjugate phase; rate 0 is the identity.
+    /// Everything is periodic over the window (no padding): a frequency the
+    /// rotation moves past 0 or fs / 2 wraps round, it is not folded.
+    ///
+    /// `rate` is the sweep in rows of the local cosine basis of segment M per
+    /// segment: an atom whose frequency rises by rate fs / (2M) in M / fs
+    /// seconds, that is alpha = rate fs^2 / (2 M^2) Hz/s, becomes a constant
+    /// frequency. The sampling rate does not enter. A negative rate matches a
+    /// falling frequency.
+    ///
+    class ChirpRotation {
+    public:
+        /// @param N window length, even; nothing is allocated before the first use
+        /// @param M segment length the rate is counted on
+        /// @param rate rows per segment, of either sign
+        /// @exception std::invalid_argument when N is odd or less than 4, or M is 0
+        ChirpRotation(unsigned int N, unsigned int M, double rate);
+        /// A copy has the parameters and plans its own transforms when first used.
+        ChirpRotation(const ChirpRotation& from);
+        /// Assignment: the target takes the parameters and drops its plans.
+        ChirpRotation& operator=(const ChirpRotation& from);
+        ~ChirpRotation();
+
+        /// The rotation, in place, N values.
+        void Forward(double* data);
+        /// The inverse rotation, in place, N values.
+        void Inverse(double* data);
+
+        /// The window length N.
+        unsigned int GetLength() const {
+            return mN;
+        }
+
+        /// The segment length M the rate is counted on.
+        unsigned int GetSegment() const {
+            return mM;
+        }
+
+        /// The rate, rows per segment.
+        double GetRate() const {
+            return mRate;
+        }
+
+    private:
+        void Plan();    ///< allocates the buffers and plans the four FFTs
+        void Release(); ///< destroys the plans and frees the buffers
+        void Rotate(double* data, double sign); ///< sign +1 forward, -1 inverse
+
+        unsigned int mN;      ///< window length
+        unsigned int mM;      ///< segment length of the rate
+        double mRate;         ///< rows per segment
+        double* mBuf;         ///< FFTW buffer, N values
+        fftw_complex* mSpec;  ///< FFTW buffer, N / 2 + 1 values
+        fftw_complex* mHalf;  ///< FFTW buffer, N / 2 values
+        fftw_plan mFwd;       ///< r2c from mBuf to mSpec, 0 before the first use
+        fftw_plan mBwd;       ///< c2r from mSpec to mBuf
+        fftw_plan mHalfBwd;   ///< backward c2c on mHalf, in place
+        fftw_plan mHalfFwd;   ///< forward c2c on mHalf, in place
+        std::vector<double> mCosPhase; ///< cos of the phase at the N / 2 samples
+        std::vector<double> mSinPhase; ///< sin of the phase at the N / 2 samples
+    };
+
+    ///
     /// A local cosine basis of segment length M on a window of N samples.
     ///
     /// Forward writes the coefficients frequency-major: index k (N / M) + j

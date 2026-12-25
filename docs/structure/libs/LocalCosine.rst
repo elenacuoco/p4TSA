@@ -2,8 +2,10 @@ LocalCosine
 ========================================
 
 Orthonormal local cosine bases (``LocalCosineTransform``), the cosine-packet
-tree with the Coifman-Wickerhauser best-basis search (``CosinePackets``) and
-the orthonormal DCT-IV they use (``DCT4``), declared in ``LocalCosine.hpp``.
+tree with the Coifman-Wickerhauser best-basis search (``CosinePackets``), the
+orthonormal DCT-IV they use (``DCT4``) and the orthonormal rotation that turns
+a linear chirp into a constant frequency (``ChirpRotation``), declared in
+``LocalCosine.hpp``.
 
 Conventions shared by the three classes:
 
@@ -28,6 +30,13 @@ Conventions shared by the three classes:
   (``-i sgn f``, the 0 and ``fs / 2`` bins set to 0): in Python,
   ``lc.Quadrature(x)`` equals ``lc.Forward(numpy.imag(scipy.signal.hilbert(x)))``.
   It plans its FFTs at the first call and keeps them.
+- ``ChirpRotation(N, M, rate)`` followed by the local cosine basis of segment
+  ``M`` is the candidate basis ``ChirpCos<M>U<rate>`` (``D`` for a negative
+  rate): one atom sweeps ``rate fs^2 / (2 M^2)`` Hz/s, the same rate over the
+  whole window. The rotation is periodic over the window: a frequency it
+  moves past 0 or ``fs / 2`` wraps round. Row ``k`` of the coefficients is
+  the frequency after the rotation; the low-frequency cut of
+  ``WaveletThreshold`` acts on these rows.
 
 .. doxygenclass:: tsa::LocalCosineTransform
   :members:
@@ -36,4 +45,7 @@ Conventions shared by the three classes:
   :members:
 
 .. doxygenclass:: tsa::DCT4
+  :members:
+
+.. doxygenclass:: tsa::ChirpRotation
   :members:

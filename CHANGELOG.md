@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `ChirpRotation`.
+- The candidate bases `ChirpCos<M>U<r>` and `ChirpCos<M>D<r>`.
+- The candidate basis `Meyer<K>`.
+- `WaveletTransform(N, ChirpCos, depth, rate)`, `IsChirpCosine`, `GetChirpRate`.
+- `WaveletTransform(N, Meyer, depth)`, `IsMeyer`, `GetMeyerEdge`.
+
 ## 4.0.0
 
 ### Removed
