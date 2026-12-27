@@ -132,7 +132,7 @@ def test_scaled_formula():
             assert t.GetBlockEnergyThreshold(n) == pytest.approx(chi2.isf(p, n), rel=1e-9)
         for n in range(L, 2 * L):
             assert t.GetBlockEnergyThreshold(n) == lam * n
-    # the production numbers: L 7, lambda 4.505, p = 4.95e-5; a single coefficient needs |c| > 4.06 sigma
+    # an example: L 7, lambda 4.505, p = 4.95e-5; a single coefficient needs |c| > 4.06 sigma
     t = WT(1024)
     t.SetBlockRemainder("scaled")
     assert chi2.sf(LAMBDA * 7, 7) == pytest.approx(4.952e-5, rel=1e-3)

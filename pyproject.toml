@@ -4,7 +4,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "py4tsa"
-version = "4.0.0"
+version = "4.1.0"
 description = "Time-domain whitening, wavelet transforms and the Wavelet Detection Filter: the Python interface to the C++ p4TSA"
 readme = "README.md"
 # The range the wheels are built for.
