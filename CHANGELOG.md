@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.1.0
 
 ### Added
 
@@ -9,9 +9,9 @@
 - The candidate basis `Meyer<K>`.
 - `WaveletTransform(N, ChirpCos, depth, rate)`, `IsChirpCosine`, `GetChirpRate`.
 - `WaveletTransform(N, Meyer, depth)`, `IsMeyer`, `GetMeyerEdge`.
-- `SetUniversalFactor` in `WaveletThreshold`, `WDF2Classify` and `WDF2Reconstruct`.
-- `SetTieBreak` and `SetClockTolerance` in `WDF2Classify` and `WDF2Reconstruct`.
-- `WDF2Reconstruct.SetStatisticDivisor`.
+- `SetUniversalFactor` and `GetUniversalFactor` in `WaveletThreshold`, `WDF2Classify` and `WDF2Reconstruct`.
+- `SetTieBreak`, `SetClockTolerance`, `GetTieBreak` and `GetClockTolerance` in `WDF2Classify` and `WDF2Reconstruct`.
+- `WDF2Reconstruct.SetStatisticDivisor` and `GetStatisticDivisor`.
 
 ### Changed
 
